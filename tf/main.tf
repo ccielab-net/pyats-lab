@@ -75,52 +75,6 @@ resource "cml2_lifecycle" "imported_lab" {
   }
 }
 
-/*
-# 4b. Handle Pre-Destroy Actions (Stop and Wipe) via Null Resource
-resource "null_resource" "cml_destroy_handler" {
-  # Stash variables inside triggers so they are preserved for the destroy phase
-  triggers = {
-    address  = var.cml_address
-    username = var.cml_username
-    password = var.cml_password
-    lab_id   = cml2_lifecycle.imported_lab.lab_id
-  }
-
-  provisioner "local-exec" {
-    when    = destroy
-    command = <<EOT
-      echo "Fetching temporary API access token from CML..."
-      TOKEN=$(curl -s -k -X POST "$CML_ADDRESS/api/v0/authenticate" -H "Content-Type: application/json" -d "{\"username\":\"$CML_USER\", \"password\":\"$CML_PWD\"}" | tr -d '"')
-      
-      if [ -z "$TOKEN" ] || [ "$TOKEN" = "Unauthorized" ]; then
-        echo "Authentication failed! Skipping state lifecycle management."
-        exit 1
-      fi
-
-      echo "Sending STOP command to CML Lab $LAB_ID..."
-      curl -s -k -X PUT "$CML_ADDRESS/api/v0/labs/$LAB_ID/stop" -H "Authorization: Bearer $TOKEN"
-      
-      echo "Waiting 30 seconds for nodes to fully power off..."
-      sleep 30
-      
-      echo "Sending WIPE command to CML Lab $LAB_ID..."
-      curl -s -k -X PUT "$CML_ADDRESS/api/v0/labs/$LAB_ID/wipe" -H "Authorization: Bearer $TOKEN"
-      
-      echo "Giving CML backend 15 seconds to clear disk configurations..."
-      sleep 30
-    EOT
-
-    # Safely reference the stored attributes from 'self.triggers'
-    environment = {
-      CML_ADDRESS = self.triggers.address
-      CML_USER    = self.triggers.username
-      CML_PWD     = self.triggers.password
-      LAB_ID      = self.triggers.lab_id
-    }
-  }
-}
-*/
-
 # 5. Output Useful Lab Metrics
 output "lab_id" {
   value       = cml2_lifecycle.imported_lab.lab_id
