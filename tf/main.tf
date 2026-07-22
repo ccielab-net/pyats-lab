@@ -9,11 +9,11 @@ terraform {
   required_providers {
     cml2 = {
       source  = "registry.terraform.io/ciscodevnet/cml2"
-      version = "~> 0.8.0" # Use the latest matching version for your environment
+#      version = "~> 0.8.0" # Use the latest matching version for your environment
     }
     null = {
       source  = "hashicorp/null"
-      version = "~> 3.0"
+#      version = "~> 3.0"
     }
   }
 }

@@ -2,31 +2,28 @@
 # Manual edits may be lost in future updates.
 
 provider "registry.terraform.io/ciscodevnet/cml2" {
-  version     = "0.8.5"
-  constraints = "~> 0.8.0"
+  version = "0.9.1"
   hashes = [
-    "h1:b+pK2BQxEUUl4nSn/yikI3b0fDZyb3OKBxvBnNp84Jc=",
-    "zh:35d158d491e7ed7aa0bbc57bd5586e7e9219d48acb8cd1f68eb09eb014264796",
-    "zh:3ca463dcef047f69ff3be5f6399854125b88cbaab23d4627db62d2ab53ae43bd",
-    "zh:45f6d3ead64d7433900842a13a4fbe3b1c3f379a759965e68f8a658a7fed6c7b",
-    "zh:4850f3689af41c8633a537f07cce53aa5ea121ff90d700b5e88ad916e1e703fd",
-    "zh:65a63fa3e164af6dbe3ded30ed8eca084f36c9aa6c1c73b8e7c42efeebeeaf92",
-    "zh:7fd3aa167eaafebbace4f93fe7e525d80a3f4689138cdf9879c02ecffb4a4dcd",
+    "h1:mk9usASTusQDRDTqCzycUL+Yj7V+ARPxac2l29GfUAY=",
+    "zh:1f8ee0edc927870dc173f8826df41320ca18cbd1a77ab40dce0be6947b8b5f4e",
+    "zh:408b9b7eb95a9378cedb2471d4a51f379a292a9dccfd4880e63f4276da4e12bb",
+    "zh:71ca362e92213f15cd8fdcc1d68a88758b6f62958fdf961d8e0dc3f5d588fe29",
+    "zh:7c9a43654342b0ef9e4b5cff41ebdf54bb689c0d463495bcd8e6e32d556c726b",
+    "zh:86d447025346c888e017c18321e50d72f0689dee6ef2bdf979d3fd3676fc6292",
     "zh:890df766e9b839623b1f0437355032a3c006226a6c200cd911e15ee1a9014e9f",
-    "zh:a9d261faca95df2c4b4258d1036ab9e82bc053b438d90c0b635c605c7dff4341",
-    "zh:dffdefa3e3b1202621f26dba533209df99f87dbcb735c82e6d738a364c916ecb",
-    "zh:e15a89fe7473f1784324febf08a34b9d4603ce8767dd2c478c08660f5e3f2c96",
-    "zh:e7238970fded66158b79f74a362aeee4678ad201f8488309e4868ff69d5c803f",
-    "zh:ed9b004bbf13522ab2534c28a7b20bb6716f8ad3ae670a7152e436a4781bcd0c",
-    "zh:f300c7721e34d5f0a6c66cc9a2c26df47f70e71ec54e380531d03ce81f24d456",
-    "zh:f802980404dc398eae098db7a04724cb8d5f833604c1f5b9f6d194f0fe141a05",
-    "zh:fb144e992e9c9ecfe306964e660e37bc4dcac25a6e5ccf971bd1d4bbfcb0a1a7",
+    "zh:8b2e7a01a19b542b46ca9adde6cde9e54b84257f26307bbb02357e3a8ba6b814",
+    "zh:a6faee5eb0b5752b89cc1149aea2afd4217e997e467dbc180a0468caad9b05d5",
+    "zh:aadc32354df68a80dd63cd1aa3eff6685d97e98f52fa86d2b0012069c8f7ea5f",
+    "zh:b5021842d181a4f66b66b8d8280271da5541d710c1fdf6e764a55afd404ea550",
+    "zh:b6a45180924a1e9c794b8472c8c94e7adfcd17fb8c964abe92c8576aa9afc157",
+    "zh:c775371981e20d52a8dd640085ce81400351b1570eecdbe405d099083402c796",
+    "zh:c930241f4452f3d147d88f76c6c6b8141ac31a68152f5273fc9a09de56576112",
+    "zh:eeeac095d9858d8ca77a79a9da8e35794c21362f2476f86edeafaa9c4a216855",
   ]
 }
 
 provider "registry.terraform.io/hashicorp/null" {
-  version     = "3.3.0"
-  constraints = "~> 3.0"
+  version = "3.3.0"
   hashes = [
     "h1:l+dm3lhmu4ys7GbvIldfn544olSPH0DOiYruuFSfQkY=",
     "zh:021748b5ea3b5f6956f2e75c42c5cdc113b391fb98ac71364a4965d23b37000f",

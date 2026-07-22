@@ -4,46 +4,77 @@ annotations:
     color: '#808080FF'
     rotation: 0
     text_bold: false
-    text_content: 192.18.1.201
+    text_content: 192.168.1.201
     text_font: monospace
     text_italic: false
     text_size: 12
     text_unit: pt
     thickness: 1
     type: text
-    x1: -373.26020759139953
-    y1: 5.104028768808096
+    x1: -401.26020759139953
+    y1: -95.89597123119191
     z_index: 0
   - border_color: '#00000000'
     border_style: ''
     color: '#808080FF'
     rotation: 0
     text_bold: false
-    text_content: 192.18.1.203
+    text_content: 192.168.1.203
     text_font: monospace
     text_italic: false
     text_size: 12
     text_unit: pt
     thickness: 1
     type: text
-    x1: -177.08017793548558
-    y1: 5.104028768808105
+    x1: -180.08017793548558
+    y1: -128.89597123119188
     z_index: 0
   - border_color: '#00000000'
     border_style: ''
     color: '#808080FF'
     rotation: 0
     text_bold: false
-    text_content: 192.18.1.202
+    text_content: 192.168.1.202
     text_font: monospace
     text_italic: false
     text_size: 12
     text_unit: pt
     thickness: 1
     type: text
-    x1: 24.82980723655735
-    y1: 5.104028768808105
+    x1: 49.82980723655735
+    y1: -95.8959712311919
     z_index: 0
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#808080FF'
+    rotation: 0
+    text_bold: false
+    text_content: 10.10.10.27
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -176.26020759139953
+    y1: -409.8959712311919
+    z_index: 0
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#808080FF'
+    rotation: 0
+    text_bold: false
+    text_content: 192.168.1.200
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -176.26020759139953
+    y1: -284.8959712311919
+    z_index: 0
+smart_annotations: []
 nodes:
   - boot_disk_size: null
     configuration:
@@ -60,7 +91,7 @@ nodes:
           interface Loopback0
            ip address 192.168.0.3 255.255.255.255
           interface GigabitEthernet1
-           ip address 192.18.1.201 255.255.255.0
+           ip address 192.168.1.201 255.255.255.0
            no shut
           interface GigabitEthernet2
            ip address 10.0.0.13 255.255.255.252
@@ -84,6 +115,11 @@ nodes:
     label: csr1000v-1
     node_definition: csr1000v
     parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
     ram: null
     tags: []
     x: -320
@@ -91,23 +127,28 @@ nodes:
     interfaces:
       - id: i0
         label: Loopback0
+        mac_address: null
         type: loopback
       - id: i1
         label: GigabitEthernet1
-        slot: 0
+        mac_address: null
         type: physical
+        slot: 0
       - id: i2
         label: GigabitEthernet2
-        slot: 1
+        mac_address: null
         type: physical
+        slot: 1
       - id: i3
         label: GigabitEthernet3
-        slot: 2
+        mac_address: null
         type: physical
+        slot: 2
       - id: i4
         label: GigabitEthernet4
-        slot: 3
+        mac_address: null
         type: physical
+        slot: 3
   - boot_disk_size: null
     configuration:
       - name: nxos_config.txt
@@ -182,7 +223,7 @@ nodes:
 
           interface mgmt0
             vrf member management
-            ip address 192.18.1.203/24
+            ip address 192.168.1.203/24
 
           router ospf 1
             passive-interface default
@@ -195,6 +236,11 @@ nodes:
     label: nx-osv-1
     node_definition: nxosv9000
     parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
     ram: null
     tags: []
     x: -120
@@ -202,27 +248,33 @@ nodes:
     interfaces:
       - id: i0
         label: Loopback0
+        mac_address: null
         type: loopback
       - id: i1
         label: mgmt0
-        slot: 0
+        mac_address: null
         type: physical
+        slot: 0
       - id: i2
         label: Ethernet1/1
-        slot: 1
+        mac_address: null
         type: physical
+        slot: 1
       - id: i3
         label: Ethernet1/2
-        slot: 2
+        mac_address: null
         type: physical
+        slot: 2
       - id: i4
         label: Ethernet1/3
-        slot: 3
+        mac_address: null
         type: physical
+        slot: 3
       - id: i5
         label: Ethernet1/4
-        slot: 4
+        mac_address: null
         type: physical
+        slot: 4
   - boot_disk_size: null
     configuration:
       - name: iosxe_config.txt
@@ -242,7 +294,7 @@ nodes:
           !
           interface GigabitEthernet1
            vrf forwarding Mgmt-vrf
-           ip address 192.18.1.202 255.255.255.0
+           ip address 192.168.1.202 255.255.255.0
            no shutdown
           !
           interface GigabitEthernet2
@@ -270,6 +322,11 @@ nodes:
     label: cat8000v-1
     node_definition: cat8000v
     parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
     ram: null
     tags: []
     x: 80
@@ -277,23 +334,28 @@ nodes:
     interfaces:
       - id: i0
         label: Loopback0
+        mac_address: null
         type: loopback
       - id: i1
         label: GigabitEthernet1
-        slot: 0
+        mac_address: null
         type: physical
+        slot: 0
       - id: i2
         label: GigabitEthernet2
-        slot: 1
+        mac_address: null
         type: physical
+        slot: 1
       - id: i3
         label: GigabitEthernet3
-        slot: 2
+        mac_address: null
         type: physical
+        slot: 2
       - id: i4
         label: GigabitEthernet4
-        slot: 3
+        mac_address: null
         type: physical
+        slot: 3
   - boot_disk_size: null
     configuration:
       - name: user-data
@@ -321,17 +383,19 @@ nodes:
                   ens2:
                     dhcp4: false
                     addresses:
-                      - ${jumpbox_outside_ip_mask}
+                      - 10.10.10.27/23
                     nameservers:
                       addresses: [8.8.8.8, 1.1.1.1]
-                    gateway4: ${jumpbox_outside_gw}
+                    gateway4: 10.10.10.11
                   ens3:
                     dhcp4: false
                     addresses:
-                      - 192.18.1.200/24
+                      - 192.168.1.200/24
           runcmd:
+          - apt update
           - netplan generate
           - netplan apply
+          - apt install -y yq
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -341,6 +405,11 @@ nodes:
     label: jumpbox
     node_definition: ubuntu
     parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
     ram: null
     tags: []
     x: -120
@@ -348,12 +417,14 @@ nodes:
     interfaces:
       - id: i0
         label: ens2
-        slot: 0
+        mac_address: null
         type: physical
+        slot: 0
       - id: i1
         label: ens3
-        slot: 1
+        mac_address: null
         type: physical
+        slot: 1
   - boot_disk_size: null
     configuration: []
     cpu_limit: null
@@ -365,6 +436,11 @@ nodes:
     label: mgmt
     node_definition: unmanaged_switch
     parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
     ram: null
     tags: []
     x: -120
@@ -372,36 +448,44 @@ nodes:
     interfaces:
       - id: i0
         label: port0
-        slot: 0
+        mac_address: null
         type: physical
+        slot: 0
       - id: i1
         label: port1
-        slot: 1
+        mac_address: null
         type: physical
+        slot: 1
       - id: i2
         label: port2
-        slot: 2
+        mac_address: null
         type: physical
+        slot: 2
       - id: i3
         label: port3
-        slot: 3
+        mac_address: null
         type: physical
+        slot: 3
       - id: i4
         label: port4
-        slot: 4
+        mac_address: null
         type: physical
+        slot: 4
       - id: i5
         label: port5
-        slot: 5
+        mac_address: null
         type: physical
+        slot: 5
       - id: i6
         label: port6
-        slot: 6
+        mac_address: null
         type: physical
+        slot: 6
       - id: i7
         label: port7
-        slot: 7
+        mac_address: null
         type: physical
+        slot: 7
   - boot_disk_size: null
     configuration:
       - name: default
@@ -415,6 +499,11 @@ nodes:
     label: ext-conn-0
     node_definition: external_connector
     parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
     ram: null
     tags: []
     x: -120
@@ -422,8 +511,9 @@ nodes:
     interfaces:
       - id: i0
         label: port
-        slot: 0
+        mac_address: null
         type: physical
+        slot: 0
 links:
   - id: l0
     n1: n3
@@ -431,65 +521,69 @@ links:
     i1: i0
     i2: i0
     conditioning: {}
-    label: ubuntu-0-ens2<->ext-conn-0-port
+    label: jumpbox-ens2<->ext-conn-0-port
   - id: l1
     n1: n3
     n2: n4
     i1: i1
     i2: i0
     conditioning: {}
-    label: ubuntu-0-ens3<->unmanaged-switch-0-port0
+    label: jumpbox-ens3<->mgmt-port0
   - id: l2
     n1: n4
     n2: n0
     i1: i1
     i2: i1
     conditioning: {}
-    label: unmanaged-switch-0-port1<->csr1000v-0-GigabitEthernet1
+    label: mgmt-port1<->csr1000v-1-GigabitEthernet1
   - id: l3
     n1: n4
     n2: n1
     i1: i2
     i2: i1
     conditioning: {}
-    label: unmanaged-switch-0-port2<->nxos9000-0-mgmt0
+    label: mgmt-port2<->nx-osv-1-mgmt0
   - id: l4
     n1: n4
     n2: n2
     i1: i3
     i2: i1
     conditioning: {}
-    label: unmanaged-switch-0-port3<->cat8000v-0-GigabitEthernet1
+    label: mgmt-port3<->cat8000v-1-GigabitEthernet1
   - id: l5
     n1: n0
     n2: n1
     i1: i2
     i2: i2
     conditioning: {}
-    label: csr1000v-0-GigabitEthernet2<->nxos9000-0-Ethernet1/1
+    label: csr1000v-1-GigabitEthernet2<->nx-osv-1-Ethernet1/1
   - id: l6
     n1: n0
     n2: n1
     i1: i3
     i2: i3
     conditioning: {}
-    label: csr1000v-0-GigabitEthernet3<->nxos9000-0-Ethernet1/2
+    label: csr1000v-1-GigabitEthernet3<->nx-osv-1-Ethernet1/2
   - id: l7
     n1: n1
     n2: n2
     i1: i4
     i2: i2
     conditioning: {}
-    label: nxos9000-0-Ethernet1/3<->cat8000v-0-GigabitEthernet2
+    label: nx-osv-1-Ethernet1/3<->cat8000v-1-GigabitEthernet2
   - id: l8
     n1: n1
     n2: n2
     i1: i5
     i2: i3
     conditioning: {}
-    label: nxos9000-0-Ethernet1/4<->cat8000v-0-GigabitEthernet3
+    label: nx-osv-1-Ethernet1/4<->cat8000v-1-GigabitEthernet3
 lab:
   description: Basic pyATS labs - by Eddie Chan
   notes: ''
   title: pyATS Lab
-  version: 0.2.2
+  node_staging:
+    enabled: false
+    start_remaining: true
+    abort_on_failure: false
+  version: 0.3.1
