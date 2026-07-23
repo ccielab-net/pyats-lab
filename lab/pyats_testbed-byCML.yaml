@@ -1,0 +1,98 @@
+devices:
+  cat8000v-1:
+    credentials:
+      default:
+        password: cisco
+        username: cisco
+      enable:
+        password: cisco
+    os: iosxe
+    platform: csr1000v
+    type: router
+    connections:
+      console:
+        protocol: ssh
+        ip: 192.168.1.202
+        port: 22
+  csr1000v-1:
+    credentials:
+      default:
+        password: cisco
+        username: cisco
+      enable:
+        password: cisco
+    os: iosxe
+    platform: csr1000v
+    type: router
+    connections:
+      console:
+        protocol: ssh
+        ip: 192.168.1.201
+        port: 22
+  nx-osv-1:
+    credentials:
+      default:
+        password: cisco
+        username: cisco
+      enable:
+        password: cisco
+    os: nxos
+    platform: n9k
+    type: switch
+    connections:
+      console:
+        protocol: ssh
+        ip: 192.168.1.203
+        port: 22
+testbed:
+  name: pyATS Lab
+topology:
+  cat8000v-1:
+    interfaces:
+      GigabitEthernet1:
+        link: deed6acb-64df-4d47-a765-12573b9dcb86
+        type: ethernet
+      GigabitEthernet2:
+        link: a8d6caec-bea9-4af4-b3b8-f7ed17ea8232
+        type: ethernet
+      GigabitEthernet3:
+        link: 4ec5ebf3-127e-4738-8615-ab7881f70eb5
+        type: ethernet
+      GigabitEthernet4:
+        type: ethernet
+      Loopback0:
+        type: loopback
+  csr1000v-1:
+    interfaces:
+      GigabitEthernet1:
+        link: ace0d915-2a1e-4272-8757-ea2b733110e8
+        type: ethernet
+      GigabitEthernet2:
+        link: 7456ffb5-bfba-48ef-9bf8-5ef469fc1cb3
+        type: ethernet
+      GigabitEthernet3:
+        link: c695c921-ad7f-48fe-acc1-5e87d46b0ba1
+        type: ethernet
+      GigabitEthernet4:
+        type: ethernet
+      Loopback0:
+        type: loopback
+  nx-osv-1:
+    interfaces:
+      Ethernet1/1:
+        link: 7456ffb5-bfba-48ef-9bf8-5ef469fc1cb3
+        type: ethernet
+      Ethernet1/2:
+        link: c695c921-ad7f-48fe-acc1-5e87d46b0ba1
+        type: ethernet
+      Ethernet1/3:
+        link: a8d6caec-bea9-4af4-b3b8-f7ed17ea8232
+        type: ethernet
+      Ethernet1/4:
+        link: 4ec5ebf3-127e-4738-8615-ab7881f70eb5
+        type: ethernet
+      Loopback0:
+        type: loopback
+      mgmt0:
+        link: 2de741b8-a785-4995-a72f-6c38022b05fb
+        type: ethernet
