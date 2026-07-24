@@ -19,6 +19,9 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+# Ignore env files
+.env*
+
 # Ignore backup files
 *.bk*
 

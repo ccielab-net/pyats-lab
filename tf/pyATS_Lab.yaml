@@ -177,7 +177,7 @@ nodes:
           # minimum needed config to login
           no password strength-check
           username admin role network-admin
-          username admin password cisco role network-admin
+          username admin password admin role network-admin
           username cisco role network-admin
           username cisco password cisco role network-admin
 
