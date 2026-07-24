@@ -2,12 +2,12 @@ testbed:
   name: pyATS Lab
   credentials:
     default:
-      username: cisco
-      password: cisco
+      username: "%ENV{PYATS_USERNAME}"
+      password: "%ENV{PYATS_PASSWORD}"
     enable:
-      password: cisco
+      password: "%ENV{PYATS_AUTH_PASS}"
     line:
-      password: cisco
+      password: "%ENV{PYATS_AUTH_PASS}"
 
 devices:
   cat8000v-1:
@@ -31,10 +31,10 @@ devices:
   nx-osv-1:
     credentials:
       default:
-        username: admin
-        password: cisco
+        username: "%ENV{PYATS_USERNAME_NX}"
+        password: "%ENV{PYATS_PASSWORD_NX}"
       enable:
-        password: cisco
+        password: "%ENV{PYATS_AUTH_PASS_NX}"
     os: nxos
     platform: n9k
     type: switch
