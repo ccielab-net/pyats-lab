@@ -589,238 +589,198 @@ Value Proposition: In this task, we will use the knowledge we have
 gained from the previous task to write a script that collects 'show
 inventory' command from each device in the testbed. The output of this
 command will be saved in the file, created by the script
-**collected_task4.** These outputs can be used later if you want to
+`collected_task4.py` These outputs can be used later if you want to
 compare the future state of the network with the current one. Since it's
 required to collect outputs from all the devices in the testbed, in this
-task we will work with the **testbed.devices** object, and iterate over
+task we will work with the `testbed.devices` object, and iterate over
 all the devices contained in this object to collect an output of the
 required commands from each device.
 
 ### Steps
 
-1.  Let's connect to pyATS and check parts of the code before running
-    the final script. In the beginning, we will check the structure of
-    **testbed.devices** object.
-
-$ pyats shell --testbed-file pyats_testbed.yaml
-
-In [1]: **print(testbed.devices)**
-
+1.  Let's connect to pyATS and check parts of the code before running the final script. In the beginning, we will check the structure of `testbed.devices` object.
+    ```shell
+    pyats shell --testbed-file pyats_testbed.yaml
+    >>> print(testbed.devices)
+    ```
 1.  Check the output.
+    ```
+    TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x78ae42b54350>, 'csr1000v-1': <Device csr1000v-1 at 0x78ae4278e3f0>, 'nx-osv-1': <Device nx-osv-1 at 0x78ae42f36f60>})
+    ```
 
-Out[1]: [TopologyDict]({['asav-1']: <[Device
-asav-1] at 0x7f60bef1da90\>, [\'csr1000v-1\']: \<[Device
-csr1000v-1] at 0x7f60beee73d0\>, [\'nx-osv-1\']: \<[Device
-nx-osv-1] at 0x7f60bda8d850\>})
+    **NOTE:** As you can see from the output in the previous step, `Device <device_name>` objects are contained as dictionary values in the object of `TopologyDict` class. The device names are used as dictionary keys.
 
-**NOTE:** As you can see from the output in the previous step,
-**\'Device \<device_name\>\'** objects are contained as dictionary
-values in the object of **TopologyDict** class. The device names are
-used as dictionary keys.
+1.  In this task we will apply standard dictionary method: `items()` to get `keys` (device names) and `values` (respective device objects). For iteration, the `for` loop will be used:
+    ```
+    +-------------------------------------------+--------------------------+
+    | for [device_name],                        | device_name - stores     |
+    | [device] in                               | hostname of a device     |
+    | testbed.devices.items():                  |                          |
+    |                                           | device - stores          |
+    | device.connect()                          | device object            |
+    +===========================================+==========================+
+    | try:                                      | device.execute()         |
+    |                                           | method - will be used to |
+    | [device.execute('show                     | get the output of        |
+    | inventory')]                              | 'show inventory'         |
+    |                                           | command                  |
+    | print('#########################\n\)      |                          |
+    +-------------------------------------------+--------------------------+
+    ```
 
-1.  In this task we will apply standard dictionary method: **items()**
-    to get **keys** (device names) and **values** (respective device
-    objects). For iteration, the **for** loop will be used:
+    **NOTE:** Python uses **Indentation** (the spaces at the beginning of a
+    code line) to specify code blocks.
 
-+-------------------------------------------+--------------------------+
-| for **[device_name]**,             | **device_name** - stores |
-| **[device]** in                    | hostname of a device     |
-| testbed.devices.items():                  |                          |
-|                                           | **device** - stores      |
-| device.connect()                          | device object            |
-+===========================================+==========================+
-| try:                                      | **device.execute()**     |
-|                                           | method - will be used to |
-| [**device.execute**(\'show                | get the output of        |
-| inventory\')]                      | **\'show inventory\'**   |
-|                                           | command                  |
-| print(\'#########################\\n\')   |                          |
-+-------------------------------------------+--------------------------+
+    ![Figure 9: Python Indentation
+    Example](./Lab_Guide-images/media/image15.png)
 
-: Table 2: Code Description
-
-**NOTE:** Python uses **Indentation** (the spaces at the beginning of a
-code line) to specify code blocks.
-
-![Figure 9: Python Indentation
-Example](./Lab_Guide-images/media/image15.png)
-
-**NOTE:** To preserve indentation during copy and paste, we will use
-approach with **%cpaste** below.
 
 1.  Paste the following snippet to pyATS console:
 
-    1.  Place the following iPython command in the beginning of code:
+    1.  Enter the pyATS console:
+        ```shell
+        pyats shell --testbed-file pyats_testbed.yaml
+        >>>
+        ```
+    1.  Copy and paste the code into the pyATS console:
+        ```python
+        from unicon.core.errors import EOF, SubCommandFailure
+        for device_name, device in testbed.devices.items():
+            print('#########################')
+            print(f'#####device_name = {device_name}, device = {device}')
+            print(f'#####device_name = {device_name}, device_object_type = {type(device)}')
+            device.connect(log_stdout=False)
+            print('#####Output:')
+            try:
+                out = device.execute('show inventory')
+                print(f'{out}')
+            except SubCommandFailure as e:
+                if isinstance(e.__cause__, EOF):
+                    print('Connection closed, try reconnect')
+                    device.disconnect()
+                    device.connect()
+        ```
 
-**%cpaste**
+    1.  Hit the `Enter` key again to execute the code block.
 
-2.  Copy and paste the code into the pyATS console:
-
-from unicon.core.errors import EOF, SubCommandFailure
-
-for device_name, device in testbed.devices.items():
-
-print(\'#########################\')
-
-print(f\'#####device_name = {device_name}, device = {device}\')
-
-print(f\'#####device_name = {device_name}, device_object_type =
-{type(device)}\')
-
-[device.connect(log_stdout=False)]
-
-[print(\'#####Output:\')]
-
-try:
-
-[out = device.execute(\'show inventory\')]
-
-[print(f\'{out}\')]
-
-except SubCommandFailure as e:
-
-if isinstance(e.\_\_cause\_\_, EOF):
-
-print(\'Connection closed, try reconnect\')
-
-device.disconnect()
-
-device.connect()
-
-3.  End the code with **\--**
-
-![Figure 10: Code Insertion
-Result](./Lab_Guide-images/media/image16.png)
 
 1.  Check the result of this code. Now each device should return the
-    output of **\'show inventory\'** command.
+    output of `show inventory` command.
 
-**NOTE:** If a device connection is closed or terminated unexpectedly
-after it has already connected to a device, there will be multiple
-errors generated (for example, the Python **EOF** exception would be
-invoked) at the time of command execution.
+    **NOTE:** If a device connection is closed or terminated unexpectedly
+    after it has already connected to a device, there will be multiple
+    errors generated (for example, the Python **EOF** exception would be
+    invoked) at the time of command execution.
 
-To handle this situation, it's required to add the following code to
-reconnect to a device in case a broken connection to a device has been
-detected:
+    To handle this situation, it's required to add the following code to
+    reconnect to a device in case a broken connection to a device has been
+    detected:
+    ```python
+    from unicon.core.errors import EOF, SubCommandFailure
+    ...
+        try:
+            device.execute('show inventory')
+        except SubCommandFailure as e:
+            if isinstance(e.__cause__, EOF):
+                print('Connection closed, try reconnect')
+                device.disconnect()
+                device.connect()
+    ```
+    Also refer to the "EOF Exception handling" chapter in the following
+    document for more details:
 
-from unicon.core.errors import EOF, SubCommandFailure
+    <https://pubhub.devnetcloud.com/media/unicon/docs/user_guide/services/generic_services.html>
 
-try:
+1.  Exit the pyATS shell by using the `exit()` command. Now we are ready to go through the final version of the script gathering commands specified from all the devices in the testbed and saving them to file on Linux.
 
-device.execute(\'show inventory\')
-
-except SubCommandFailure as e:
-
-if isinstance(e.\_\_cause\_\_, EOF):
-
-print(\'Connection closed, try reconnect\')
-
-device.disconnect()
-
-device.connect()
-
-Also refer to the "EOF Exception handling" chapter in the following
-document for more details:
-
-<https://pubhub.devnetcloud.com/media/unicon/docs/user_guide/services/generic_services.html>
-
-1.  Exit the pyATS shell by using the **exit** command. Now we are ready
-    to go through the final version of the script gathering commands
-    specified from all the devices in the testbed and saving them to
-    file on Linux (proceed to the step [7](#_Ref68563599)).
-
-2.  []{#_Ref68563599 .anchor}Open the prepared script
-    **task4_labpyats.py** in Nano editor.
-
-**\$ nano task4_labpyats.py**
-
+1.  Open the prepared script `task4_labpyats.py` in Nano editor.
+    ```shell
+    nano task4_labpyats.py
+    ```
 1.  Before diving into the details of the code, study the explanation of
     the code given below.
 
-The script **task4_labpyats.py** has the following Python functions:
+    The script `task4_labpyats.py` has the following Python functions:
+    ```
+    +--------------------------------------+-------------------------------+
+    | **def main()**                       | The main function (see "1" on |
+    |                                      | the illustration that         |
+    |                                      | follows). It calls the        |
+    |                                      | **collect_device_commands**   |
+    |                                      | function (see "2").           |
+    +======================================+===============================+
+    | **def collect_device_commands(       | The function that does most   |
+    | command_to_gather,                   | of the job. The main tasks    |
+    | output_filename)**                   | this function performs        |
+    |                                      | include the following:        |
+    |                                      |                               |
+    |                                      | 1.  Iterates over devices -   |
+    |                                      |     see "3" (in the way it    |
+    |                                      |     has been done in the      |
+    |                                      |     previous steps). For each |
+    |                                      |     device:                   |
+    |                                      |                               |
+    |                                      | 2.  Connects to the device    |
+    |                                      |     (see "4").                |
+    |                                      |                               |
+    |                                      | 3.  Writes output of the      |
+    |                                      |     commands for this device  |
+    |                                      |     to a file -- see "5".     |
+    +--------------------------------------+-------------------------------+
+    | **def                                | This is a supplementary       |
+    | write_commands_to_file(abs_filename, | function and it's used to     |
+    | command_output)**                    | write the output of commands  |
+    |                                      | to a file (see "5").          |
+    +--------------------------------------+-------------------------------+
+    ```
+    **NOTE:** To simplify the script, the name of the testbed is hard-coded
+    into the **main():**
 
-+--------------------------------------+-------------------------------+
-| **def main()**                       | The main function (see "1" on |
-|                                      | the illustration that         |
-|                                      | follows). It calls the        |
-|                                      | **collect_device_commands**   |
-|                                      | function (see "2").           |
-+======================================+===============================+
-| **def collect_device_commands(       | The function that does most   |
-| command_to_gather,                   | of the job. The main tasks    |
-| output_filename)**                   | this function performs        |
-|                                      | include the following:        |
-|                                      |                               |
-|                                      | 1.  Iterates over devices -   |
-|                                      |     see "3" (in the way it    |
-|                                      |     has been done in the      |
-|                                      |     previous steps). For each |
-|                                      |     device:                   |
-|                                      |                               |
-|                                      | 2.  Connects to the device    |
-|                                      |     (see "4").                |
-|                                      |                               |
-|                                      | 3.  Writes output of the      |
-|                                      |     commands for this device  |
-|                                      |     to a file -- see "5".     |
-+--------------------------------------+-------------------------------+
-| **def                                | This is a supplementary       |
-| write_commands_to_file(abs_filename, | function and it's used to     |
-| command_output)**                    | write the output of commands  |
-|                                      | to a file (see "5").          |
-+--------------------------------------+-------------------------------+
+    **testbed_filename = \'/home/cisco/labpyats/pyats_testbed.yaml`
 
-: Table 3: task4_labpyats.py Main Functions
+    In further scripts, the name of a testbed file will be input as a
+    parameter of the script.
 
-**NOTE:** To simplify the script, the name of the testbed is hard-coded
-into the **main():**
+    ![Figure 11: TASK4_LABPYATS.PY Code
+    Structure](./Lab_Guide-images/media/image17.png)
 
-**testbed_filename = \'/home/cisco/labpyats/pyats_testbed.yaml\'**
+    **NOTE:**
 
-In further scripts, the name of a testbed file will be input as a
-parameter of the script.
+    **log_stdout=False** option in **device.connect** call:
 
-![Figure 11: TASK4_LABPYATS.PY Code
-Structure](./Lab_Guide-images/media/image17.emf)
+    **device.connect(log_stdout=False)**
 
-**NOTE:**
+    It will disable all logging to a screen for the whole connection session
+    to this device (until disconnection takes place or until log_stdout is
+    set to **True**).
 
-**log_stdout=False** option in **device.connect** call:
-
-**device.connect(log_stdout=False)**
-
-It will disable all logging to a screen for the whole connection session
-to this device (until disconnection takes place or until log_stdout is
-set to **True**).
-
-For the script collecting many commands, it would be preferred to prune
-the output of the commands to the console using this method.
+    For the script collecting many commands, it would be preferred to prune
+    the output of the commands to the console using this method.
 
 1.  Exit Nano without saving, pressing:
 
-**Ctrl + x**
+    **Ctrl + x**
 
 1.  Now run the script:
 
-**\$ python task4_labpyats.py**
+    **\$ python task4_labpyats.py**
 
 1.  Check that there is a new file created: **collected_task4**. Check
     the time when it was created.
 
-**\$ ls -l \~/labpyats \| grep collected_task4**
+    **\$ ls -l \~/labpyats \| grep collected_task4**
 
-Sample output in Bash shell:
+    Sample output in Bash shell:
 
--rw-rw-rw- 1 cisco cisco 1126 [Mar 21 13:02] collected_task5
+    -rw-rw-rw- 1 cisco cisco 1126 [Mar 21 13:02] collected_task5
 
 1.  Check content of collected_task4 file.
 
-**\$ cat collected_task4**
+    **\$ cat collected_task4**
 
 **This concludes Scenario 4.**
 
-5.  Write the Test Script using pyATS Library
+## Scenario 5.  Write the Test Script using pyATS Library
 
 Value Proposition: Now let's write our first test script on Python using
 the pyATS library. Our test script will connect to all the devices in
@@ -991,7 +951,7 @@ output](./Lab_Guide-images/media/image20.png)
 
 **This concludes Scenario 5.**
 
-6.  Verify Log Messages
+## Scenario 6.  Verify Log Messages
 
 Value Proposition: In this test case, we will verify that the logging
 messages with ERROR or WARN are not present on the devices in the
@@ -1058,7 +1018,7 @@ Launch PuTTY and connect to **csr1000v-1**. Username:
 
 2.  Generate a test ERROR message:
 
-csr1000v-1# **send log \'Test ERROR message for pyATS\'**
+csr1000v-1# **send log \'Test ERROR message for pyATS`
 
 3.  Repeat step 3 above for CSR in the pyATS shell:
 
@@ -1222,7 +1182,7 @@ file and run testcases across them.
 
 **NOTE:** **[aetest.loop.mark()]** instructs method
 **self.error_logs** to take an argument for input variable
-**\'device\'**, one-by-one from the devices list and run a testcase for
+`device`, one-by-one from the devices list and run a testcase for
 each device separately.
 
 15. Exit Nano without saving, pressing:
@@ -1243,7 +1203,7 @@ Output](./Lab_Guide-images/media/image25.png)
 
 **This concludes Scenario 6.**
 
-7.  Verify the Service Contracts Coverage
+## Scenario 7.  Verify the Service Contracts Coverage
 
 Value Proposition: In this test case, we have the list of devices'
 serial numbers, covered by the service contracts, and we must verify
@@ -1347,7 +1307,7 @@ In \[1\]: out2\[\'Chassis\'\]\[\'sn\'\]
 11. The result of the code should contain a serial number collected in
     the previous step^2^:
 
-Out \[1\]: **\'**9ABUANH9G5F**\'**
+Out \[1\]: `**9ABUANH9G5F`**
 
 12. Obtain the parsed output for **nx-osv-1**.
 
@@ -1478,7 +1438,7 @@ Output](./Lab_Guide-images/media/image27.png)
 
 **This concludes Scenario 7.**
 
-8.  Verify the Routing Information using Parsers and pyATS Learn
+## Scenario 8.  Verify the Routing Information using Parsers and pyATS Learn
 
 Value Proposition: In this test case, we have the list of critical
 routes (usually this is a device's loopback interface) and we must check
@@ -1670,7 +1630,7 @@ Output](./Lab_Guide-images/media/image33.png)
 
 **This concludes Scenario 8.**
 
-9.  Run PING to Verify Reachability
+## Scenario 9.  Run PING to Verify Reachability
 
 Value Proposition: In this testcase we must test reachability between
 devices (**nx-osv-1** and **csr1000v-1**), using the ping command.
@@ -1911,7 +1871,7 @@ Output](./Lab_Guide-images/media/image39.png)
 
 **This concludes Scenario 9.**
 
-10. []{#_Toc48032952 .anchor}Show the Results of Tests in a Browser
+## Scenario 10. []{#_Toc48032952 .anchor}Show the Results of Tests in a Browser
 
 Value Proposition: In this last task, we will see how to show the
 results of the tests in a more user-friendly way in a browser. For this,
@@ -2066,174 +2026,6 @@ Josh is happy now, since he know how to demonstrate test results.
 
 **This concludes Scenario 10.**
 
-11. Run tests and compare results from XPRESSO dashboard
-
-Value Proposition: In this last task, we will learn how to use XPRESSO
-dashboard to run test job and compare test results. To simplify the
-scenario basic configuration was already done in XPRESSO. Test Harness,
-Execution Engine, Testbed and Job are pre-configured.
-
-Due to security restrictions in dCloud on jumpbox, access to XPRESSO
-dashboard is provided via RDP session to CentOS VM running XPRESSO.
-
-### Steps
-
-1.  Locate **XPRESSO.rdp** shortcut on the desktop of Workstation,
-    double-click to start Remote Desktop Protocol (RDP) session to
-    XPRESSO VM. Login with the following credentials (see [Figure
-    22](#_Ref68562204)):
-
-Username: **xpresso**
-
-Password: **C1sco12345**
-
-![](./Lab_Guide-images/media/image45.png)
-
-If you are using AnyConnect VPN and have Microsoft RDP client installed,
-you can connect directly from your PC via RDP to address XPRESSO VM (use
-IP address: **192.168.134.50)**.
-
-![[]{#_Ref68562204 .anchor}Figure 27: Login to XPRESSO VM via
-RDP](./Lab_Guide-images/media/image46.png)
-
-1.  Inside RDP session open Firefox from the desktop or Application menu
-    on top of the screen. You should be automatically logged into
-    XPRESSO dashboard and see Requests page:
-
-![Figure 28: XPRESSO dashboard login
-page](./Lab_Guide-images/media/image47.png)
-
-If XPRESSO page is not opened automatically, open
-<http://xpresso.dcloud-cisco.com> manually and login with credentials:
-
-Username: **xpresso**
-
-Password: **C1sco12345**
-
-1.  From the menu icons on the left locate **Jobs** item and click on
-    it:
-
-![](./Lab_Guide-images/media/image48.png)
-
-You will see pre-configured job **Ping_from_ASA** which executes
-**task10_runtestsjob.py** script you've used in [Scenario
-10](#_Toc48032952):
-
-![Figure 29: XPRESSO Job
-list](./Lab_Guide-images/media/image49.png)
-
-1.  []{#_Ref68562886 .anchor}Hover mouse over the job row and you will
-    see **Execute** icon on the right, click it:
-
-![](./Lab_Guide-images/media/image50.png)
-
-You will be presented with '*You are configuring a new group job
-request*\' page where you can customize job run settings. Leave all
-settings by default and click **Submit** button. Once done, job will be
-submitted for execution.
-
-On the bottom of the job execution page, you will see request item which
-will go through the different stages: **PREPARING**, **QUEUING**,
-**QUEUED**, **RUNNING**, **PASSED**, **ERRORED** or **FAILED**:
-
-![Figure 30: Request execution
-status](./Lab_Guide-images/media/image51.png)
-
-1.  Click on the Request Item while job is running, you will see how
-    pyATS is executing every tests defined in the job file one by one in
-    real-time:
-
-![](./Lab_Guide-images/media/image52.png)
-
-**NOTE:** If you click on Request item while job is going through
-**PREPARING**, **QUEUING**, **QUEUED** stages there would be no results
-visible as job is not running yet. Once job transitions to **RUNNING**
-stage, the page will be updated and you start getting test execution
-results.
-
-1.  Once job execution is completed, you will see the results, can check
-    raw console output, job history with timestamps, download archive
-    with results or compare test execution with another job run:
-
-![Figure 31 Request
-details](./Lab_Guide-images/media/image53.png)
-
-1.  []{#_Ref68562887 .anchor}Let's introduce a network failure by
-    connecting to **csr1000v-1** and shutting down interface
-    **GigabitEthernet2**. From Admin Workstation launch Putty, login to
-    **csr1000v-1** and execute commands:
-
-> configure terminal
->
-> interface gigabitEthernet 2
->
-> shutdown
-
-1.  Go back to XPRESSO dashboard and click on **Jobs** menu item:
-
-![](./Lab_Guide-images/media/image48.png)
-
-1.  Run **Ping_from_ASA** job again by repeating Steps
-    [48](#_Ref68562886) - [7](#_Ref68562887). This time you will notice
-    that one of the tests is failing:
-
-![](./Lab_Guide-images/media/image54.png)
-
-1.  Now let's compare job results. On the top of the page click on
-    **Compare** button and check last job run that was successful with
-    status **PASSED**:
-
-![Figure 32: Compare request
-results](./Lab_Guide-images/media/image55.png)
-
-1.  You will see the summary of comparison for both job runs and a
-    number of tests passed and failed:
-
-![Figure 33 Result comparison
-page](./Lab_Guide-images/media/image56.png)
-
-Followed by detailed test to test comparison:
-
-![](./Lab_Guide-images/media/image57.png)
-
-1.  Hover mouse over the failing test line **ping\[dest_ip=10.0.0.13\]**
-    and click **Testcase Diff** icon on the right to see the test result
-    in diff format:
-
-![](./Lab_Guide-images/media/image58.png)**Section diff** page will open and load
-diff plugin:
-
-![Figure 34 Results section
-diff](./Lab_Guide-images/media/image59.png)
-
-**NOTE:** Alternatively, you can compare test results by going to the
-**Requests** page and selecting 2 requests for comparison as described
-below (see steps [13](#_Ref68563279) - [16](#_Ref68563282)).
-
-1.  []{#_Ref68563279 .anchor}Click on **Requests** menu item:
-
-![](./Lab_Guide-images/media/image60.png)
-
-1.  Select 2 requests - **PASSED** and **FAILED** and click **Compare**
-    icon on the top right of the page. **Compare** icon will be visible
-    only if you select exactly 2 items:
-
-![](./Lab_Guide-images/media/image61.png)
-
-1.  Select 2 results for comparison and click **Compare** icon. This
-    additional step is required as Job can include several requests ran
-    as Job Bundle:
-
-![](./Lab_Guide-images/media/image62.png)
-
-1.  []{#_Ref68563282 .anchor}You will be brought to the results
-    comparison page:
-
-![](./Lab_Guide-images/media/image56.png)
-
-**This concludes Scenario 11.**
-
-> **\**
 
 # Conclusion
 
@@ -2263,7 +2055,3 @@ for a cup of coffee.
 Hope you have enjoyed our lab and will be happy too! Thank you for your
 attention.
 
-[^1]: <https://github.com/CiscoDevNet/virlutils>
-
-[^2]: Serial number shown below is provided for example and would be
-    different on equipment in a lab.
