@@ -1,19 +1,4 @@
-![](./Lab_Guide-images/media/image1.png){width="6.229484908136483in"
-height="0.9636231408573929in"}
-
-**Automated Testing for Your Network**
-
-**HOLPRG-2004**
-
-**Speakers:**
-
-**Sergey Sazhin**, Technical Leader, CX
-
-**Alexey Sazhin**, Technical Leader, CX
-
-**Vladimir Savostin**, Technical Leader, CX
-
-**Monther Koujeh**, Customer Support Engineer
+# Automated Testing for Your Network
 
 # Learning Objectives
 
@@ -62,8 +47,6 @@ and concepts:
 
 12. pyATS Log Viewer
 
-13. XPRESSO (pyATS Web Dashboard)
-
 # Scenario
 
 **Imagine the following situation is happening:**
@@ -82,223 +65,86 @@ This lab guide fell into his hands and began to study it. Let's start
 with Josh!
 
 ![Figure 1: Josh\'s Adventure
-Today](./Lab_Guide-images/media/image2.png){width="6.306748687664042in"
-height="3.169445538057743in"}
+Today](./Lab_Guide-images/media/image2.png)
+
 
 This lab includes a CML server on which simulation of the lab network
 will be running.
 
-All lab tasks will be done from the Jumphost (a Windows 10 machine with
-WSL installed).
+All lab tasks will be done from the jumpbox (a Ubuntu machine).
 
 # Network Diagram
 
-![](./Lab_Guide-images/media/image3.png){width="6.268055555555556in"
-height="2.74375in"}
+Put network Diagram here.
 
 # Equipment Details
 
-+------------+-----------------+--------------------+--------------------+
-| Hostname   | Credentials     | IP address         | Connection         |
-|            |                 |                    | protocol           |
-+============+=================+====================+====================+
-| Jumphost   | **Username:     | 198.18.133.252     | Microsoft Remote   |
-|            | administrator** |                    | Desktop (RDP)      |
-|            |                 |                    |                    |
-|            | **Password:     |                    |                    |
-|            | C1sco12345**    |                    |                    |
-+------------+-----------------+--------------------+--------------------+
-| asav-1     | Password:       | 198.18.1.202       | Telnet             |
-|            | **cisco**       |                    |                    |
-|            |                 |                    |                    |
-|            | Enable          |                    |                    |
-|            | Password:       |                    |                    |
-|            | **cisco**       |                    |                    |
-+------------+-----------------+--------------------+--------------------+
-| csr1000v-1 | Password:       | 198.18.1.201       | Telnet             |
-|            | **cisco**       |                    |                    |
-|            |                 |                    |                    |
-|            | Enable          |                    |                    |
-|            | Password:       |                    |                    |
-|            | **cisco**       |                    |                    |
-+------------+-----------------+--------------------+--------------------+
-| nx-osv-1   | login:          | 198.18.1.203       | Telnet             |
-|            | **cisco**       |                    |                    |
-|            |                 |                    |                    |
-|            | password:       |                    |                    |
-|            | **cisco**       |                    |                    |
-+------------+-----------------+--------------------+--------------------+
-| xpresso    | login:          | 198.18.134.50      | SSH                |
-|            | **xpresso**     |                    |                    |
-|            |                 |                    |                    |
-|            | password:       |                    |                    |
-|            | **C1sco12345**  |                    |                    |
-+------------+-----------------+--------------------+--------------------+
+| Hostname | Credentials | IP address | Connection protocol |
+| ---------- | ---------- | ---------- | ---------- |
+| jumpbox   | Username: cisco<br>Password: cisco | 10.10.10.27 | SSH   |
+| csr1000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.201       | SSH             |
+| cat8000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.202       | SSH             |
+| nx-osv-1     | Username: admin<br>Password: admin       | 192.168.1.203       | SSH             |
 
-# Component Details
+# Get Started ?
 
-+------------+--------------------+--------------------+
-| Hostname   | Product            | Operating System   |
-+============+====================+====================+
-| Jumphost   | Microsoft Windows  | Microsoft Windows  |
-|            | 10                 | 10                 |
-|            |                    |                    |
-|            | WSL 1 with Ubuntu  |                    |
-|            | 18.04              |                    |
-+------------+--------------------+--------------------+
-| asav-1     | Cisco Adaptive     | ASA OS 9.14(1)     |
-|            | Security Virtual   |                    |
-|            | Appliance          |                    |
-+------------+--------------------+--------------------+
-| csr1000v-1 | Cisco Cloud        | IOS-XE 17.3.1a     |
-|            | Services Router    |                    |
-|            | 1000v              |                    |
-+------------+--------------------+--------------------+
-| nx-osv-1   | Cisco Nexus 9000v  | NS-OS 9.2(4)       |
-|            | Switch             |                    |
-+------------+--------------------+--------------------+
-| xpresso    | XPRESSO            | CentOS Linux       |
-|            |                    | release 7.9.2009   |
-|            | (pyATS Web         |                    |
-|            | Dashboard)         |                    |
-+------------+--------------------+--------------------+
+Describe how student access the lab.
 
-# Get Started
+Proceed with **Scenario 1**.
 
-1.  Go to dCloud <https://dcloud.cisco.com/>
-
-2.  Authenticate using your Cisco (CCO) credentials
-
-3.  Paste Event URL into your browser and click Enter, you will be
-    forwarded into your session page
-
-4.  On the session page click **Info** (1) and scroll down (2) for
-    Anyconnect Credentials (3). You will need these credentials to get
-    access to your lab, using Cisco AnyConnect client.
-
-Figure 3: Copy dCloud Info
-
-![](./Lab_Guide-images/media/image4.png){width="4.657314085739283in"
-height="3.2269936570428697in"}
-
-1.  Cisco AnyConnect client and **Host** address from previous step.
-
-Figure 4: Cisco AnyConnect Client Connection Window
-
-![](./Lab_Guide-images/media/image5.png){width="2.625766622922135in"
-height="2.8981310148731407in"}
-
-1.  When login banner will appear, enter Username/Password from previous
-    step.
-
-Figure 5: Cisco AnyConnect Client Login Window
-
-![](./Lab_Guide-images/media/image6.png){width="3.5696281714785654in"
-height="2.3334536307961504in"}
-
-1.  For best performance, connect to the workstation with **Cisco
-    AnyConnect VPN** \[[Show Me
-    How](https://dcloud-cms.cisco.com/help/install_anyconnect_pc_mac)\]
-    and the **local RDP client on your laptop** \[[Show Me
-    How](https://dcloud-cms.cisco.com/help/local_rdp_mac_windows)\]
-
-Workstation 1: **198.18.133.252**, Username: **administrator**,
-Password: **C1sco12345**
-
-1.  Open Google Chrome browser, startup page
-    <https://cml-controller.cml.lab/login> would be opened (web
-    interface of Cisco Modeling Labs server).
-
-2.  Press **Login** button:
-
-![Figure 6: Sign in to Cisco Modeling Labs
-(CML)](./Lab_Guide-images/media/image7.png){width="4.264384295713036in"
-height="4.075694444444444in"}
-
-1.  On the opened page ensure the lab **HOLPRG-2004** is in **ON**
-    state:
-
-![Figure 7: Ensure the lab is in ON
-state](./Lab_Guide-images/media/image8.png){width="6.268055555555556in"
-height="1.8034722222222221in"}
-
-1.  Click on the topology and on the opened page ensure status for all
-    devices is green:
-
-![Figure 8: Ensure status of all devices is
-green](./Lab_Guide-images/media/image9.png){width="6.268055555555556in"
-height="2.0743055555555556in"}
-
-If the status of any device is not green 10 minutes after CML topology
-has been started, refer to the lab's proctor for assistance.
-
-1.  On the remote desktop, double-click the PuTTY shortcut icon.
-
-Verify connectivity by launching the **asav-1**, **csr100v-1**, and
-**nx-osv-1** devices from the remote desktop and logging in.
-Username/password for all three devices: **cisco**/**cisco**.
-
-If all devices are reachable and you can log in, close the **PuTTY**
-sessions and proceed with **Scenario 1**.
-
-1.  Exploring the Lab Structure
+## Scenario 1. Exploring the Lab Structure
 
 Value Proposition: Understand the tools used in the lab and the lab's
 structure.
 
-Steps
+### Steps
 
-1.  On the remote desktop, double-click the **Ubuntu 18.04 LTS**
-    shortcut.
+1.  Connect to the jumpbox
 
-![](./Lab_Guide-images/media/image10.png){width="0.5625284339457568in"
-height="0.638921697287839in"}
+    ```shell
+    ssh cisco@10.10.10.27  # jumpbox IP
+    cisco@jumpbox:~$ 
+    ```
 
-1.  Ubuntu will run on our RDP Jumphost on top of Windows 10. The bash
-    Linux shell appears.
+2.  Change to the directory that contains the lab files:
+    ```shell
+    cisco@jumpbox:~$ cd ~/pyats-intro-lab
+    cisco@jumpbox:~/pyats-intro-lab$ 
+    ```
 
-![](./Lab_Guide-images/media/image11.png){width="5.986189851268591in"
-height="0.7430555555555556in"}
+3.  Ubuntu will run on our jumpbox 
 
-Throughout the lab, you will be working from a virtual environment. The
-virtual environment provides the following major advantages over running
-Python scripts globally:
+    Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:
 
-**Project Isolation**: Avoids installing Python packages globally which
-could break system tools or other projects.
+    **Project Isolation**: Avoids installing Python packages globally which could break system tools or other projects.
 
-**Dependency Management**: Makes the project self-contained and
-reproducible by capturing all package dependencies in a requirements
-file.
+    **Dependency Management**: Makes the project self-contained and reproducible by capturing all package dependencies in a requirements file.
 
-Cisco recommends that you run pyATS scripts from the virtual
-environment. The keyword [(pyats)]{.mark} at the beginning of each line
-indicates that you are working from a virtual environment.
+    Cisco recommends that you run pyATS scripts from the virtual environment. The keyword `(pyats)` at the beginning of each line indicates that you are working from a virtual environment.
 
-1.  Change to the directory that contains the lab files:
+    Activate the pyats virtual environment
+    ```shell
+    cisco@jumpbox:~/pyats-intro-lab$ . pyats/bin/activate
+    (pyats) cisco@jumpbox:~/pyats-intro-lab$ 
+    ```
 
-[(pyats)]{.mark} cisco@win10\$ cd \~/labpyats
+4.  Check the lab's structure (before running the command shown below,
+    ensure that you are in the correct directory:
+    `~/pyats-intro-lab`).
+    ```shell
+    (pyats) cisco@jumpbox:~/pyats-intro-lab$ ls -l
+    ```
+Check the list of files and refer to the description of each file depicted in the table below (see Table 1).
 
-[(pyats)]{.mark} cisco@win10\$\~/labpyats
-
-1.  Check the lab's structure (before running the command shown below,
-    ensure that you have changed to the correct directory:
-    **\~/labpyats**).
-
-(pyats) cisco@win10:[\~/labpyats\$]{.mark} **ls -l**
-
-Check the list of files and refer to the description of each file
-depicted in the table below (see [Table 1](#_Ref68043732)).
-
-Files used in the lab
+### Files used in the lab
 
 **NOTE:** The following files are in the **labpyats** directory and will
 be used throughout the lab.
-
+```
   ------------------------------------------------------------------------
-  Filename                   Description                        Task \#
+  Filename                   Description                        Task #
   -------------------------- ---------------------------------- ----------
-  pyats_testbed.yaml         Testbed file for pyATS (in YAML)   \-
+  pyats_testbed.yaml         Testbed file for pyATS (in YAML)   
 
   task10_runtestsjob.py      pyATS job file to run tests from   Scenario
                              Task 10                            10
@@ -323,27 +169,12 @@ be used throughout the lab.
   task9_labpyats.py          Test to verify reachability        Scenario 9
                              between devices (ping)             
   ------------------------------------------------------------------------
-
-  : []{#_Ref68043732 .anchor}Table 1: Files used in the lab
-
-Command Prompt Conventions
-
-Throughout this lab we use the following prompt conventions at the
-beginning of the first line of a command or code statement:
-
-**\$ -** commands appearing after the \$ sign are input in the bash
-shell (be sure you copy only the commands, and not the **\$** sign).
-
-**In \[1\]: -** code going after this statement is input into the pyATS
-shell (be sure you copy only the code, and not the **In \[1\]:**
-statement). This statement goes only on the first line of code**.**
-
-**Out \[1\]:** - signifies output in pyATS shell (in reaction to the
-code input into pyATS shell, which follows and **In \[1\]:** statement)
+```
+Table 1: Files used in the lab
 
 **This concludes Scenario 1.**
 
-2.  Explore pyATS Testbed File
+## Scenario 2.  Explore pyATS Testbed File
 
 Value Proposition: In this task we will explore pyATS testbed file used
 in the lab.
@@ -354,156 +185,115 @@ connection protocol and connections between network devices.
 
 This information is stored in pyATS testbed file (in YAML format).
 
-Could this information be gathered automatically and pyATS testbed file
-prepared for us?
-
-Sure, since the lab is running in Cisco Modeling Labs (CML),
-**cmlutils**[^1] tool could be used to prepare pyATS testbed file from
-CML topology.
-
-Testbed file was already prepared and you **don't** need to call
-**cmlutils** now. But if you are curious how you can prepare pyATS
-testbed file from CML topology, then needed commands are:
-
-source /var/lib/virlutils/venv/bin/activate
-
-cml ls (get id from **ID** column)
-
-cml use \--id XXX
-
-cml generate pyats
-
-source \~/pyats/bin/activate
-
-Steps
+### Steps
 
 The Testbed YAML file for pyATS has been pre-created for this lab and is
 named **pyats_testbed.yaml**.
 
 1.  Change to the directory that contains the lab files:
-
-(pyats) cisco@win10\$ cd \~/labpyats
-
-2.  Open the pre-created **pyats_testbed.yaml** file in the Nano editor
-    by entering the **nano pyats_testbed.yaml** command.
-
-(pyats) cisco@win10\$\~/labpyats \$ **nano pyats_testbed.yaml**
-
+    ```shell
+    cd ~/pyats-intro-lab/
+    ```
+2.  Open the pre-created `pyats_testbed.yaml` file in the Nano editor
+    by entering the `nano pyats_testbed.yaml` command.
+    ```
+    nano pyats_testbed.yaml
+    ```
 3.  The output of the command should contain the following:
 
+```yaml
 testbed:
+  name: pyATS Lab
+  credentials:
+    default:
+      username: "%ENV{PYATS_USERNAME}"
+      password: "%ENV{PYATS_PASSWORD}"
+    enable:
+      password: "%ENV{PYATS_AUTH_PASS}"
+    line:
+      password: "%ENV{PYATS_AUTH_PASS}"
 
-name: labpyats [\<\-- name of topology simulation]{.mark}
+devices:
+  cat8000v-1:
+    os: iosxe
+    platform: csr1000v
+    type: router
+    connections:
+      console:
+        protocol: ssh
+        ip: 192.168.1.202
+        port: 22
 
-credentials: [\<\-- credentials for CLI access (stored as environment
-variables)]{.mark}
+...
 
-default: [\<\-- username/password used by default]{.mark}
+topology:
+  cat8000v-1:
+    interfaces:
+      GigabitEthernet2:
+        ipv4: 10.0.0.5/30
+        link: cat8000v-1-to-nx-osv-1
+        type: ethernet
+      GigabitEthernet3:
+        ipv4: 10.0.0.9/30
+        link: cat8000v-1-to-nx-osv-1#1
+        type: ethernet
+      GigabitEthernet1:
+        ipv4: 192.168.1.202/24
+        link: flat
+        type: ethernet
 
-username: \"%ENV{PYATS_USERNAME}\"
+```
 
-password: \"%ENV{PYATS_PASSWORD}\"
-
-enable: [\<\-- enable password (if required)]{.mark}
-
-password: \"%ENV{PYATS_AUTH_PASS}\"
-
-line: [\<\-- line (VTY/console) password (if required)]{.mark}
-
-password: \"%ENV{PYATS_AUTH_PASS}\"
-
-devices: [\<\-- All necessary information to connect to devices is in
-this block]{.mark}
-
-asav-1:
-
-alias: asav-1
-
-os: asa
-
-type: ASAv
-
-platform: ASAv
-
-connections:
-
-console:
-
-protocol: ssh
-
-ip: 198.18.1.202
-
-port: 22 [\<\-- connection to a device would be done via SSH
-port]{.mark}
-
-\<...\>
-
-topology: [\<\-- All information about links between devices is in this
-block]{.mark}
-
-asav-1:
-
-interfaces:
-
-GigabitEthernet0/0:
-
-ipv4: 10.0.0.5/30
-
-link: asav-1-to-nx-osv-1
-
-type: ethernet
-
-GigabitEthernet0/1:
-
-ipv4: 10.0.0.9/30
-
-link: asav-1-to-nx-osv-1#1
-
-type: ethernet
-
-\<...\>
-
-Now we have all the required information to start our tests with pyATS.
 
 **NOTE:** Note that username and passwords to access devices are not
 stored in the YAML file:
 
-credentials:
-
-default:
-
-username: \"%ENV{PYATS_USERNAME}\"
-
-password: \"%ENV{PYATS_PASSWORD}\"
-
-enable:
-
-password: \"%ENV{PYATS_AUTH_PASS}\"
-
-line:
-
-password: \"%ENV{PYATS_AUTH_PASS}\"
-
+```yaml
+  credentials:
+    default:
+      username: "%ENV{PYATS_USERNAME}"
+      password: "%ENV{PYATS_PASSWORD}"
+    enable:
+      password: "%ENV{PYATS_AUTH_PASS}"
+    line:
+      password: "%ENV{PYATS_AUTH_PASS}"
+```
 We recommend that you store credentials separately and at least as
 environmental variables.
 
 4.  Exit Nano without saving, pressing:
+    ```
+    Ctrl + x
+    ```
 
-Ctrl + X
+5.  Create enviroment variables file `.env` for PYATS with credentials to
+    access all devices are preconfigured. 
+    ```shell
+    cat <<EOF > .env
+    PYATS_USERNAME=cisco
+    PYATS_PASSWORD=cisco
+    PYATS_AUTH_PASS=cisco
+    PYATS_USERNAME_NX=admin
+    PYATS_PASSWORD_NX=admin
+    PYATS_AUTH_PASS_NX=admin
+    EOF
+    export $(cat .env | xargs)
+    ```
+    
+    The output of the command should contain the following. Check these environment variables from a Bash shell:
+    ```shell
+    echo $PYATS_USERNAME $PYATS_PASSWORD $PYATS_AUTH_PASS
+    cisco cisco cisco
 
-5.  In the lab environment, variables for PYATS with credentials to
-    access all devices are preconfigured. Check these environment
-    variables from a Bash shell:
+    echo $PYATS_USERNAME_NX $PYATS_PASSWORD_NX $PYATS_AUTH_PASS_NX
+    admin admin admin
+    ```
 
-\$ **echo \$PYATS_USERNAME \$PYATS_PASSWORD \$PYATS_AUTH_PASS**
-
-6.  The output of the command should contain the following:
-
-cisco cisco cisco
+Now we have all the required information to start our tests with pyATS.
 
 **This concludes Scenario 2.**
 
-3.  Observe pyATS Capabilities using the pyATS Shell
+## Scenario 3.  Observe pyATS Capabilities using the pyATS Shell
 
 Value Proposition: We believe it's always faster to start learning about
 pyATS in an interactive format where you can try different pyATS
@@ -534,309 +324,260 @@ The following pyATS methods would be used in this scenario:
 
 - pyATS diff
 
-Steps
+### Steps
 
 1.  Enter the following command to run the pyATS shell command from the
     Bash shell and specify the YAML testbed file as the parameter. After
     about 10 seconds, the interactive shell opens. This is where you can
     input the Python code.
-
-\$ **pyats shell \--testbed-file pyats_testbed.yaml**
+    ```shell
+    pyats shell --testbed-file pyats_testbed.yaml
+    ```
 
 2.  The output of the command should contain the following (version of
     Python might be different):
+    ```shell
+    Welcome to pyATS Interactive Shell
+    ==================================
+    Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
 
-Welcome to pyATS Interactive Shell
-
-==================================
-
-Python 3.8.7 (default, Mar 30 2021, 10:31:15)
-
-\[GCC 7.4.0\]
+    >>> from pyats.topology.loader import load
+    >>> testbed = load('pyats_testbed.yaml')
+    -------------------------------------------------------------------------------            
+    >>> 
+    ```
 
 3.  Check the devices included in the lab's testbed.
 
-In \[1\]: **testbed.devices**
-
+    ```shell
+    >>> testbed.devices
+    ```
 4.  The output of the command should contain the following:
 
-Out\[1\]: TopologyDict({\'asav-1\': \<Device asav-1 at 0x7f5342e17210\>,
-\'csr1000v-1\': \<Device csr1000v-1 at 0x7f5342deced0\>, \'nx-osv-1\':
-\<Device nx-osv-1 at 0x7f5341998890\>})
+    ```shell
+    TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x7066d775c380>, 'csr1000v-1': <Device csr1000v-1 at 0x7066d5be49b0>, 'nx-osv-1': <Device nx-osv-1 at 0x7066d57a7bc0>})
+    ```
+5.  Create variables (Python objects) to call devices easily:
 
-5.  Create variables (Python objects) to call devices easily (**nx -
-    \'nx-osv-1\'** device, **asa -\'asav-1\'** device):
-
-In \[1\]: **nx = testbed.devices\[\'nx-osv-1\'\]**
-
-**asa = testbed.devices\[\'asav-1\'\]**
+    ```
+    >>> nx = testbed.devices['nx-osv-1']
+    >>> cat = testbed.devices['cat8000v-1']
+    ```
 
 6.  Connect and collect raw output from devices.
 
-    1.  Connect to devices from the pyATS shell:
+    6.1 Connect to devices from the pyATS shell:
+    ```
+    >>> nx.connect()
+    >>> cat.connect()
+    ```
 
-In \[1\]: **nx.connect()**
-
-**asa.connect()**
-
-2.  Let\'s prepare ourselves for our first test and collect **show
-    inventory** command output from the devices.
-
-In \[1\]: **nx.execute(\'show inventory\')**
-
-**asa.execute(\'show inventory\')**
+    6.2  Let's prepare ourselves for our first test and collect `show inventory` command output from the devices.
+    ```
+    >>> nx.execute('show inventory')
+    >>> cat.execute('show inventory')
+    ```
 
 7.  Verify the collected information in the output of each command. Pay
     attention to the output of both execute methods returned as plain
     text (string type in Python):
-
-nx-osv-1#
-
-Out\[6\]: \'NAME: \"Chassis\", DESCR: \"Nexus9000 9000v Chassis\"
-\\r\\nPID: N9K-9000v , VID: V02 , SN: 9OQ8QSK7JX1 \\r\\n\\r\\nNAME:
-\"Slot 1\", DESCR: \"Nexus 9000v Ethernet Module\" \\r\\nPID: N9K-9000v
-, VID: V02 , SN: 9OQ8QSK7JX1 \\r\\n\\r\\nNAME: \"Fan 1\", DESCR:
-\"Nexus9000 9000v Chassis Fan Module\" \\r\\nPID: N9K-9000v-FAN , VID:
-V01 , SN: N/A \\r\\n\\r\\nNAME: \"Fan 2\", DESCR: \"Nexus9000 9000v
-Chassis Fan Module\" \\r\\nPID: N9K-9000v-FAN , VID: V01 , SN: N/A
-\\r\\n\\r\\nNAME: \"Fan 3\", DESCR: \"Nexus9000 9000v Chassis Fan
-Module\" \\r\\nPID: N9K-9000v-FAN , VID: V01 , SN: N/A\'
-
-asav-1#
-
-Out\[7\]: \'Name: \"Chassis\", DESCR: \"ASAv Adaptive Security Virtual
-Appliance\"\\r\\nPID: ASAv , VID: V01 , SN: 9AWXBH2QJP7\'
-
-8.  Collect structured data output using **parse** command.
-
-    1.  Import **pprint** python module to represent collected output in
-        pretty format.
-
-In \[1\]: **from pprint import pprint**
-
-2.  Run **parse** command to convert device output into a Python
-    dictionary, which stores the device data as a set of key-value
-    pairs.
-
-In \[1\]: **out = nx.parse(\'show inventory\')**
-
-3.  Verify collected information using **pprint** command.
-
-In \[1\]: **pprint(out)**
-
-{\'[name]{.mark}\': {\'[Chassis]{.mark}\': {\'description\': \'Nexus9000
-9000v Chassis\',
-
-\'pid\': \'N9K-9000v\',
-
-\'[serial_number]{.mark}\': \'[9EIFZPG7ZAM]{.mark}\',
-
-\'slot\': \'None\',
-
-\'vid\': \'V02\'},
-
-\'Fan 1\': {\'description\': \'Nexus9000 9000v Chassis Fan Module\',
-
-\'pid\': \'N9K-9000v-FAN\',
-
-\'serial_number\': \'N/A\',
-
-\'slot\': \'None\',
-
-\'vid\': \'V01\'},
-
-\'Fan 2\': {\'description\': \'Nexus9000 9000v Chassis Fan Module\',
-
-\'pid\': \'N9K-9000v-FAN\',
-
-\'serial_number\': \'N/A\',
-
-\'slot\': \'None\',
-
-\'vid\': \'V01\'},
-
-\'Fan 3\': {\'description\': \'Nexus9000 9000v Chassis Fan Module\',
-
-\'pid\': \'N9K-9000v-FAN\',
-
-\'serial_number\': \'N/A\',
-
-\'slot\': \'None\',
-
-\'vid\': \'V01\'},
-
-\'Slot 1\': {\'description\': \'Nexus 9000v Ethernet Module\',
-
-\'pid\': \'N9K-9000v\',
-
-\'serial_number\': \'9EIFZPG7ZAM\',
-
-\'slot\': \'1\',
-
-\'vid\': \'V02\'}}}
-
-4.  Since information is collected in Python dictionary, we can call any
-    value, using its key. Collect serial number of chassis using its
-    key.
-
-In \[1\]: print(out\[\'name\'\]\[\'Chassis\'\]\[\'serial_number\'\])
-
-[9EIFZPG7ZAM]{.mark}
-
-9.  Collect features state using **learn** command.
-
-    1.  Run **learn** command to get the state of the feature (**ospf**
-        in our case) into a Python dictionary, which stores the device
-        data as a set of key-value pairs.
-
-In \[1\]: ospf_state_before = nx.learn(\'ospf\')
-
-2.  Print collected output to observe structure of Python dictionary.
-
-In \[1\]: pprint(ospf_state_before.info)
-
-3.  Run parse command to collect interfaces output when network.
-
-In \[1\]: int_before = nx.parse(\'show interface\')
-
-4.  Now impose failure in the topology, shutting down the interface
-    **Ethernet1/1** on device **nx-osv-1**.
-
-    1.  Open Putty terminal
-
-> ![](./Lab_Guide-images/media/image12.png){width="0.7083694225721785in"
-> height="0.8125415573053368in"}
-
-2.  Connect to **nx-osv-1** using password **cisco**
-
-> ![](./Lab_Guide-images/media/image13.png){width="4.207777777777777in"
-> height="4.1417355643044615in"}
-
-5.  Disable (input **shutdown** command) interface **Ethernet1/1** on
-    **nx-osv-1**.
-
-> Input the following commands in the console of **nx-osv-1**:
-
-configure terminal
-
-interface Ethernet1/1
-
-shutdown
-
-6.  In pyATS shell run **learn** command to get the state of the feature
-    (**ospf** in our case) into a Python dictionary, which stores the
-    device data as a set of key-value pairs.
-
-In \[1\]: ospf_state_after = nx.learn(\'ospf\')
-
-7.  Import PyATS Diff package and compare previous (working) and current
-    state (failed) to understand what have changed and further
-    troubleshoot the problem.
-
-In \[1\]: from genie.utils.diff import Diff
-
-diff = Diff(ospf_state_before.info, ospf_state_after.info)
-
-diff.findDiff()
-
-print(diff)
-
-8.  PyATS Diff can compare outputs of structured data collected by parse
-    command.
-
-9.  Parse "show interface" to collect interfaces output into a Python
-    dictionary.
-
-In \[1\]: int_after = **nx.parse(\'show interface\')**
-
-10. Compare before and after outputs, using PyATS Diff package.
-
-In \[1\]: diff2 = Diff(int_before, int_after)
-
-diff2.findDiff()
-
-print(diff2)
-
-11. Enable (input **no shutdown** command) interface **Ethernet1/1** on
-    **nx-osv-1**.
-
-Input the following commands in the console of **nx-osv-1**:
-
-configure terminal
-
-interface Ethernet1/1
-
-no shutdown
-
-10. Exit the pyATS shell by using the **exit** command and proceed to
-    the step [11](#_Ref68563727).
-
-11. []{#_Ref68563727 .anchor}PyATS **parse/learn** and **diff** commands
-    can be run right from Linux Shell, and you can start using PyATS
-    without coding skills.
-
-    1.  Observe PyATS capabilities from Linux Shell
-
-    2.  **Run pyATS parse command from Linux Shell:**
-
-pyats parse \"show interface\" \--devices nx-osv-1 \--testbed-file
-pyats_testbed.yaml \--output parse-work/
-
-3.  **Run pyATS learn command from Linux Shell for feature OSPF:**
-
-pyats learn ospf \--devices nx-osv-1 \--testbed-file pyats_testbed.yaml
-\--output working/
-
-4.  Disable (input **shutdown** command) interface **Ethernet1/1** on
-    **nx-osv-1.**
-
-configure terminal
-
-interface Ethernet1/1
-
-shutdown
-
-5.  Return to Linux Shell and collect outputs after failure:
-
-6.  **Run pyATS parse command from Linux Shell:**
-
-pyats parse \"show interface\" \--devices nx-osv-1 \--testbed-file
-pyats_testbed.yaml \--output parse-failed/
-
-7.  **Run pyATS learn command from Linux Shell for feature OSPF:**
-
-pyats learn ospf \--devices nx-osv-1 \--testbed-file pyats_testbed.yaml
-\--output failed/
-
-8.  **Run pyATS diff for parsed commands from Linux Shell:**
-
-pyats diff parse-work parse-failed
-
-cat ./diff_nx-osv-1_show-interface_parsed.txt
-
-9.  **Run pyATS diff for learned states from Linux Shell:**
-
-pyats diff working failed
-
-cat ./diff_ospf_nxos_nx-osv-1_ops.txt
-
-10. Don't forget to enable (input **no shutdown** command) interface
-    **Ethernet1/1** on **nx-osv-1:**
-
-configure terminal
-
-interface Ethernet1/1
-
-no shutdown
-
+    ```shell
+    >>> nx.execute('show inventory')
+
+    2026-07-29 21:07:37,874: %UNICON-INFO: +++ nx-osv-1 with via 'console': executing command 'show inventory' +++
+    show inventory
+    NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
+    PID: N9K-C9300v          ,  VID:     ,  SN: 9PG64ESO0IB          
+
+    NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-X9364v          ,  VID:     ,  SN: 9V69STE72U5          
+
+    NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-vSUP            ,  VID:     ,  SN: 9DO0816GAPA          
+
+    nx-osv-1# 
+    'NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              \r\nPID: N9K-C9300v          ,  VID:     ,  SN: 9PG64ESO0IB          \r\n\r\nNAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   \r\nPID: N9K-X9364v          ,  VID:     ,  SN: 9V69STE72U5          \r\n\r\nNAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   \r\nPID: N9K-vSUP            ,  VID:     ,  SN: 9DO0816GAPA'
+    ```
+
+    ```shell
+    >>> cat.execute('show inventory')
+
+    2026-07-29 21:08:52,623: %UNICON-INFO: +++ cat8000v-1 with via 'console': executing command 'show inventory' +++
+    show inventory
+    NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"
+    PID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4
+
+    NAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"
+    PID: C8000V            , VID: V00  , SN: JAB1303001C
+
+    NAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"
+    PID: C8000V            , VID:      , SN:            
+
+
+    cat8000v-1#
+    'NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"\r\nPID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4\r\n\r\nNAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"\r\nPID: C8000V            , VID: V00  , SN: JAB1303001C\r\n\r\nNAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"\r\nPID: C8000V            , VID:      , SN:'
+    ```
+
+8.  Collect structured data output using `parse` command.
+
+    8.1 Import `pprint` python module to represent collected output in pretty format.
+    ```shell
+    >>> from pprint import pprint
+    ```
+    8.2  Run `parse` command to convert device output into a Python dictionary, which stores the device data as a set of key-value pairs.
+    ```shell
+    >>> out = nx.parse('show inventory')
+    ```
+
+    8.3  Verify collected information using **pprint** command.
+
+    ```shell
+    >>> pprint(out)
+
+    {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
+                    'pid': 'N9K-C9300v',
+                    'serial_number': '9PG64ESO0IB',
+                    'slot': 'None'},
+        'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                    'pid': 'N9K-X9364v',
+                    'serial_number': '9V69STE72U5',
+                    'slot': '1'},
+        'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                    'pid': 'N9K-vSUP',
+                    'serial_number': '9DO0816GAPA',
+                    'slot': '27'}}}
+    ```
+
+    8.4  Since information is collected in Python dictionary, we can call any value, using its key. Collect serial number of chassis using its key.
+    ```shell
+    >>> print(out['name']['Chassis']['serial_number'])
+    9PG64ESO0IB
+    ```
+
+9.  Collect features state using `learn` command.
+
+    9.1  Run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
+    ```shell
+    >>> ospf_state_before = nx.learn('ospf')
+    ```
+
+    9.2  Print collected output to observe structure of Python dictionary.
+    ```shell
+    pprint(ospf_state_before.info)
+    ```
+
+    9.3  Run parse command to collect interfaces output when network.
+    ```shell
+    int_before = nx.parse('show interface')
+    ```
+    9.4  Now impose failure in the topology, shutting down the interface
+    `Ethernet1/1` on device `nx-osv-1`.
+
+    9.4.1  Open another SSH session to jumpbox
+    ```shell
+    ssh cisco@10.10.10.27
+    ```
+
+    9.4.2  Connect to `nx-osv-1` using password `cisco`
+    ```shell
+    ssh cisco@192.168.1.203
+
+    ```
+
+    9.4.3.  Disable interface `Ethernet1/1` on `nx-osv-1`.
+    ```shell
+    configure terminal
+    interface Ethernet1/1
+    shutdown
+    ```
+    9.4.4  In pyATS shell run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
+    ```shell
+    >>> ospf_state_after = nx.learn('ospf')
+    ```
+    9.4.5 Import PyATS Diff package and compare previous (working) and current
+        state (failed) to understand what have changed and further
+        troubleshoot the problem.
+    ```shell
+    >>> from genie.utils.diff import Diff
+    >>> diff = Diff(ospf_state_before.info, ospf_state_after.info)
+    >>> diff.findDiff()
+    >>> print(diff)
+    ```
+    9.4.6  PyATS Diff can compare outputs of structured data collected by parse command.
+
+    9.4.7  Parse "show interface" to collect interfaces output into a Python dictionary.
+    ```shell
+    >>> int_after = nx.parse('show interface')
+    ```
+    9.4.8 Compare before and after outputs, using PyATS Diff package.
+    ```shell
+    >>> diff2 = Diff(int_before, int_after)
+    >>> diff2.findDiff()
+    >>> print(diff2)
+    ```
+    9.4.9 Enable interface `Ethernet1/1` on `nx-osv-1`.
+    ```shell
+    configure terminal
+    interface Ethernet1/1
+    no shutdown
+    ```
+10. Exit the pyATS shell by using the `exit()` command.
+    ```shell
+    >>> exit()
+    (pyats) cisco@jumpbox:~/pyats-intro-lab$ 
+    ```
+
+11. PyATS `parse/learn` and `diff` commands can be run right from Linux Shell, and you can start using PyATS without coding skills.
+
+    11.1.  Observe PyATS capabilities from Linux Shell
+
+    11.2.  Run pyATS parse command from Linux Shell
+    ```shell
+    pyats parse "show interface" --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-work
+    ```
+    11.3.  Run pyATS learn command from Linux Shell for feature OSPF:
+    ```shell
+    pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output working
+    ```
+    11.4.  Disable interface `Ethernet1/1` on `nx-osv-1`
+    ```shell
+    configure terminal
+    interface Ethernet1/1
+    shutdown
+    ```
+    11.5.  Return to Linux Shell and collect outputs after failure
+
+    11.6.  Run pyATS parse command from Linux Shell
+    ```shell
+    pyats parse "show interface" --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-failed
+    ```
+    11.7.  Run pyATS learn command from Linux Shell for feature OSPF:
+    ```shell
+    pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output failed
+    ```
+    11.8.  Run pyATS diff for parsed commands from Linux Shell:
+    ```shell
+    pyats diff parse-work parse-failed
+    cat ./diff_nx-osv-1_show-interface_parsed.txt
+    ```
+    11.9.  Run pyATS diff for learned states from Linux Shell:
+    ```shell
+    pyats diff working failed
+    cat ./diff_ospf_nxos_nx-osv-1_ops.txt
+    ```
+    11.10. Don't forget to enable interface
+    ```shell
+    configure terminal
+    interface Ethernet1/1
+    no shutdown
+    ```
 **This concludes Scenario 3.**
 
-4.  Collect Show Commands from the Network Devices
+## Scenario 4.  Collect Show Commands from the Network Devices
 
 ![**That's' fine that I have known so far, but how I can use this
 knowledge in my day-to-day
-work?**](./Lab_Guide-images/media/image14.png){width="5.996617454068241in"
-height="4.189253062117236in"}
+work?**](./Lab_Guide-images/media/image14.png)
 
 **That's' fine that I have known so far, but how I can use this
 knowledge in my day-to-day work?**
@@ -845,8 +586,8 @@ Josh is curious about more practical use-cases for pyATS so let's start
 with them.
 
 Value Proposition: In this task, we will use the knowledge we have
-gained from the previous task to write a script that collects \'show
-inventory\' command from each device in the testbed. The output of this
+gained from the previous task to write a script that collects 'show
+inventory' command from each device in the testbed. The output of this
 command will be saved in the file, created by the script
 **collected_task4.** These outputs can be used later if you want to
 compare the future state of the network with the current one. Since it's
@@ -855,22 +596,22 @@ task we will work with the **testbed.devices** object, and iterate over
 all the devices contained in this object to collect an output of the
 required commands from each device.
 
-Steps
+### Steps
 
-1.  Let\'s connect to pyATS and check parts of the code before running
+1.  Let's connect to pyATS and check parts of the code before running
     the final script. In the beginning, we will check the structure of
     **testbed.devices** object.
 
-\$ pyats shell \--testbed-file pyats_testbed.yaml
+$ pyats shell --testbed-file pyats_testbed.yaml
 
-In \[1\]: **print(testbed.devices)**
+In [1]: **print(testbed.devices)**
 
 1.  Check the output.
 
-Out\[1\]: [TopologyDict]{.mark}({[\'asav-1\']{.mark}: \<[Device
-asav-1]{.mark} at 0x7f60bef1da90\>, [\'csr1000v-1\']{.mark}: \<[Device
-csr1000v-1]{.mark} at 0x7f60beee73d0\>, [\'nx-osv-1\']{.mark}: \<[Device
-nx-osv-1]{.mark} at 0x7f60bda8d850\>})
+Out[1]: [TopologyDict]({['asav-1']: <[Device
+asav-1] at 0x7f60bef1da90\>, [\'csr1000v-1\']: \<[Device
+csr1000v-1] at 0x7f60beee73d0\>, [\'nx-osv-1\']: \<[Device
+nx-osv-1] at 0x7f60bda8d850\>})
 
 **NOTE:** As you can see from the output in the previous step,
 **\'Device \<device_name\>\'** objects are contained as dictionary
@@ -882,8 +623,8 @@ used as dictionary keys.
     objects). For iteration, the **for** loop will be used:
 
 +-------------------------------------------+--------------------------+
-| for **[device_name]{.mark}**,             | **device_name** - stores |
-| **[device]{.mark}** in                    | hostname of a device     |
+| for **[device_name]**,             | **device_name** - stores |
+| **[device]** in                    | hostname of a device     |
 | testbed.devices.items():                  |                          |
 |                                           | **device** - stores      |
 | device.connect()                          | device object            |
@@ -891,7 +632,7 @@ used as dictionary keys.
 | try:                                      | **device.execute()**     |
 |                                           | method - will be used to |
 | [**device.execute**(\'show                | get the output of        |
-| inventory\')]{.mark}                      | **\'show inventory\'**   |
+| inventory\')]                      | **\'show inventory\'**   |
 |                                           | command                  |
 | print(\'#########################\\n\')   |                          |
 +-------------------------------------------+--------------------------+
@@ -902,8 +643,7 @@ used as dictionary keys.
 code line) to specify code blocks.
 
 ![Figure 9: Python Indentation
-Example](./Lab_Guide-images/media/image15.png){width="5.736404199475065in"
-height="2.02788167104112in"}
+Example](./Lab_Guide-images/media/image15.png)
 
 **NOTE:** To preserve indentation during copy and paste, we will use
 approach with **%cpaste** below.
@@ -927,15 +667,15 @@ print(f\'#####device_name = {device_name}, device = {device}\')
 print(f\'#####device_name = {device_name}, device_object_type =
 {type(device)}\')
 
-[device.connect(log_stdout=False)]{.mark}
+[device.connect(log_stdout=False)]
 
-[print(\'#####Output:\')]{.mark}
+[print(\'#####Output:\')]
 
 try:
 
-[out = device.execute(\'show inventory\')]{.mark}
+[out = device.execute(\'show inventory\')]
 
-[print(f\'{out}\')]{.mark}
+[print(f\'{out}\')]
 
 except SubCommandFailure as e:
 
@@ -950,8 +690,7 @@ device.connect()
 3.  End the code with **\--**
 
 ![Figure 10: Code Insertion
-Result](./Lab_Guide-images/media/image16.png){width="6.268055555555556in"
-height="2.629166666666667in"}
+Result](./Lab_Guide-images/media/image16.png)
 
 1.  Check the result of this code. Now each device should return the
     output of **\'show inventory\'** command.
@@ -1060,7 +799,7 @@ the output of the commands to the console using this method.
 
 1.  Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 1.  Now run the script:
 
@@ -1073,7 +812,7 @@ the output of the commands to the console using this method.
 
 Sample output in Bash shell:
 
--rw-rw-rw- 1 cisco cisco 1126 [Mar 21 13:02]{.mark} collected_task5
+-rw-rw-rw- 1 cisco cisco 1126 [Mar 21 13:02] collected_task5
 
 1.  Check content of collected_task4 file.
 
@@ -1118,7 +857,7 @@ script, whereas there might be multiple test cases in one test script.
 ![Figure 12: structure of the pyATS test
 script](./Lab_Guide-images/media/image18.emf)
 
-Steps
+### Steps
 
 1.  Let\'s verify our first test script. Open the file
     **task5_labpyats.py** and observe its structure:
@@ -1143,22 +882,21 @@ higher than
 
 global log
 
-[log = logging.getLogger(\_\_name\_\_)]{.mark}
+[log = logging.getLogger(\_\_name\_\_)]
 
-[log.setLevel(logging.INFO)]{.mark}
+[log.setLevel(logging.INFO)]
 
 \<..\>
 
 \# Use pyATS logging banner to format the output
 
-[log.info]{.mark}(banner(f\"Connect to device \'{device.name}\'\"))
+[log.info](banner(f\"Connect to device \'{device.name}\'\"))
 
 3.  When the pyATS logging banner is used, the following format of
     message would be shown in the output of the test.
 
 ![Figure 13: Output of pyATS Logging
-Banner](./Lab_Guide-images/media/image19.png){width="6.268055555555556in"
-height="0.33055555555555555in"}
+Banner](./Lab_Guide-images/media/image19.png)
 
 **NOTE:** The pyATS logging banner itself does not perform logging, and
 instead only performs style formatting of its input messages. Hence, the
@@ -1187,12 +925,12 @@ class common_setup(aetest.CommonSetup):
 
 def establish_connections(self, pyats_testbed):
 
-[\# Pass testbed file into class method]{.mark}
+[\# Pass testbed file into class method]
 
 device_list = \[\]
 
 [\# Load all devices from testbed file and try to connect to
-them]{.mark}
+them]
 
 for device in pyats_testbed.devices.values():
 
@@ -1200,7 +938,7 @@ log.info(banner(f\"Connect to device \'{device.name}\'\"))
 
 try:
 
-[device.connect(log_stdout=False)]{.mark}
+[device.connect(log_stdout=False)]
 
 except errors.ConnectionError:
 
@@ -1210,7 +948,7 @@ f\"connection to \'{device.name}\'\")
 
 device_list.append(device)
 
-[\# Pass list of devices to testcases]{.mark}
+[\# Pass list of devices to testcases]
 
 self.parent.parameters.update(dev=device_list)
 
@@ -1222,11 +960,11 @@ if \_\_name\_\_ == \'\_\_main\_\_\':
 
 parser = argparse.ArgumentParser()
 
-[\# Load testbed file which is passed as command-line argument]{.mark}
+[\# Load testbed file which is passed as command-line argument]
 
-[parser.add_argument(\'\--testbed\', dest=\'pyats_testbed\',]{.mark}
+[parser.add_argument(\'\--testbed\', dest=\'pyats_testbed\',]
 
-[type=loader.load)]{.mark}
+[type=loader.load)]
 
 args, unknown = parser.parse_known_args()
 
@@ -1234,7 +972,7 @@ aetest.main(\*\*vars(args))
 
 5.  Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 6.  Let\'s run our first test script. This test script will try to
     connect to all the devices in the testbed and print the results of
@@ -1249,8 +987,7 @@ aetest.main(\*\*vars(args))
     successfully (PASSED). Refer to the following illustration.
 
 ![Figure 14: Scenario 5
-output](./Lab_Guide-images/media/image20.png){width="6.268055555555556in"
-height="2.5909722222222222in"}
+output](./Lab_Guide-images/media/image20.png)
 
 **This concludes Scenario 5.**
 
@@ -1270,18 +1007,18 @@ The high-level logic of the test case will be as follows:
   found and the test should fail for this device. Otherwise, the test
   should succeed.
 
-Steps
+### Steps
 
 1.  Before creating our testcase, connect to ASA. Launch **PuTTY** and
     connect to **asav-1**.
 
 User Access Verification
 
-Password: [cisco]{.mark}
+Password: [cisco]
 
 asav-1\> **enable**
 
-Password: [cisco]{.mark}
+Password: [cisco]
 
 asav-1#
 
@@ -1317,7 +1054,7 @@ If you don't see any ERROR logs on the **csr1000v-1** device, then:
 1.  Connect to CSR:
 
 Launch PuTTY and connect to **csr1000v-1**. Username:
-**[cisco]{.mark}**, password: **[cisco]{.mark}**
+**[cisco]**, password: **[cisco]**
 
 2.  Generate a test ERROR message:
 
@@ -1360,8 +1097,7 @@ This file reuses the **establish_connections(self, testbed)** method
 from **task5_labpyats.py** (used in previous scenarios), which make
 connections to all devices in the testbed.
 
-![](./Lab_Guide-images/media/image21.png){width="6.0663692038495185in"
-height="4.604025590551181in"}NOTE: Pay special attention to the method
+![](./Lab_Guide-images/media/image21.png)NOTE: Pay special attention to the method
 self.parent.parameters.update(dev=device_list), located at the end of
 the establish_connections(self,testbed) method.
 
@@ -1406,9 +1142,9 @@ test, the following code is used:
 **any_device.log_user(enable=True)**
 
 [\
-]{.mark}
+]
 
-[class VerifyLogging(aetest.Testcase):]{.mark}
+[class VerifyLogging(aetest.Testcase):]
 
 \<..\>
 
@@ -1431,7 +1167,7 @@ else:
 pass
 
 9.  Note that the Setup section of the test case is not used, therefore
-    **[pass]{.mark}** is written in this function. We will use the Setup
+    **[pass]** is written in this function. We will use the Setup
     section of the test case later when we execute the **show logging \|
     i ERROR\|WARN** command on multiple devices.
 
@@ -1439,11 +1175,11 @@ pass
 
 def setup(self):
 
-[pass]{.mark}
+[pass]
 
 10. Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 11. Execute the test script **task61_labpyats.py** and check the results
     section.
@@ -1454,8 +1190,7 @@ The Testcase **error_log** will run only for one device. Scroll above
 the results section and you will see to which device is related to this
 output.
 
-![](./Lab_Guide-images/media/image22.png){width="6.078260061242345in"
-height="0.7757764654418198in"}
+![](./Lab_Guide-images/media/image22.png)
 
 We have learned how to run a testcase for only one device, now we need
 to get familiar with the **aetest.loop** method, which will let us
@@ -1474,27 +1209,25 @@ inside our testcase, but want to dynamically load devices from testbed
 file and run testcases across them.
 
 13. Pay special attention to the code in **error_logs** method. It
-    receives **[device]{.mark}** object as an argument on input and
+    receives **[device]** object as an argument on input and
     collects the command from this **device**.
 
-![](./Lab_Guide-images/media/image23.png){width="6.008409886264217in"
-height="1.8260870516185477in"}
+![](./Lab_Guide-images/media/image23.png)
 
 14. Next, check the **setup(self)** method of class **VerifyLogging**.
     Method **setup(self)** is used to load all the devices from the
     testbed and to run the **error_logs** method for each device.
 
-![](./Lab_Guide-images/media/image24.png){width="6.188765310586176in"
-height="1.2in"}
+![](./Lab_Guide-images/media/image24.png)
 
-**NOTE:** **[aetest.loop.mark()]{.mark}** instructs method
+**NOTE:** **[aetest.loop.mark()]** instructs method
 **self.error_logs** to take an argument for input variable
 **\'device\'**, one-by-one from the devices list and run a testcase for
 each device separately.
 
 15. Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 16. Execute the test script; testcase **error_logs** will run for all
     the devices in the testbed:
@@ -1506,8 +1239,7 @@ each device separately.
     fail, because these devices have error messages in the logs.
 
 ![Figure 15: Scenario 6
-Output](./Lab_Guide-images/media/image25.png){width="6.268055555555556in"
-height="3.1659722222222224in"}
+Output](./Lab_Guide-images/media/image25.png)
 
 **This concludes Scenario 6.**
 
@@ -1528,7 +1260,7 @@ High-level logic of the test will be as follows:
 
 - Verify whether SN is in the list, covered by the service contracts.
 
-Steps
+### Steps
 
 1.  Let\'s use the pyATS shell to check our idea.
 
@@ -1573,14 +1305,14 @@ In \[1\]: **import pprint**
 
 5.  Observe the output:
 
-Out \[1\]: {[\'main\']{.mark}: {[\'chassis\']{.mark}:
-{[\'CSR1000V\']{.mark}: {\'descr\': \'Cisco CSR1000V Chassis\',
+Out \[1\]: {[\'main\']: {[\'chassis\']:
+{[\'CSR1000V\']: {\'descr\': \'Cisco CSR1000V Chassis\',
 
 \'name\': \'Chassis\',
 
 \'pid\': \'CSR1000V\',
 
-[\'sn\']{.mark}: \'9KZZ4X737UP\',
+[\'sn\']: \'9KZZ4X737UP\',
 
 \'vid\': \'V00\'}}},
 
@@ -1599,12 +1331,12 @@ In \[1\]: pprint.pprint(out2)
 
 9.  Observe the output:
 
-Out \[1\]: {\'[Chassis]{.mark}\': {\'description\': \'ASAv Adaptive
+Out \[1\]: {\'[Chassis]\': {\'description\': \'ASAv Adaptive
 Security Virtual Appliance\',
 
 \'pid\': \'ASAv\',
 
-\'[sn]{.mark}\': \'9ABUANH9G5F\',
+\'[sn]\': \'9ABUANH9G5F\',
 
 \'vid\': \'V01\'}}
 
@@ -1623,12 +1355,12 @@ In \[1\]: pprint.pprint(out3)
 
 13. Observe the output:
 
-Out \[1\]: {\'[name]{.mark}\': {\'[Chassis]{.mark}\': {\'description\':
+Out \[1\]: {\'[name]\': {\'[Chassis]\': {\'description\':
 \'Nexus9000 9000v Chassis\',
 
 \'pid\': \'N9K-9000v\',
 
-\'[serial_number]{.mark}\': \'9712TV4C2JF\',
+\'[serial_number]\': \'9712TV4C2JF\',
 
 \'slot\': \'None\',
 
@@ -1664,7 +1396,7 @@ if device.os == \'iosxe\':
 out1 = device.parse(\'show inventory\')
 
 chassis_sn =
-[out1\[\'main\'\]\[\'chassis\'\]\[\'CSR1000V\'\]\[\'sn\'\]]{.mark}
+[out1\[\'main\'\]\[\'chassis\'\]\[\'CSR1000V\'\]\[\'sn\'\]]
 
 **NOTE:** The path to fetch the serial number from the structures has
 been explored in the previous step with pyATS shell. Variables out2 and
@@ -1675,17 +1407,17 @@ elif device.os == \'nxos\':
 out2 = device.parse(\'show inventory\')
 
 chassis_sn =
-[out2\[\'name\'\]\[\'Chassis\'\]\[\'serial_number\'\]]{.mark}
+[out2\[\'name\'\]\[\'Chassis\'\]\[\'serial_number\'\]]
 
 elif device.os == \'asa\':
 
 out3 = device.parse(\'show inventory\')
 
-chassis_sn = [out3\[\'Chassis\'\]\[\'sn\'\]]{.mark}
+chassis_sn = [out3\[\'Chassis\'\]\[\'sn\'\]]
 
 19. Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 20. Execute the test script and check the **Detailed Results** section.
 
@@ -1695,8 +1427,7 @@ What are the results of these testcases? All fails? Do you have a clue
 as to why? Continue for the correct answer.
 
 ![Figure 16: Failed Tests
-Output](./Lab_Guide-images/media/image26.png){width="6.268055555555556in"
-height="3.0520833333333335in"}
+Output](./Lab_Guide-images/media/image26.png)
 
 All the tests have failed, since we have serial numbers from a different
 network in our contract SNs list at the beginning of
@@ -1743,8 +1474,7 @@ covered by contract
 Now all the testcases should succeed:
 
 ![Figure 17: Passed Tests
-Output](./Lab_Guide-images/media/image27.png){width="6.363709536307962in"
-height="2.9703412073490814in"}
+Output](./Lab_Guide-images/media/image27.png)
 
 **This concludes Scenario 7.**
 
@@ -1764,7 +1494,7 @@ High-level logic of the test will be as follows:
 - Verify whether all the critical routes are presented in the device's
   RIB.
 
-Steps
+### Steps
 
 1.  Let's connect to the pyATS shell and check our idea.
 
@@ -1805,10 +1535,10 @@ In \[1\]: **import pprint**
 
 Out \[1\]:
 
-{[\'vrf\']{.mark}: {[\'default\']{.mark}: {[\'address_family\']{.mark}:
-{[\'ipv4\']{.mark}: {\'routes\':
+{[\'vrf\']: {[\'default\']: {[\'address_family\']:
+{[\'ipv4\']: {\'routes\':
 
-{[\'10.0.0.12/30\']{.mark}: {\'active\': True,
+{[\'10.0.0.12/30\']: {\'active\': True,
 
 \'next_hop\': {\'outgoing_interface\': {\'GigabitEthernet2\':
 {\'outgoing_interface\': \'GigabitEthernet2\'}}},
@@ -1819,7 +1549,7 @@ Out \[1\]:
 
 \'source_protocol_codes\': \'C\'},
 
-[\'10.0.0.13/32\']{.mark}: {\'active\': True,
+[\'10.0.0.13/32\']: {\'active\': True,
 
 \'next_hop\': {\'outgoing_interface\': {\'GigabitEthernet2\':
 {\'outgoing_interface\': \'GigabitEthernet2\'}}},
@@ -1842,7 +1572,7 @@ For **nx-osv-1**, RIB routes are stored under the same path as for
 **csr1000v-1**:
 
 In \[1\]: pprint.pprint
-([nx_routes]{.mark}.info\[\'vrf\'\]\[\'default\'\]\[\'address_family\'\]\[\'ipv4\'\]\[\'routes\'\])
+([nx_routes].info\[\'vrf\'\]\[\'default\'\]\[\'address_family\'\]\[\'ipv4\'\]\[\'routes\'\])
 
 5.  Exit the pyATS shell using the **exit** command.
 
@@ -1854,17 +1584,14 @@ In \[1\]: pprint.pprint
     to routes in RIB from the previous step to get the routing
     information. First we'll get a snapshot of the **routing** feature.
 
-8.  ![](./Lab_Guide-images/media/image28.png){width="6.0120647419072615in"
-    height="2.226087051618548in"}Then we compare the loopback routes
+8.  ![](./Lab_Guide-images/media/image28.png)Then we compare the loopback routes
     stored in **golden_routes list**, with the content of **rib**. If
     the loopback route is not found, then we force the test case to
     fail.
 
-> ![](./Lab_Guide-images/media/image29.png){width="6.0118044619422575in"
-> height="0.6723097112860892in"}
+> ![](./Lab_Guide-images/media/image29.png)
 >
-> ![](./Lab_Guide-images/media/image30.png){width="6.011111111111111in"
-> height="1.3470024059492562in"}
+> ![](./Lab_Guide-images/media/image30.png)
 
 Golden routes are /32 networks of loopback interfaces on **csr1000v-1**
 and **nx-osv-1**.
@@ -1875,13 +1602,13 @@ csr1000v-1#sh ip int br
 
 Interface IP-Address OK? Method Status Protocol
 
-GigabitEthernet1 198.18.1.201 YES TFTP up up
+GigabitEthernet1 192.168.1.201 YES TFTP up up
 
 GigabitEthernet2 10.0.0.13 YES TFTP up up
 
 GigabitEthernet3 10.0.0.17 YES TFTP up up
 
-[Loopback0 192.168.0.3 YES TFTP up up]{.mark}
+[Loopback0 192.168.0.3 YES TFTP up up]
 
 **Loopback0 on NX-OS:**
 
@@ -1891,7 +1618,7 @@ IP Interface Status for VRF \"default\"(1)
 
 Interface IP Address Interface Status
 
-[Lo0 192.168.0.1 protocol-up/link-up/admin-up]{.mark}
+[Lo0 192.168.0.1 protocol-up/link-up/admin-up]
 
 Eth1/1 10.0.0.14 protocol-up/link-up/admin-up
 
@@ -1903,7 +1630,7 @@ IP Interface Status for VRF \"management\"(2)
 
 Interface IP Address Interface Status
 
-mgmt0 198.18.1.203 protocol-up/link-up/admin-up
+mgmt0 192.168.1.203 protocol-up/link-up/admin-up
 
 IP Interface Status for VRF \"inside\"(3)
 
@@ -1919,13 +1646,11 @@ Eth1/4 10.0.0.10 protocol-up/link-up/admin-up
 
 output.info\[\'vrf\'\]\[\'default\'\]\[\'address_family\'\]\[\'ipv4\'\]\[\'routes\'\]
 
-![](./Lab_Guide-images/media/image31.png){width="3.8819444444444446in"
-height="0.2777777777777778in"}Before insertion:
+![](./Lab_Guide-images/media/image31.png)Before insertion:
 
 After insertion:
 
-![](./Lab_Guide-images/media/image32.png){width="6.125314960629921in"
-height="0.34723972003499565in"}
+![](./Lab_Guide-images/media/image32.png)
 
 10. When you finish, save changes to file **task8_labpyats.py**. By
     pressing
@@ -1941,8 +1666,7 @@ Hit **\[Enter\]**
 \$ **python task8_labpyats.py \--testbed pyats_testbed.yaml**
 
 ![Figure 18: Passed Tests
-Output](./Lab_Guide-images/media/image33.png){width="6.268055555555556in"
-height="3.204861111111111in"}
+Output](./Lab_Guide-images/media/image33.png)
 
 **This concludes Scenario 8.**
 
@@ -1962,7 +1686,7 @@ High-level logic of the test will be as follows:
 - Run the ping commands from nx-osv-1 for IP addresses, discovered in
   the previous step.
 
-Steps
+### Steps
 
 1.  Let\'s connect to pyATS shell and check our idea:
 
@@ -2010,8 +1734,7 @@ the testbed YAML file specified: **testbed.yaml**):
 - Each **interface** object stores the **link** object.
 
 ![Figure 19: Testbed Object
-Structure](./Lab_Guide-images/media/image34.png){width="6.332638888888889in"
-height="2.40625in"}
+Structure](./Lab_Guide-images/media/image34.png)
 
 - The **Testbed** object is the top container object, containing all the
   testbed devices and all the subsequent information that is generic to
@@ -2028,8 +1751,7 @@ height="2.40625in"}
   interfaces within a testbed topology.
 
 ![Figure 20: Links
-Representation](./Lab_Guide-images/media/image35.png){width="6.353470034995626in"
-height="2.7083333333333335in"}
+Representation](./Lab_Guide-images/media/image35.png)
 
 Let's check the structure depicted above using our topology. We will
 find all the links connected between **nx-osv-1** and **csr1000v-1**.
@@ -2060,7 +1782,7 @@ for link in links:
 
 print(f\'#{link}\')
 
-for link_iface in link.[interfaces]{.mark}:
+for link_iface in link.[interfaces]:
 
 print(f\'##{link_iface}\')
 
@@ -2086,8 +1808,7 @@ Refer to the command output:
   **nx-osv-1**.
 
 ![Figure 21: Scenario 9 Script
-Output](./Lab_Guide-images/media/image36.png){width="6.268055555555556in"
-height="3.31875in"}
+Output](./Lab_Guide-images/media/image36.png)
 
 7.  Open the file **task9_labpyats.py** in Nano editor:
 
@@ -2116,11 +1837,9 @@ IPv4Network without any conversion of type (hence **if dest_ip not in**
 
 The code of the **setup(self)** function is shown below:
 
-![](./Lab_Guide-images/media/image37.png){width="3.2084984689413822in"
-height="0.47919181977252845in"}
+![](./Lab_Guide-images/media/image37.png)
 
-![](./Lab_Guide-images/media/image38.png){width="5.965585083114611in"
-height="3.3890627734033245in"}
+![](./Lab_Guide-images/media/image38.png)
 
 A **ping** command for each IPv4 address of both ends of the links
 between **nx-osv-1** and **csr1000v-1** is executed in the function
@@ -2145,9 +1864,9 @@ attribute:
 **nx = self.parent.parameters\[\'testbed\'\].devices\[\'nx-osv-1\'\]**
 
 The string returned by a ping operation is shown below. The field that
-must be extracted is marked [yellow]{.mark}:
+must be extracted is marked [yellow]:
 
-5 packets transmitted, 5 packets received, [0.00%]{.mark} packet loss
+5 packets transmitted, 5 packets received, [0.00%] packet loss
 
 To check this field, we use a regular expression, it extracts packet
 loss from the ping command's output. If the loss rate is less than 20%
@@ -2155,24 +1874,24 @@ loss from the ping command's output. If the loss rate is less than 20%
 then the test case should pass successfully:
 
 [nx =
-self.parent.parameters\[\'testbed\'\].devices\[\'nx-osv-1\'\]]{.mark}
+self.parent.parameters\[\'testbed\'\].devices\[\'nx-osv-1\'\]]
 
 try:
 
-[result = nx.ping(dest_ip)]{.mark}
+[result = nx.ping(dest_ip)]
 
 \<...\>
 
 else:
 
 [m = re.search(r\"(?P\<rate\>\\d+)\\.\\d+% packet loss\",
-result)]{.mark}
+result)]
 
 loss_rate = m.group(\'rate\')
 
-[if int(loss_rate) \< 20:]{.mark}
+[if int(loss_rate) \< 20:]
 
-[self.passed(f\'Ping loss rate {loss_rate}%\')]{.mark}
+[self.passed(f\'Ping loss rate {loss_rate}%\')]
 
 else:
 
@@ -2180,7 +1899,7 @@ self.failed(\'Ping loss rate {loss_rate}%\')
 
 9.  Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 10. Execute the created test script and check the **results** section;
     all pings should succeed:
@@ -2188,8 +1907,7 @@ self.failed(\'Ping loss rate {loss_rate}%\')
 \$ **python task9_labpyats.py \--testbed pyats_testbed.yaml**
 
 ![Figure 22: Passed Tests
-Output](./Lab_Guide-images/media/image39.png){width="6.268055555555556in"
-height="3.2083333333333335in"}
+Output](./Lab_Guide-images/media/image39.png)
 
 **This concludes Scenario 9.**
 
@@ -2213,11 +1931,11 @@ should be created.
 
 **A job file looks as shown below:**
 
-**[\<test_name1\>]{.mark}** - specifies the path in the system to the
+**[\<test_name1\>]** - specifies the path in the system to the
 Python file with the first list of tests (for example
 **task8_labpyats.py**).
 
-**[\<test_name2\>]{.mark}** - specifies the path to the Python file with
+**[\<test_name2\>]** - specifies the path to the Python file with
 the second list of tests (for example **task9_labpyats.py**).
 
 The method **run** from the imported library **ats.easypy** instructs
@@ -2231,17 +1949,17 @@ def main():
 
 \# Find the location of the script in relation to the job file
 
-[\<test_name1\>]{.mark} =
-os.path.join(\'[\<file_with_tests1.py\>]{.mark}\')
+[\<test_name1\>] =
+os.path.join(\'[\<file_with_tests1.py\>]\')
 
-[\<test_name2\>]{.mark} =
-os.path.join(\'[\<file_with_tests2.py\>]{.mark}\')
+[\<test_name2\>] =
+os.path.join(\'[\<file_with_tests2.py\>]\')
 
 \# Execute the testscript
 
-run(testscript=[\<test_name1\>]{.mark})
+run(testscript=[\<test_name1\>])
 
-run(testscript=[\<test_name2\>]{.mark})
+run(testscript=[\<test_name2\>])
 
 To call **pyats run job**, use the following command in a Bash shell:
 
@@ -2250,10 +1968,9 @@ To call **pyats run job**, use the following command in a Bash shell:
 Schematically, the process of **pyats run job** can be shown as follows:
 
 ![Figure 23: PyATS Run Job
-Process](./Lab_Guide-images/media/image40.png){width="5.103470034995626in"
-height="1.59375in"}
+Process](./Lab_Guide-images/media/image40.png)
 
-Steps
+### Steps
 
 Let's use **pyats job run** to execute tests from Task 9. PyATS job file
 **task10_runtestsjob.py** has been pre-configured for this.
@@ -2265,7 +1982,7 @@ Let's use **pyats job run** to execute tests from Task 9. PyATS job file
 
 2.  Exit Nano without saving, pressing:
 
-**Ctrl + X**
+**Ctrl + x**
 
 3.  Execute the pyATS job file with the **pyats run job** command:
 
@@ -2285,8 +2002,7 @@ Click the upper line in a list to open results of the last job run:
 
 Figure 24: PyATS Log Viewer List of jobs run
 
-![](./Lab_Guide-images/media/image41.png){width="4.986578083989501in"
-height="2.997140201224847in"}
+![](./Lab_Guide-images/media/image41.png)
 
 6.  Detailed results of the tests comprising the last run job would be
     shown (see [Figure 20](#_Ref68536446)).
@@ -2296,8 +2012,7 @@ shown along with start time and run time of each test.
 
 []{#_Ref68536446 .anchor}Figure 25: PyATS Log Viewer Results Page
 
-![](./Lab_Guide-images/media/image42.png){width="6.268055555555556in"
-height="4.156944444444444in"}
+![](./Lab_Guide-images/media/image42.png)
 
 7.  Click on the test **ping\[dest_ip=10.0.0.17\]** (see "1" on [Figure
     21](#_Ref68535983)), a detailed log from the execution of this test
@@ -2309,8 +2024,7 @@ height="4.156944444444444in"}
 
 []{#_Ref68535983 .anchor}Figure 26: PyATS Log Viewer Ping Test Results
 
-![](./Lab_Guide-images/media/image43.png){width="6.268055555555556in"
-height="3.245138888888889in"}
+![](./Lab_Guide-images/media/image43.png)
 
 You can open detailed results of the last job, without opening the list
 of previous jobs, using the following command in shell:
@@ -2346,8 +2060,7 @@ site:
 
 <https://pubhub.devnetcloud.com/media/pyats/docs/cli/pyats_run.html#pyats-run-job>
 
-![](./Lab_Guide-images/media/image44.png){width="2.1876126421697286in"
-height="2.312619203849519in"}
+![](./Lab_Guide-images/media/image44.png)
 
 Josh is happy now, since he know how to demonstrate test results.
 
@@ -2360,10 +2073,10 @@ dashboard to run test job and compare test results. To simplify the
 scenario basic configuration was already done in XPRESSO. Test Harness,
 Execution Engine, Testbed and Job are pre-configured.
 
-Due to security restrictions in dCloud on Jumphost, access to XPRESSO
+Due to security restrictions in dCloud on jumpbox, access to XPRESSO
 dashboard is provided via RDP session to CentOS VM running XPRESSO.
 
-Steps
+### Steps
 
 1.  Locate **XPRESSO.rdp** shortcut on the desktop of Workstation,
     double-click to start Remote Desktop Protocol (RDP) session to
@@ -2374,24 +2087,21 @@ Username: **xpresso**
 
 Password: **C1sco12345**
 
-![](./Lab_Guide-images/media/image45.png){width="0.7604166666666666in"
-height="0.7898906386701662in"}
+![](./Lab_Guide-images/media/image45.png)
 
 If you are using AnyConnect VPN and have Microsoft RDP client installed,
 you can connect directly from your PC via RDP to address XPRESSO VM (use
-IP address: **198.18.134.50)**.
+IP address: **192.168.134.50)**.
 
 ![[]{#_Ref68562204 .anchor}Figure 27: Login to XPRESSO VM via
-RDP](./Lab_Guide-images/media/image46.png){width="2.7315430883639547in"
-height="3.3649442257217848in"}
+RDP](./Lab_Guide-images/media/image46.png)
 
 1.  Inside RDP session open Firefox from the desktop or Application menu
     on top of the screen. You should be automatically logged into
     XPRESSO dashboard and see Requests page:
 
 ![Figure 28: XPRESSO dashboard login
-page](./Lab_Guide-images/media/image47.png){width="6.671515748031496in"
-height="2.9749857830271216in"}
+page](./Lab_Guide-images/media/image47.png)
 
 If XPRESSO page is not opened automatically, open
 <http://xpresso.dcloud-cisco.com> manually and login with credentials:
@@ -2403,22 +2113,19 @@ Password: **C1sco12345**
 1.  From the menu icons on the left locate **Jobs** item and click on
     it:
 
-![](./Lab_Guide-images/media/image48.png){width="1.7924529746281714in"
-height="0.7916666666666666in"}
+![](./Lab_Guide-images/media/image48.png)
 
 You will see pre-configured job **Ping_from_ASA** which executes
 **task10_runtestsjob.py** script you've used in [Scenario
 10](#_Toc48032952):
 
 ![Figure 29: XPRESSO Job
-list](./Lab_Guide-images/media/image49.png){width="6.621209536307962in"
-height="1.1311231408573927in"}
+list](./Lab_Guide-images/media/image49.png)
 
 1.  []{#_Ref68562886 .anchor}Hover mouse over the job row and you will
     see **Execute** icon on the right, click it:
 
-![](./Lab_Guide-images/media/image50.png){width="1.5520833333333333in"
-height="0.734005905511811in"}
+![](./Lab_Guide-images/media/image50.png)
 
 You will be presented with '*You are configuring a new group job
 request*\' page where you can customize job run settings. Leave all
@@ -2430,15 +2137,13 @@ will go through the different stages: **PREPARING**, **QUEUING**,
 **QUEUED**, **RUNNING**, **PASSED**, **ERRORED** or **FAILED**:
 
 ![Figure 30: Request execution
-status](./Lab_Guide-images/media/image51.png){width="6.268055555555556in"
-height="0.6993055555555555in"}
+status](./Lab_Guide-images/media/image51.png)
 
 1.  Click on the Request Item while job is running, you will see how
     pyATS is executing every tests defined in the job file one by one in
     real-time:
 
-![](./Lab_Guide-images/media/image52.png){width="3.4479166666666665in"
-height="1.5156463254593175in"}
+![](./Lab_Guide-images/media/image52.png)
 
 **NOTE:** If you click on Request item while job is going through
 **PREPARING**, **QUEUING**, **QUEUED** stages there would be no results
@@ -2451,8 +2156,7 @@ results.
     with results or compare test execution with another job run:
 
 ![Figure 31 Request
-details](./Lab_Guide-images/media/image53.png){width="6.71875in"
-height="0.8398436132983377in"}
+details](./Lab_Guide-images/media/image53.png)
 
 1.  []{#_Ref68562887 .anchor}Let's introduce a network failure by
     connecting to **csr1000v-1** and shutting down interface
@@ -2467,47 +2171,40 @@ height="0.8398436132983377in"}
 
 1.  Go back to XPRESSO dashboard and click on **Jobs** menu item:
 
-![](./Lab_Guide-images/media/image48.png){width="1.7924529746281714in"
-height="0.7916666666666666in"}
+![](./Lab_Guide-images/media/image48.png)
 
 1.  Run **Ping_from_ASA** job again by repeating Steps
     [48](#_Ref68562886) - [7](#_Ref68562887). This time you will notice
     that one of the tests is failing:
 
-![](./Lab_Guide-images/media/image54.png){width="4.354166666666667in"
-height="2.5490015310586176in"}
+![](./Lab_Guide-images/media/image54.png)
 
 1.  Now let's compare job results. On the top of the page click on
     **Compare** button and check last job run that was successful with
     status **PASSED**:
 
 ![Figure 32: Compare request
-results](./Lab_Guide-images/media/image55.png){width="6.715909886264217in"
-height="2.201388888888889in"}
+results](./Lab_Guide-images/media/image55.png)
 
 1.  You will see the summary of comparison for both job runs and a
     number of tests passed and failed:
 
 ![Figure 33 Result comparison
-page](./Lab_Guide-images/media/image56.png){width="6.734850174978128in"
-height="1.3750306211723535in"}
+page](./Lab_Guide-images/media/image56.png)
 
 Followed by detailed test to test comparison:
 
-![](./Lab_Guide-images/media/image57.png){width="6.7358552055993in"
-height="2.7234853455818024in"}
+![](./Lab_Guide-images/media/image57.png)
 
 1.  Hover mouse over the failing test line **ping\[dest_ip=10.0.0.13\]**
     and click **Testcase Diff** icon on the right to see the test result
     in diff format:
 
-![](./Lab_Guide-images/media/image58.png){width="6.606060804899387in"
-height="0.48169181977252845in"}**Section diff** page will open and load
+![](./Lab_Guide-images/media/image58.png)**Section diff** page will open and load
 diff plugin:
 
 ![Figure 34 Results section
-diff](./Lab_Guide-images/media/image59.png){width="6.730169510061242in"
-height="2.8219695975503063in"}
+diff](./Lab_Guide-images/media/image59.png)
 
 **NOTE:** Alternatively, you can compare test results by going to the
 **Requests** page and selecting 2 requests for comparison as described
@@ -2515,28 +2212,24 @@ below (see steps [13](#_Ref68563279) - [16](#_Ref68563282)).
 
 1.  []{#_Ref68563279 .anchor}Click on **Requests** menu item:
 
-![](./Lab_Guide-images/media/image60.png){width="1.53125in"
-height="0.8772790901137358in"}
+![](./Lab_Guide-images/media/image60.png)
 
 1.  Select 2 requests - **PASSED** and **FAILED** and click **Compare**
     icon on the top right of the page. **Compare** icon will be visible
     only if you select exactly 2 items:
 
-![](./Lab_Guide-images/media/image61.png){width="6.70833552055993in"
-height="1.4287303149606299in"}
+![](./Lab_Guide-images/media/image61.png)
 
 1.  Select 2 results for comparison and click **Compare** icon. This
     additional step is required as Job can include several requests ran
     as Job Bundle:
 
-![](./Lab_Guide-images/media/image62.png){width="6.734850174978128in"
-height="2.084330708661417in"}
+![](./Lab_Guide-images/media/image62.png)
 
 1.  []{#_Ref68563282 .anchor}You will be brought to the results
     comparison page:
 
-![](./Lab_Guide-images/media/image56.png){width="6.776515748031496in"
-height="1.3835389326334209in"}
+![](./Lab_Guide-images/media/image56.png)
 
 **This concludes Scenario 11.**
 
@@ -2562,8 +2255,7 @@ The main points we wanted to emphasize in this lab include:
 
 - pyATS is a rather simple and extensible framework for automation.
 
-![](./Lab_Guide-images/media/image63.png){width="6.268055555555556in"
-height="3.676388888888889in"}
+![](./Lab_Guide-images/media/image63.png)
 
 Now Josh feels calmer, more cheerful and tomorrow he would have had time
 for a cup of coffee.
