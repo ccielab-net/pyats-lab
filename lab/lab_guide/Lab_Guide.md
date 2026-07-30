@@ -903,253 +903,175 @@ script, whereas there might be multiple test cases in one test script.
 
 ## Scenario 6.  Verify Log Messages
 
-Value Proposition: In this test case, we will verify that the logging
-messages with ERROR or WARN are not present on the devices in the
-testbed.
+Value Proposition: In this test case, we will verify that the logging messages with ERROR or WARN are not present on the devices in the testbed.
 
 The high-level logic of the test case will be as follows:
 
 - Connect to each device in the testbed.
-
-- Collect the output of **show logging \| i ERROR\|WARN**.
-
-- If the output contains more than 0 strings, then ERROR messages were
-  found and the test should fail for this device. Otherwise, the test
-  should succeed.
+- Collect the output of `show logging \| i ERROR\|WARN`.
+- If the output contains more than 0 strings, then ERROR messages were found and the test should fail for this device. Otherwise, the test should succeed.
 
 ### Steps
 
-1.  Before creating our testcase, connect to ASA. Launch **PuTTY** and
-    connect to **asav-1**.
+1.  Before creating our testcase, connect to cat8000v-1. Launch `PuTTY` and connect to `cat8000v-1`.
+    ```
+    User Access Verification
+    Password: cisco
+
+    cat8000v-1# clear logging
+    ```
+
+1.  Let\'s open the pyATS shell and check it out.
+    ```shell
+    pyats shell --testbed-file pyats_testbed.yaml
+    ```
+1.  Input the following code into pyATS shell:
+    ```python
+    >>> csr = testbed.devices['csr1000v-1']
+    >>> cat = testbed.devices['cat8000v-1']
+    >>> csr.connect()
+    >>> cat.connect()
+    ```
+1.  Let's verify whether there are any errors or warning messages in the logs:
+    ```
+    >>> out1 = csr.execute('show logging | i ERROR|WARN')
+    >>> out2 = cat.execute('show logging | i ERROR|WARN')
+    ```
+    **NOTE:** The output for ASA should be empty.
+
+    If you don't see any ERROR logs on the `csr1000v-1` device, then:
+
+    1.  Connect to CSR csr1000v-1:
+        ```
+        Username: cisco
+        Password: cisco
+        ```
+    1.  Generate a test ERROR message:
+        ```
+        csr1000v-1# send log 'Test ERROR message for pyATS'
+        ```
+    1.  Repeat step 3 above for CSR in the pyATS shell:
+        ```python
+        >>> out1 = csr.execute('show logging | i ERROR|WARN')
+        ```
+1.  To check whether there is an empty or non-empty output, we will use the Python `len()` built-in function, which returns the length of the given string. If the collected output is empty, then `len()` of the output will be 0, otherwise, the result will be greater than 0.
+
+    Input into pyATS shell:
+    ```python
+    >>> len(out2)
+    0
+    ```
+    The resulting length is 0, means output from ASA is empty:
+
+    Input into pyATS shell:
+    ```python
+    >>> len(out1)
+    109
+    ```
+    The resulting length is greater than 0, which means the output from CSR
+    is not empty:
+
+1.  Exit pyATS shell using the `exit()` command.
+
+1.  Open the file `task61_labpyats.py` in Nano editor:
+    ```shell
+    nano task61_labpyats.py
+    ```
+
+    This file reuses the `establish_connections(self, testbed)` method from `task5_labpyats.py` (used in previous scenarios), which make connections to all devices in the testbed.
+
+    ![](./Lab_Guide-images/media/image21.png)
+    
+    NOTE: Pay special attention to the method `self.parent.parameters.update(dev=device_list)`, located at the end of the establish_connections(self,testbed) method.
+
+    Where `self.parent.parameters` is an attribute of class `aetest`, and `aetest` is the class from which all the testcase classes and `MyCommonSetup` class are inherited from:
+    ```python
+    class MyCommonSetup(aetest.CommonSetup):
+    <...>
+
+    class VerifyLogging(aetest.Testcase):
+    <...>
+    ```
+    Using `self.parent.parameters` attribute arguments can be passed between different classes.
+
+    As an example, in the class `MyCommonSetup`, we store all the devices from the variable `device_list` in the parameter `parameters['dev']`.
+    ```python
+    self.parent.parameters.update(dev=device_list)
+    ```
+    Then we can access all the devices in class VerifyLogging, using the method `self.parent.parameters['dev']`.
+
+1.  Pay special attention to the code in class `VerifyLogging`, which is used to implement the approach that has been tested using the pyATS shell: if length of output is greater than zero, it means that output contains ERROR or WARN message. Testcase should be marked as Failed in this case.
+
+    NOTE: `device.connect(log_stdout=False)` is used in this example (see `def establish_connections`).
+
+    This code `log_stdout=False` disables all logging to a screen for the whole connection session. To make the execution of the command on a device visible (`show logging | i ERROR|WARN`) in the output of the test, the following code is used:
+    `any_device.log_user(enable=True)`
+
+    ```python
+    class VerifyLogging(aetest.Testcase):
+        <..>
+        @aetest.test
+        def error_logs(self):
+            any_device = self.parent.parameters['dev'][0]
+            any_device.log_user(enable=True)
+            output = any_device.execute('show logging | i ERROR|WARN')
 
-User Access Verification
+            if len(output) > 0:
+                self.failed('Found ERROR in log, review logs first')
+            else:
+                pass
+    ```
+1.  Note that the Setup section of the test case is not used, therefore `pass` is written in this function. We will use the Setup section of the test case later when we execute the `show logging \| i ERROR\|WARN` command on multiple devices.
+    ```python
+    @aetest.setup
+    def setup(self):
+        pass
+    ```
+1. Exit Nano without saving, pressing:
 
-Password: [cisco]
+    `Ctrl + x`
 
-asav-1\> **enable**
+1. Execute the test script `task61_labpyats.py` and check the results section.
+    ```shell
+    python task61_labpyats.py --testbed pyats_testbed.yaml 
+    ```
 
-Password: [cisco]
+    The Testcase `error_log` will run only for one device. Scroll above the results section and you will see to which device is related to this output.
 
-asav-1#
+    ![](./Lab_Guide-images/media/image22.png)
 
-asav-1# clear logging buffer
+    We have learned how to run a testcase for only one device, now we need to get familiar with the **aetest.loop** method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.
 
-asav-1#
+1. Open the file `task62_labpyats.py` once again.
+    ```shell
+    nano task62_labpyats.py
+    ```
+    In this task we will learn dynamic loops, which will create loops based on information that is only available during a script run.
 
-2.  Let\'s open the pyATS shell and check it out.
+    This approach is helpful if we don't want to hardcode device names inside our testcase, but want to dynamically load devices from testbed file and run testcases across them.
 
-**\$** pyats shell \--testbed-file pyats_testbed.yaml
+1. Pay special attention to the code in `error_logs` method. It receives `device` object as an argument on input and collects the command from this **device**.
 
-3.  Input the following code into pyATS shell:
+    ![](./Lab_Guide-images/media/image23.png)
 
-In \[1\]: **csr = testbed.devices\[\'csr1000v-1\'\]**
+1. Next, check the `setup(self)` method of class `VerifyLogging`. Method `setup(self)` is used to load all the devices from the testbed and to run the `error_logs` method for each device.
 
-**asa = testbed.devices\[\'asav-1\'\]**
+    ![](./Lab_Guide-images/media/image24.png)
 
-**csr.connect()**
+    **NOTE:** `aetest.loop.mark()` instructs method `self.error_logs` to take an argument for input variable `device`, one-by-one from the devices list and run a testcase for each device separately.
 
-**asa.connect()**
+1. Exit Nano without saving, pressing:
 
-4.  Let\'s verify whether there are any errors or warning messages in
-    the logs:
+    `Ctrl + x`
 
-In \[1\]: **out1 = csr.execute(\'show logging \| i ERROR\|WARN\')**
+1. Execute the test script; testcase `error_logs` will run for all the devices in the testbed:
+    ```shell
+    python task62_labpyats.py --testbed pyats_testbed.yaml
+    ```
+1. Check the `VerifyLogging` results section. The test for `asav-1` should pass, whereas for `csr1000v-1` and `nx-osv-1` should fail, because these devices have error messages in the logs.
 
-**out2 = asa.execute(\'show logging \| i ERROR\|WARN\')**
-
-**NOTE:** The output for ASA should be empty.
-
-If you don't see any ERROR logs on the **csr1000v-1** device, then:
-
-1.  Connect to CSR:
-
-Launch PuTTY and connect to **csr1000v-1**. Username:
-**[cisco]**, password: **[cisco]**
-
-2.  Generate a test ERROR message:
-
-csr1000v-1# **send log \'Test ERROR message for pyATS`
-
-3.  Repeat step 3 above for CSR in the pyATS shell:
-
-**out1 = csr.execute(\'show logging \| i ERROR\|WARN\')**
-
-5.  To check whether there is an empty or non-empty output, we will use
-    the Python **len()** built-in function, which returns the length of
-    the given string. If the collected output is empty, then **len()**
-    of the output will be 0, otherwise, the result will be greater than
-    0.
-
-Input into pyATS shell:
-
-In \[1\]: **len**(out2)
-
-The resulting length is 0, means output from ASA is empty:
-
-Out \[1\]: **0**
-
-Input into pyATS shell:
-
-In \[1\]: len(out1)
-
-The resulting length is greater than 0, which means the output from CSR
-is not empty:
-
-Out \[1\]: **664**
-
-6.  Exit pyATS shell using the **exit** command.
-
-7.  Open the file **task61_labpyats.py** in Nano editor:
-
-\$ **nano task61_labpyats.py**
-
-This file reuses the **establish_connections(self, testbed)** method
-from **task5_labpyats.py** (used in previous scenarios), which make
-connections to all devices in the testbed.
-
-![](./Lab_Guide-images/media/image21.png)NOTE: Pay special attention to the method
-self.parent.parameters.update(dev=device_list), located at the end of
-the establish_connections(self,testbed) method.
-
-Where **self.parent.parameters** is an attribute of class **aetest**,
-and **aetest** is the class from which all the testcase classes and
-**MyCommonSetup** class are inherited from:
-
-class MyCommonSetup(aetest.CommonSetup):
-
-\<...\>
-
-class VerifyLogging(aetest.Testcase):
-
-\<...\>
-
-Using **self.parent.parameters** attribute arguments can be passed
-between different classes.
-
-As an example, in the class **MyCommonSetup**, we store all the devices
-from the variable **device_list** in the parameter
-**parameters\[\'dev\'\]**.
-
-self.parent.parameters.update(dev=device_list)
-
-Then we can access all the devices in class VerifyLogging, using the
-method **self.parent.parameters\[\'dev\'\]**.
-
-8.  Pay special attention to the code in class **VerifyLogging**, which
-    is used to implement the approach that has been tested using the
-    pyATS shell: if length of output is greater than zero, it means that
-    output contains ERROR or WARN message. Testcase should be marked as
-    Failed in this case.
-
-NOTE: **device.connect(log_stdout=False)** is used in this example (see
-**def establish_connections**).
-
-This code **(log_stdout=False) -** disables all logging to a screen for
-the whole connection session. To make the execution of the command on a
-device visible (**show logging \| i ERROR\|WARN**) in the output of the
-test, the following code is used:
-
-**any_device.log_user(enable=True)**
-
-[\
-]
-
-[class VerifyLogging(aetest.Testcase):]
-
-\<..\>
-
-\@aetest.test
-
-def error_logs(self):
-
-any_device = self.parent.parameters\[\'dev\'\]\[0\]
-
-any_device.log_user(enable=True)
-
-output = any_device.execute(\'show logging \| i ERROR\|WARN\')
-
-if len(output) \> 0:
-
-self.failed(\'Found ERROR in log, review logs first\')
-
-else:
-
-pass
-
-9.  Note that the Setup section of the test case is not used, therefore
-    **[pass]** is written in this function. We will use the Setup
-    section of the test case later when we execute the **show logging \|
-    i ERROR\|WARN** command on multiple devices.
-
-\@aetest.setup
-
-def setup(self):
-
-[pass]
-
-10. Exit Nano without saving, pressing:
-
-**Ctrl + x**
-
-11. Execute the test script **task61_labpyats.py** and check the results
-    section.
-
-\$ **python task61_labpyats.py \--testbed pyats_testbed.yaml**
-
-The Testcase **error_log** will run only for one device. Scroll above
-the results section and you will see to which device is related to this
-output.
-
-![](./Lab_Guide-images/media/image22.png)
-
-We have learned how to run a testcase for only one device, now we need
-to get familiar with the **aetest.loop** method, which will let us
-repeat an elementary test case (written for one device) for every device
-in the testbed.
-
-12. Open the file **task62_labpyats.py** once again.
-
-\$ **nano task62_labpyats.py**
-
-In this task we will learn dynamic loops, which will create loops based
-on information that is only available during a script run.
-
-This approach is helpful if we don't want to hardcode device names
-inside our testcase, but want to dynamically load devices from testbed
-file and run testcases across them.
-
-13. Pay special attention to the code in **error_logs** method. It
-    receives **[device]** object as an argument on input and
-    collects the command from this **device**.
-
-![](./Lab_Guide-images/media/image23.png)
-
-14. Next, check the **setup(self)** method of class **VerifyLogging**.
-    Method **setup(self)** is used to load all the devices from the
-    testbed and to run the **error_logs** method for each device.
-
-![](./Lab_Guide-images/media/image24.png)
-
-**NOTE:** **[aetest.loop.mark()]** instructs method
-**self.error_logs** to take an argument for input variable
-`device`, one-by-one from the devices list and run a testcase for
-each device separately.
-
-15. Exit Nano without saving, pressing:
-
-**Ctrl + x**
-
-16. Execute the test script; testcase **error_logs** will run for all
-    the devices in the testbed:
-
-\$ **python task62_labpyats.py \--testbed pyats_testbed.yaml**
-
-17. Check the **VerifyLogging** results section. The test for **asav-1**
-    should pass, whereas for **csr1000v-1** and **nx-osv-1** should
-    fail, because these devices have error messages in the logs.
-
-![Figure 15: Scenario 6
-Output](./Lab_Guide-images/media/image25.png)
+    ![Figure 15: Scenario 6
+    Output](./Lab_Guide-images/media/image25.png)
 
 **This concludes Scenario 6.**
 
