@@ -814,135 +814,90 @@ script, whereas there might be multiple test cases in one test script.
 
 ### Steps
 
-1.  Let\'s verify our first test script. Open the file
-    **task5_labpyats.py** and observe its structure:
+1.  Let\'s verify our first test script. Open the file `task5_labpyats.py` and observe its structure:
+    ```
+    nano task5_labpyats.py
+    ```
+1.  Pay special attention to the following part of the code. Whereas it's not related to only this task, it will help you understand the logging capabilities of pyATS that would be used in other tasks in this lab:
+    ```python
+    # Import of pyATS logging banner
 
-**\$ nano task5_labpyats.py**
+    from pyats.log.utils import banner
 
-2.  Pay special attention to the following part of the code. Whereas
-    it\'s not related to only this task, it will help you understand the
-    logging capabilities of pyATS that would be used in other tasks in
-    this lab:
+    <..>
 
-\# Import of pyATS logging banner
+    # This section sets up logging (ensure the log.level is the same or higher than
 
-from pyats.log.utils import banner
+    # level of log.info where banner is used)
 
-\<..\>
+    global log
 
-\# This section sets up logging (ensure the log.level is the same or
-higher than
+    log = logging.getLogger(__name__)
 
-\# level of log.info where banner is used)
+    log.setLevel(logging.INFO)
 
-global log
+    <..>
 
-[log = logging.getLogger(\_\_name\_\_)]
+    # Use pyATS logging banner to format the output
 
-[log.setLevel(logging.INFO)]
+    log.info(banner(f"Connect to device '{device.name}'"))
+    ```
+1.  When the pyATS logging banner is used, the following format of message would be shown in the output of the test.
 
-\<..\>
+    ![Figure 13: Output of pyATS Logging
+    Banner](./Lab_Guide-images/media/image19.png)
 
-\# Use pyATS logging banner to format the output
+    **NOTE:** The pyATS logging banner itself does not perform logging, and instead only performs style formatting of its input messages. Hence, the `log.info(banner("logging message"))` construction is used in the code for logging.
 
-[log.info](banner(f\"Connect to device \'{device.name}\'\"))
+    Since the banner is logged with INFO logging level, it's required to set logging level up to INFO (default is WARNING):
+    ```python
+    log.setLevel(logging.INFO)
+    ```
+1.  Let's look at the main contents of this example.
 
-3.  When the pyATS logging banner is used, the following format of
-    message would be shown in the output of the test.
+    Python class `common_setup` which is inherited from `aetest.CommonSetup` represents the major section "Common Setup" (see the following illustration). The Python class `common_setup` is where initializations and preparations before the actual script's testcases should be performed. For this reason, code in class `common_setup` is always run first, before all the testcases.
 
-![Figure 13: Output of pyATS Logging
-Banner](./Lab_Guide-images/media/image19.png)
+    Refer to the description of the code of this Python class shown below:
+    ```python
+    class common_setup(aetest.CommonSetup):
+        @aetest.subsection
+            def establish_connections(self, pyats_testbed):
+                # Pass testbed file into class method
+                device_list = []
+                # Load all devices from testbed file and try to connect to them
+                for device in pyats_testbed.devices.values():
+                    log.info(banner(f"Connect to device '{device.name}'"))
+                    try:
+                        device.connect(log_stdout=False)
+                    except errors.ConnectionError:
+                        self.failed(f"Failed to establish "
+                                    f"connection to '{device.name}'")
+                    device_list.append(device)
+                # Pass list of devices to testcases
+                self.parent.parameters.update(dev=device_list)
+    ```
+    The following code is used to load testbed file from filename specified as command-line option (`--testbed` is a command line key, `dest` -- specifies name of object that would represent testbed file in code):
+    ```python
+    if __name__ == '__main__':
+        parser = argparse.ArgumentParser()
+        # Load testbed file which is passed as command-line argument
+        parser.add_argument('--testbed\', dest='pyats_testbed\',
+                            type=loader.load)
+        args, unknown = parser.parse_known_args()
+        aetest.main(**vars(args))
+    ```
+1.  Exit Nano without saving, pressing:
 
-**NOTE:** The pyATS logging banner itself does not perform logging, and
-instead only performs style formatting of its input messages. Hence, the
-**log.info(banner(\"logging message\")**) construction is used in the
-code for logging.
+    `Ctrl + x`
 
-Since the banner is logged with INFO logging level, it's required to set
-logging level up to INFO (default is WARNING):
+1.  Let\'s run our first test script. This test script will try to connect to all the devices in the testbed and print the results of these attempts:
+    ```shell
+    python task5_labpyats.py --testbed pyats_testbed.yaml
+    ```
+1.  Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the `common_setup` section is also treated as the testcase with subsection `establish_connections`. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.
 
-**log.setLevel(logging.INFO)**
-
-4.  Let's look at the main contents of this example.
-
-Python class **common_setup** which is inherited from
-**aetest.CommonSetup** represents the major section "Common Setup" (see
-the following illustration). The Python class **common_setup** is where
-initializations and preparations before the actual script's testcases
-should be performed. For this reason, code in class **common_setup** is
-always run first, before all the testcases.
-
-Refer to the description of the code of this Python class shown below:
-
-class common_setup(aetest.CommonSetup):
-
-\@aetest.subsection
-
-def establish_connections(self, pyats_testbed):
-
-[\# Pass testbed file into class method]
-
-device_list = \[\]
-
-[\# Load all devices from testbed file and try to connect to
-them]
-
-for device in pyats_testbed.devices.values():
-
-log.info(banner(f\"Connect to device \'{device.name}\'\"))
-
-try:
-
-[device.connect(log_stdout=False)]
-
-except errors.ConnectionError:
-
-self.failed(f\"Failed to establish \"
-
-f\"connection to \'{device.name}\'\")
-
-device_list.append(device)
-
-[\# Pass list of devices to testcases]
-
-self.parent.parameters.update(dev=device_list)
-
-The following code is used to load testbed file from filename specified
-as command-line option (**\--testbed** is a command line key, **dest**
--- specifies name of object that would represent testbed file in code):
-
-if \_\_name\_\_ == \'\_\_main\_\_\':
-
-parser = argparse.ArgumentParser()
-
-[\# Load testbed file which is passed as command-line argument]
-
-[parser.add_argument(\'\--testbed\', dest=\'pyats_testbed\',]
-
-[type=loader.load)]
-
-args, unknown = parser.parse_known_args()
-
-aetest.main(\*\*vars(args))
-
-5.  Exit Nano without saving, pressing:
-
-**Ctrl + x**
-
-6.  Let\'s run our first test script. This test script will try to
-    connect to all the devices in the testbed and print the results of
-    these attempts:
-
-\$ **python task5_labpyats.py \--testbed pyats_testbed.yaml**
-
-7.  Upon finishing the test script, pyATS generates a report of
-    Success/Failed testcases, the **common_setup** section is also
-    treated as the testcase with subsection **establish_connections**.
-    Since all the devices are reachable, the testcases should finish
-    successfully (PASSED). Refer to the following illustration.
-
-![Figure 14: Scenario 5
-output](./Lab_Guide-images/media/image20.png)
+    ![Figure 14: Scenario 5
+    output](./Lab_Guide-images/media/image20.png)
 
 **This concludes Scenario 5.**
 
