@@ -703,81 +703,78 @@ required commands from each device.
     The script `task4_labpyats.py` has the following Python functions:
     ```
     +--------------------------------------+-------------------------------+
-    | **def main()**                       | The main function (see "1" on |
-    |                                      | the illustration that         |
-    |                                      | follows). It calls the        |
+    | **def main()**                       | The main function calls the   |
     |                                      | **collect_device_commands**   |
-    |                                      | function (see "2").           |
+    |                                      | function.                     |
     +======================================+===============================+
     | **def collect_device_commands(       | The function that does most   |
     | command_to_gather,                   | of the job. The main tasks    |
     | output_filename)**                   | this function performs        |
     |                                      | include the following:        |
     |                                      |                               |
-    |                                      | 1.  Iterates over devices -   |
-    |                                      |     see "3" (in the way it    |
+    |                                      | 1.  Iterates over devices     |
+    |                                      |     (in the way it            |
     |                                      |     has been done in the      |
     |                                      |     previous steps). For each |
     |                                      |     device:                   |
     |                                      |                               |
     |                                      | 2.  Connects to the device    |
-    |                                      |     (see "4").                |
     |                                      |                               |
     |                                      | 3.  Writes output of the      |
     |                                      |     commands for this device  |
-    |                                      |     to a file -- see "5".     |
+    |                                      |     to a file.                |
     +--------------------------------------+-------------------------------+
     | **def                                | This is a supplementary       |
     | write_commands_to_file(abs_filename, | function and it's used to     |
     | command_output)**                    | write the output of commands  |
-    |                                      | to a file (see "5").          |
+    |                                      | to a file.                    |
     +--------------------------------------+-------------------------------+
     ```
     **NOTE:** To simplify the script, the name of the testbed is hard-coded
-    into the **main():**
-
-    **testbed_filename = \'/home/cisco/labpyats/pyats_testbed.yaml`
-
+    into the `main():`
+    ```python
+    testbed_filename = '/home/cisco/labpyats/pyats_testbed.yaml'
+    ```
     In further scripts, the name of a testbed file will be input as a
     parameter of the script.
 
-    ![Figure 11: TASK4_LABPYATS.PY Code
-    Structure](./Lab_Guide-images/media/image17.png)
-
     **NOTE:**
 
-    **log_stdout=False** option in **device.connect** call:
+    `log_stdout=False` option in `device.connect` call:
+    ```python
+    device.connect(log_stdout=False)
+    ```
+    It will disable all logging to a screen for the whole connection session to this device (until disconnection takes place or until log_stdout is set to `True`).
 
-    **device.connect(log_stdout=False)**
-
-    It will disable all logging to a screen for the whole connection session
-    to this device (until disconnection takes place or until log_stdout is
-    set to **True**).
-
-    For the script collecting many commands, it would be preferred to prune
-    the output of the commands to the console using this method.
+    For the script collecting many commands, it would be preferred to prune the output of the commands to the console using this method.
 
 1.  Exit Nano without saving, pressing:
 
-    **Ctrl + x**
+    `Ctrl + x`
 
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    . pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
 1.  Now run the script:
-
-    **\$ python task4_labpyats.py**
-
-1.  Check that there is a new file created: **collected_task4**. Check
+    ```shell
+    python task4_labpyats.py
+    ```
+1.  Check that there is a new file created: `collected_task4`. Check
     the time when it was created.
-
-    **\$ ls -l \~/labpyats \| grep collected_task4**
-
+    ```shell
+    ls -l ~/pyats-intro-lab | grep collected_task4
+    ```
     Sample output in Bash shell:
-
-    -rw-rw-rw- 1 cisco cisco 1126 [Mar 21 13:02] collected_task5
-
+    ```shell
+    -rw-rw-r-- 1 cisco cisco    0 Jul 30 21:50 collected_task4
+    ```
 1.  Check content of collected_task4 file.
-
-    **\$ cat collected_task4**
-
+    ```shell
+    cat collected_task4
+    ```
 **This concludes Scenario 4.**
 
 ## Scenario 5.  Write the Test Script using pyATS Library
@@ -814,8 +811,6 @@ Each of these sections is further broken down into smaller subsections
 **NOTE:** Both Common Setup and Common Cleanup could be only one in a
 script, whereas there might be multiple test cases in one test script.
 
-![Figure 12: structure of the pyATS test
-script](./Lab_Guide-images/media/image18.emf)
 
 ### Steps
 
