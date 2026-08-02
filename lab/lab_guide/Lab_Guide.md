@@ -1260,9 +1260,17 @@ High-level logic of the test will be as follows:
 
 ### Steps
 
-1.  Let's connect to the pyATS shell and check our idea.
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    . pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
 
-    pyats shell --testbed-file pyats_testbed.yaml**
+1.  Let's connect to the pyATS shell and check our idea.
+    ```shell
+    pyats shell --testbed-file pyats_testbed.yaml
+    ```
 
 1.  Input the following code into pyATS shell:
     ```python
@@ -1282,46 +1290,31 @@ High-level logic of the test will be as follows:
 
 1.  Input the following code into pyATS shell:
     ```python
-    >>> import pprint**
+    >>> import pprint
     >>> pprint.pprint(csr_routes.info)
     ```
 1.  Observe the output in pyATS shell:
 
     ```python
-
-    {['vrf']: {['default']: {['address_family']:
-    {['ipv4']: {'routes':
-
-    {['10.0.0.12/30']: {'active': True,
-
-    'next_hop': {'outgoing_interface': {'GigabitEthernet2':
-    {'outgoing_interface': 'GigabitEthernet2'}}},
-
-    'route': '10.0.0.12/30',
-
-    'source_protocol': 'connected',
-
-    'source_protocol_codes': 'C'},
-
-    ['10.0.0.13/32']: {'active': True,
-
-    'next_hop': {'outgoing_interface': {'GigabitEthernet2':
-    {'outgoing_interface': 'GigabitEthernet2'}}},
-
-    'route': '10.0.0.13/32',
-
-    'source_protocol': 'local',
-
-    'source_protocol_codes': 'L'},
-
+    {'vrf': {'default': {'address_family': {'ipv4': {'routes': {'10.0.0.12/30': {'active': True,
+                                                                             'next_hop': {'outgoing_interface': {'GigabitEthernet2': {'outgoing_interface': 'GigabitEthernet2'}}},
+                                                                             'route': '10.0.0.12/30',
+                                                                             'source_protocol': 'connected',
+                                                                             'source_protocol_codes': 'C'},
+                                                            '10.0.0.13/32': {'active': True,
+                                                                             'next_hop': {'outgoing_interface': {'GigabitEthernet2': {'outgoing_interface': 'GigabitEthernet2'}}},
+                                                                             'route': '10.0.0.13/32',
+                                                                             'source_protocol': 'local',
+                                                                             'source_protocol_codes': 'L'},
     <...>
     ```
     Now we understand that RIB routes for `csr1000v-1` are stored under the following path:
+
     `pprint.pprint(csr_routes.info['vrf']['default']['address_family']['ipv4']['routes'])`
 
     For `nx-osv-1`, RIB routes are stored under the same path as for `csr1000v-1`:
     ```shell
-        >>> pprint.pprint([nx_routes].info['vrf']['default']['address_family']['ipv4']['routes'])
+    >>> pprint.pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
     ```
 1.  Exit the pyATS shell using the `exit()` command.
 
