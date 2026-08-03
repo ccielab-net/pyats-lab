@@ -1112,7 +1112,7 @@ High-level logic of the test will be as follows:
     >>> out2 = cat.parse('show inventory')
     >>> out3 = nx.parse('show inventory')
     ```
-1.  Now we can observe the structure of parsed outputs. We are starting with the parsed output for **csr1000v-1**. Review it and pay special attention to the highlighted sections.
+1.  Now we can observe the structure of parsed outputs. We are starting with the parsed output for `csr1000v-1`. Review it and pay special attention to the highlighted sections.
 
     **NOTE:** The Python library `pprint` will be imported in this task. This is used to break the output (Python dictionary) onto multiple lines, which is easier to check, instead of having it all on one line.
     ```python
@@ -1332,32 +1332,30 @@ High-level logic of the test will be as follows:
     > ![](./Lab_Guide-images/media/image30.png)
 
     Golden routes are /32 networks of loopback interfaces on `csr1000v-1` and `nx-osv-1`.
-    ```shell
+
     Loopback0 on `csr1000v-1`:
-
+    ```shell
     csr1000v-1#sh ip int br
-    Interface IP-Address OK? Method Status Protocol
-    GigabitEthernet1 192.168.1.201 YES TFTP up up
-    GigabitEthernet2 10.0.0.13 YES TFTP up up
-    GigabitEthernet3 10.0.0.17 YES TFTP up up
-    [Loopback0 192.168.0.3 YES TFTP up up]
-
-    `Loopback0 on NX-OS`:
-
+    Interface              IP-Address      OK? Method Status                Protocol
+    GigabitEthernet1       192.168.1.201   YES NVRAM  up                    up      
+    GigabitEthernet2       10.0.0.13       YES NVRAM  up                    up      
+    GigabitEthernet3       10.0.0.17       YES NVRAM  up                    up      
+    GigabitEthernet4       unassigned      YES NVRAM  administratively down down    
+    Loopback0              192.168.0.1     YES NVRAM  up                    up      
+    ```
+    Loopback0 on `NX-OS`:
+    ```shell
     nx-osv-1# sh ip interface brief vrf all
     IP Interface Status for VRF "default"(1)
-    Interface IP Address Interface Status
-    [Lo0 192.168.0.1 protocol-up/link-up/admin-up]
-    Eth1/1 10.0.0.14 protocol-up/link-up/admin-up
-    Eth1/2 10.0.0.18 protocol-up/link-up/admin-up
-    Eth1/3 10.0.0.6 protocol-up/link-up/admin-up
+    Interface            IP Address      Interface Status
+    Eth1/1               10.0.0.14       protocol-up/link-up/admin-up       
+    Eth1/2               10.0.0.18       protocol-up/link-up/admin-up       
+    Eth1/3               10.0.0.6        protocol-up/link-up/admin-up       
+    Eth1/4               10.0.0.10       protocol-up/link-up/admin-up       
+
     IP Interface Status for VRF "management"(2)
-    Interface IP Address Interface Status
-    mgmt0 192.168.1.203 protocol-up/link-up/admin-up
-    IP Interface Status for VRF "inside"(3)
-    Interface IP Address Interface Status
-    Lo100 192.168.100.1 protocol-up/link-up/admin-up
-    Eth1/4 10.0.0.10 protocol-up/link-up/admin-up
+    Interface            IP Address      Interface Status
+    mgmt0                192.168.1.203   protocol-up/link-up/admin-up       
     ```
 1.  Complete this test case by replacing the `<replace me>` statement with a rib variable. To accomplish this, you must paste the path to the rib routes, which was explored in the previous step:
     ```python
@@ -1370,13 +1368,12 @@ High-level logic of the test will be as follows:
     ![](./Lab_Guide-images/media/image32.png)
 
 1. When you finish, save changes to file `task8_labpyats.py`. By pressing
-
-    `Ctrl + O`
-
-    File Name to Write: `task8_labpyats.py`
-
-    Hit `[Enter]`
-
+    ```
+    Ctrl + O
+    File Name to Write: task8_labpyats.py
+    Hit [Enter]
+    Ctrl + X
+    ```
 1. Execute the test script and check the results section:
     ```shell
     python task8_labpyats.py --testbed pyats_testbed.yaml
@@ -1385,18 +1382,24 @@ High-level logic of the test will be as follows:
 
     **This concludes Scenario 8.**
 
-    ## Scenario 9.  Run PING to Verify Reachability
+## Scenario 9.  Run PING to Verify Reachability
 
-    Value Proposition: In this testcase we must test reachability between devices (`nx-osv-1` and `csr1000v-1`), using the ping command.
+Value Proposition: In this testcase we must test reachability between devices (`nx-osv-1` and `csr1000v-1`), using the ping command.
 
-    High-level logic of the test will be as follows:
+High-level logic of the test will be as follows:
 
-    - Connect to each device in the testbed.
-    - Find links between nx-osv-1 and csr1000v-1.
-    - Collect IP addresses from both ends of these links.
-    - Run the ping commands from nx-osv-1 for IP addresses, discovered in the previous step.
+- Connect to each device in the testbed.
+- Find links between nx-osv-1 and csr1000v-1.
+- Collect IP addresses from both ends of these links.
+- Run the ping commands from nx-osv-1 for IP addresses, discovered in the previous step.
 
 ### Steps
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    . pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
 
 1.  Let's connect to pyATS shell and check our idea:
     ```shell
@@ -1407,17 +1410,15 @@ High-level logic of the test will be as follows:
     >>> csr = testbed.devices['csr1000v-1']
     >>> nx = testbed.devices['nx-osv-1']
     ```
-1.  pyATS has a `find_links(device_name)` method to find all the links between two devices in the topology. Let's find the links between `csr1000v-1` and **nx-osv-1**.
+1.  pyATS has a `find_links(device_name)` method to find all the links between two devices in the topology. Let's find the links between `csr1000v-1` and `nx-osv-1`.
     ```python
     >>> nx.find_links(csr)
     ```
 1.  Observe the output:
     ```shell
-    {<Link object 'csr1000v-1-to-nx-osv-1' at 0x7f445194b050>,
-
-    <Link object 'csr1000v-1-to-nx-osv-1#1' at 0x7f445194b150>,
-
-    <Link object 'flat' at 0x7f445194b410>}
+    {<Link object 'flat' at 0x765c9856e540>, 
+    <Link object 'csr1000v-1-to-nx-osv-1' at 0x765c9856ff50>, 
+    <Link object 'csr1000v-1-to-nx-osv-1#1' at 0x765c98db7ad0>}
     ```
 1.  Exit the pyATS shell using the `exit()` command.
 
@@ -1450,28 +1451,17 @@ High-level logic of the test will be as follows:
     1.  Copy and paste the code into the pyATS console:
         ```python
         csr = testbed.devices['csr1000v-1']
-
         nx = testbed.devices['nx-osv-1']
-
         links = nx.find_links(csr)
 
         for link in links:
-
-        print(f'#{link}')
-
-        for link_iface in link.[interfaces]:
-
-        print(f'##{link_iface}')
-
-        print(f'###link_iface.ipv4 = {link_iface.ipv4},
-        {type(link_iface.ipv4)}')
-
-        print(f'###link_iface.ipv4.ip = {link_iface.ipv4.ip},
-        {type(link_iface.ipv4.ip)}')
+            print(f'#{link}')
+            for link_iface in link.[interfaces]:
+                print(f'##{link_iface}')
+                print(f'###link_iface.ipv4 = {link_iface.ipv4}, {type(link_iface.ipv4)}')
+                print(f'###link_iface.ipv4.ip = {link_iface.ipv4.ip}, {type(link_iface.ipv4.ip)}')
         ```
-    1.  End the code with **--**
-
-        Refer to the command output:
+    1.  Refer to the command output:
 
         - **#Link csr1000v-1-to-nx-osv-1** -- represents interfaces of all devices connected to the first link between `csr1000v-1` and `nx-osv-1`.
         - **#Link flat** -- represents interfaces of all devices (`cat8000v-1`, `csr1000v-1`, `nx-osv-1`) connected to a management network.
@@ -1523,24 +1513,16 @@ High-level logic of the test will be as follows:
     [nx = self.parent.parameters['testbed'].devices['nx-osv-1']]
 
     try:
-
-    [result = nx.ping(dest_ip)]
-
+        [result = nx.ping(dest_ip)]
     <...>
-
     else:
+        [m = re.search(r"(?P<rate>\\d+)\\.\\d+% packet loss", result)]
+        loss_rate = m.group('rate')
 
-    [m = re.search(r"(?P<rate>\\d+)\\.\\d+% packet loss", result)]
-
-    loss_rate = m.group('rate')
-
-    [if int(loss_rate) < 20:]
-
-    [self.passed(f'Ping loss rate {loss_rate}%')]
-
-    else:
-
-    self.failed('Ping loss rate {loss_rate}%')
+        [if int(loss_rate) < 20:]
+            self.passed(f'Ping loss rate {loss_rate}%')
+        else:
+            self.failed(f'Ping loss rate {loss_rate}%')
     ```
 1.  Exit Nano without saving, pressing:
 
@@ -1554,7 +1536,7 @@ High-level logic of the test will be as follows:
 
 **This concludes Scenario 9.**
 
-## Scenario 10. []{#_Toc48032952 .anchor}Show the Results of Tests in a Browser
+## Scenario 10. Show the Results of Tests in a Browser
 
 Value Proposition: In this last task, we will see how to show the results of the tests in a more user-friendly way in a browser. For this, the pyats run job command will be used in a Bash shell.
 
@@ -1575,22 +1557,16 @@ To use `pyats run job`, a special file "job file" (written in Python) should be 
 The method `run` from the imported library `ats.easypy` instructs the system to run tests in sequence.
 ```python
 import os
-
 from ats.easypy import run
 
 def main():
+    # Find the location of the script in relation to the job file
+    <test_name1> = os.path.join('[<file_with_tests1.py>]')
+    <test_name2> = os.path.join('[<file_with_tests2.py>]')
 
-# Find the location of the script in relation to the job file
-
-<test_name1> = os.path.join('[<file_with_tests1.py>]')
-
-<test_name2> = os.path.join('[<file_with_tests2.py>]')
-
-# Execute the testscript
-
-run(testscript=[<test_name1>])
-
-run(testscript=[<test_name2>])
+    # Execute the testscript
+    run(testscript=[<test_name1>])
+    run(testscript=[<test_name2>])
 ```
 To call `pyats run job`, use the following command in a Bash shell:
 ```shell
@@ -1612,6 +1588,13 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 
     `Ctrl + X`
 
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    . pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
+
 1.  Execute the pyATS job file with the `pyats run job` command:
     ```shell
     pyats run job task10_runtestsjob.py --testbed pyats_testbed.yaml
@@ -1620,7 +1603,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
     ```shell
     pyats logs view
     ```
-1.  []{#_Ref68537462 .anchor}Google Chrome would be opened to show the last jobs run. Minimize Linux shell window.
+1.  Google Chrome would be opened to show the last jobs run. Minimize Linux shell window.
 
     Don't close Linux shell, otherwise, it will stop the local pyATS web server.
 
