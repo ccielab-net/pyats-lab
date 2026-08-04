@@ -1,75 +1,50 @@
-# Automated Testing for Your Network
+# pyATS Introduction - Automated Testing for Your Network
 
 # Learning Objectives
 
-During this lab, you will get hands-on experience with pyATS which is a
-vendor-agnostic suite of libraries for Python. You will learn how to
-build your automated tests, using those frameworks.
+During this lab, you will get hands-on experience with pyATS which is a vendor-agnostic suite of libraries for Python. You will learn how to build your automated tests, using those frameworks.
 
-pyATS opens a wide variety of opportunities and soon you will see it's
-not hard to start using them.
+pyATS opens a wide variety of opportunities and soon you will see it's not hard to start using them.
 
-During this lab, we will show you real-world examples that you can use
-to start implementing the automation of tests in your network.
+During this lab, we will show you real-world examples that you can use to start implementing the automation of tests in your network.
 
 Upon successful completion of this lab, you will be able to:
 
 1.  Create a testbed file.
+1.  Understand the main capabilities of pyATS suites.
+1.  Start writing automated tests for your network.
 
-2.  Understand the main capabilities of pyATS suites.
-
-3.  Start writing automated tests for your network.
-
-Throughout this lab you will work with and learn the following features
-and concepts:
+Throughout this lab you will work with and learn the following features and concepts:
 
 1.  pyATS testbed file
-
-2.  pyATS shell
-
-3.  Device.connect() and Device.execute() methods
-
-4.  pyATS test script structure
-
-5.  pyATS testcases
-
-6.  Logging in pyATS
-
-7.  pyATS Parse
-
-8.  pyATS Learn
-
-9.  find_links method to find all the links between devices.
-
-10. pyATS Run
-
-11. pyATS job file
-
-12. pyATS Log Viewer
+1.  pyATS shell
+1.  Device.connect() and Device.execute() methods
+1.  pyATS test script structure
+1.  pyATS testcases
+1.  Logging in pyATS
+1.  pyATS Parse
+1.  pyATS Learn
+1.  find_links method to find all the links between devices.
+1. pyATS Run
+1. pyATS job file
+1. pyATS Log Viewer
 
 # Scenario
 
 **Imagine the following situation is happening:**
 
-Josh was awakened by an early call today. Something broke again after
-his night work.
+Josh was awakened by an early call today. Something broke again after his night work.
 
-Josh realized that it couldn't go on like this, and the thought came to
-him that if he could learn to automatically test his network before and
-after work, his life would become happier.
+Josh realized that it couldn't go on like this, and the thought came to him that if he could learn to automatically test his network before and after work, his life would become happier.
 
-He would feel calmer, more cheerful and he would have had time for a cup
-of coffee.
+He would feel calmer, more cheerful and he would have had time for a cup of coffee.
 
-This lab guide fell into his hands and began to study it. Let's start
-with Josh!
+This lab guide fell into his hands and began to study it. Let's start with Josh!
 
-![Figure 1: Josh's Adventure
-Today](./Lab_Guide-images/media/image2.png)
+![](./Lab_Guide-images/media/image2.png)
 
 
-This lab includes a CML server on which simulation of the lab network
-will be running.
+This lab includes a CML server on which simulation of the lab network will be running.
 
 All lab tasks will be done from the jumpbox (a Ubuntu machine).
 
@@ -94,8 +69,7 @@ Proceed with **Scenario 1**.
 
 ## Scenario 1. Exploring the Lab Structure
 
-Value Proposition: Understand the tools used in the lab and the lab's
-structure.
+Value Proposition: Understand the tools used in the lab and the lab's structure.
 
 ### Steps
 
@@ -106,13 +80,13 @@ structure.
     cisco@jumpbox:~$ 
     ```
 
-2.  Change to the directory that contains the lab files:
+1.  Change to the directory that contains the lab files:
     ```shell
     cisco@jumpbox:~$ cd ~/pyats-intro-lab
     cisco@jumpbox:~/pyats-intro-lab$ 
     ```
 
-3.  Ubuntu will run on our jumpbox 
+1.  Ubuntu will run on our jumpbox 
 
     Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:
 
@@ -124,17 +98,15 @@ structure.
 
     Activate the pyats virtual environment
     ```shell
-    cisco@jumpbox:~/pyats-intro-lab$ . pyats/bin/activate
+    cisco@jumpbox:~/pyats-intro-lab$ source pyats/bin/activate
     (pyats) cisco@jumpbox:~/pyats-intro-lab$ 
     ```
 
-4.  Check the lab's structure (before running the command shown below,
-    ensure that you are in the correct directory:
-    `~/pyats-intro-lab`).
+1.  Check the lab's structure (before running the command shown below, ensure that you are in the correct directory: `~/pyats-intro-lab`).
     ```shell
     (pyats) cisco@jumpbox:~/pyats-intro-lab$ ls -l
     ```
-Check the list of files and refer to the description of each file depicted in the table below (see Table 1).
+    Check the list of files and refer to the description of each file depicted in the table below (see Table 1).
 
 ### Files used in the lab
 
@@ -170,7 +142,6 @@ be used throughout the lab.
                              between devices (ping)             
   ------------------------------------------------------------------------
 ```
-Table 1: Files used in the lab
 
 **This concludes Scenario 1.**
 
@@ -194,77 +165,78 @@ named **pyats_testbed.yaml**.
     ```shell
     cd ~/pyats-intro-lab/
     ```
-2.  Open the pre-created `pyats_testbed.yaml` file in the Nano editor
+1.  Open the pre-created `pyats_testbed.yaml` file in the Nano editor
     by entering the `nano pyats_testbed.yaml` command.
     ```
     nano pyats_testbed.yaml
     ```
-3.  The output of the command should contain the following:
+1.  The output of the command should contain the following:
 
-```yaml
-testbed:
-  name: pyATS Lab
-  credentials:
-    default:
-      username: "%ENV{PYATS_USERNAME}"
-      password: "%ENV{PYATS_PASSWORD}"
-    enable:
-      password: "%ENV{PYATS_AUTH_PASS}"
-    line:
-      password: "%ENV{PYATS_AUTH_PASS}"
+    ```yaml
+    testbed:
+    name: pyATS Lab
+    credentials:
+        default:
+        username: "%ENV{PYATS_USERNAME}"
+        password: "%ENV{PYATS_PASSWORD}"
+        enable:
+        password: "%ENV{PYATS_AUTH_PASS}"
+        line:
+        password: "%ENV{PYATS_AUTH_PASS}"
 
-devices:
-  cat8000v-1:
-    os: iosxe
-    platform: csr1000v
-    type: router
-    connections:
-      console:
-        protocol: ssh
-        ip: 192.168.1.202
-        port: 22
+    devices:
+    cat8000v-1:
+        os: iosxe
+        platform: csr1000v
+        type: router
+        connections:
+        console:
+            protocol: ssh
+            ip: 192.168.1.202
+            port: 22
 
-...
+    ...
 
-topology:
-  cat8000v-1:
-    interfaces:
-      GigabitEthernet2:
-        ipv4: 10.0.0.5/30
-        link: cat8000v-1-to-nx-osv-1
-        type: ethernet
-      GigabitEthernet3:
-        ipv4: 10.0.0.9/30
-        link: cat8000v-1-to-nx-osv-1#1
-        type: ethernet
-      GigabitEthernet1:
-        ipv4: 192.168.1.202/24
-        link: flat
-        type: ethernet
+    topology:
+    cat8000v-1:
+        interfaces:
+        GigabitEthernet2:
+            ipv4: 10.0.0.5/30
+            link: cat8000v-1-to-nx-osv-1
+            type: ethernet
+        GigabitEthernet3:
+            ipv4: 10.0.0.9/30
+            link: cat8000v-1-to-nx-osv-1#1
+            type: ethernet
+        GigabitEthernet1:
+            ipv4: 192.168.1.202/24
+            link: flat
+            type: ethernet
 
-```
+    ```
 
 
-**NOTE:** Note that username and passwords to access devices are not
-stored in the YAML file:
+    **NOTE:** Note that username and passwords to access devices are not
+    stored in the YAML file:
 
-```yaml
-  credentials:
-    default:
-      username: "%ENV{PYATS_USERNAME}"
-      password: "%ENV{PYATS_PASSWORD}"
-    enable:
-      password: "%ENV{PYATS_AUTH_PASS}"
-    line:
-      password: "%ENV{PYATS_AUTH_PASS}"
-```
-We recommend that you store credentials separately and at least as
-environmental variables.
+    ```yaml
+    credentials:
+        default:
+        username: "%ENV{PYATS_USERNAME}"
+        password: "%ENV{PYATS_PASSWORD}"
+        enable:
+        password: "%ENV{PYATS_AUTH_PASS}"
+        line:
+        password: "%ENV{PYATS_AUTH_PASS}"
+    ```
+    We recommend that you store credentials separately and at least as
+    environmental variables.
 
-4.  Exit Nano without saving, pressing:
+1.  Exit Nano without saving, pressing:
+
     `Ctrl + X`
 
-5.  Create enviroment variables file `.env` for PYATS with credentials to
+1.  Create enviroment variables file `.env` for PYATS with credentials to
     access all devices are preconfigured. 
     ```shell
     cat <<EOF > .env
@@ -301,39 +273,37 @@ every minor change.
 
 pyATS has an interactive shell for developing tests. It's run from Bash
 shell in the following way:
-
+```shell
 pyats shell --testbed-file <testbed_file_name>
-
+```
 We will call the pyATS interactive shell "pyATS shell" throughout this
 guide.
 
-Let's begin with the pyATS shell, using it with pyats_testbed.yaml,
+Let's begin with the pyATS shell, using it with `pyats_testbed.yaml`,
 which we've seen in the previous scenario.
 
 The following pyATS methods would be used in this scenario:
 
 - pyATS connect
-
 - pyATS execute
-
 - pyATS parse
-
 - pyATS learn
-
 - pyATS diff
 
 ### Steps
+1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    source pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
 
-1.  Enter the following command to run the pyATS shell command from the
-    Bash shell and specify the YAML testbed file as the parameter. After
-    about 10 seconds, the interactive shell opens. This is where you can
-    input the Python code.
+1.  Enter the following command to run the pyATS shell command from the Bash shell and specify the YAML testbed file as the parameter. After about 10 seconds, the interactive shell opens. This is where you can input the Python code.
     ```shell
     pyats shell --testbed-file pyats_testbed.yaml
     ```
 
-2.  The output of the command should contain the following (version of
-    Python might be different):
+1.  The output of the command should contain the following (version of Python might be different):
     ```shell
     Welcome to pyATS Interactive Shell
     ==================================
@@ -345,42 +315,40 @@ The following pyATS methods would be used in this scenario:
     >>> 
     ```
 
-3.  Check the devices included in the lab's testbed.
+1.  Check the devices included in the lab's testbed.
 
     ```shell
-    >>> testbed.devices
+    testbed.devices
     ```
-4.  The output of the command should contain the following:
+1.  The output of the command should contain the following:
 
     ```shell
     TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x7066d775c380>, 'csr1000v-1': <Device csr1000v-1 at 0x7066d5be49b0>, 'nx-osv-1': <Device nx-osv-1 at 0x7066d57a7bc0>})
     ```
-5.  Create variables (Python objects) to call devices easily:
+1.  Create variables (Python objects) to call devices easily:
 
     ```
-    >>> nx = testbed.devices['nx-osv-1']
-    >>> cat = testbed.devices['cat8000v-1']
+    nx = testbed.devices['nx-osv-1']
+    cat = testbed.devices['cat8000v-1']
     ```
 
-6.  Connect and collect raw output from devices.
+1.  Connect and collect raw output from devices.
 
-    6.1 Connect to devices from the pyATS shell:
-    ```
-    >>> nx.connect()
-    >>> cat.connect()
-    ```
+    1. Connect to devices from the pyATS shell:
+        ```
+        nx.connect()
+        cat.connect()
+        ```
 
-    6.2  Let's prepare ourselves for our first test and collect `show inventory` command output from the devices.
-    ```
-    >>> nx.execute('show inventory')
-    >>> cat.execute('show inventory')
-    ```
+    1. Let's prepare ourselves for our first test and collect `show inventory` command output from the devices.
+        ```
+        nx.execute('show inventory')
+        cat.execute('show inventory')
+        ```
 
-7.  Verify the collected information in the output of each command. Pay
-    attention to the output of both execute methods returned as plain
-    text (string type in Python):
+1.  Verify the collected information in the output of each command. Pay attention to the output of both execute methods returned as plain text (string type in Python):
     ```shell
-    >>> nx.execute('show inventory')
+    nx.execute('show inventory')
 
     2026-07-29 21:07:37,874: %UNICON-INFO: +++ nx-osv-1 with via 'console': executing command 'show inventory' +++
     show inventory
@@ -398,7 +366,7 @@ The following pyATS methods would be used in this scenario:
     ```
 
     ```shell
-    >>> cat.execute('show inventory')
+    cat.execute('show inventory')
 
     2026-07-29 21:08:52,623: %UNICON-INFO: +++ cat8000v-1 with via 'console': executing command 'show inventory' +++
     show inventory
@@ -416,190 +384,179 @@ The following pyATS methods would be used in this scenario:
     'NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"\r\nPID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4\r\n\r\nNAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"\r\nPID: C8000V            , VID: V00  , SN: JAB1303001C\r\n\r\nNAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"\r\nPID: C8000V            , VID:      , SN:'
     ```
 
-8.  Collect structured data output using `parse` command.
+1.  Collect structured data output using `parse` command.
 
-    8.1 Import `pprint` python module to represent collected output in pretty format.
-    ```shell
-    >>> from pprint import pprint
-    ```
-    8.2  Run `parse` command to convert device output into a Python dictionary, which stores the device data as a set of key-value pairs.
-    ```shell
-    >>> out = nx.parse('show inventory')
-    ```
+    1. Import `pprint` python module to represent collected output in pretty format.
+        ```shell
+        from pprint import pprint
+        ```
+    1. Run `parse` command to convert device output into a Python dictionary, which stores the device data as a set of key-value pairs.
+        ```shell
+        out = nx.parse('show inventory')
+        ```
 
-    8.3  Verify collected information using **pprint** command.
+    1. Verify collected information using **pprint** command.
 
-    ```shell
-    >>> pprint(out)
+        ```shell
+        pprint(out)
 
-    {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
-                    'pid': 'N9K-C9300v',
-                    'serial_number': '9PG64ESO0IB',
-                    'slot': 'None'},
-        'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
-                    'pid': 'N9K-X9364v',
-                    'serial_number': '9V69STE72U5',
-                    'slot': '1'},
-        'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
-                    'pid': 'N9K-vSUP',
-                    'serial_number': '9DO0816GAPA',
-                    'slot': '27'}}}
-    ```
+        {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
+                        'pid': 'N9K-C9300v',
+                        'serial_number': '9PG64ESO0IB',
+                        'slot': 'None'},
+            'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                        'pid': 'N9K-X9364v',
+                        'serial_number': '9V69STE72U5',
+                        'slot': '1'},
+            'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                        'pid': 'N9K-vSUP',
+                        'serial_number': '9DO0816GAPA',
+                        'slot': '27'}}}
+        ```
 
-    8.4  Since information is collected in Python dictionary, we can call any value, using its key. Collect serial number of chassis using its key.
-    ```shell
-    >>> print(out['name']['Chassis']['serial_number'])
-    9PG64ESO0IB
-    ```
+    1.  Since information is collected in Python dictionary, we can call any value, using its key. Collect serial number of chassis using its key.
+        ```shell
+        print(out['name']['Chassis']['serial_number'])
+        9PG64ESO0IB
+        ```
 
-9.  Collect features state using `learn` command.
+1.  Collect features state using `learn` command.
 
-    9.1  Run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
-    ```shell
-    >>> ospf_state_before = nx.learn('ospf')
-    ```
+    1.  Run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
+        ```shell
+        ospf_state_before = nx.learn('ospf')
+        ```
 
-    9.2  Print collected output to observe structure of Python dictionary.
-    ```shell
-    pprint(ospf_state_before.info)
-    ```
+    1.  Print collected output to observe structure of Python dictionary.
+        ```shell
+        pprint(ospf_state_before.info)
+        ```
 
-    9.3  Run parse command to collect interfaces output when network.
-    ```shell
-    int_before = nx.parse('show interface')
-    ```
-    9.4  Now impose failure in the topology, shutting down the interface
-    `Ethernet1/1` on device `nx-osv-1`.
+    1.  Run parse command to collect interfaces output when network.
+        ```shell
+        int_before = nx.parse('show interface')
+        ```
+    1.  Now impose failure in the topology, shutting down the interface `Ethernet1/1` on device `nx-osv-1`.
 
-    9.4.1  Open another SSH session to jumpbox
-    ```shell
-    ssh cisco@10.10.10.27
-    ```
+        1.  Connect to `nx-osv-1`
+            ```shell
+            ssh cisco@192.168.1.203
+            ```
 
-    9.4.2  Connect to `nx-osv-1` using password `cisco`
-    ```shell
-    ssh cisco@192.168.1.203
+        1.  Disable interface `Ethernet1/1` on `nx-osv-1`.
+            ```shell
+            configure terminal
+            interface Ethernet1/1
+            shutdown
+            ```
+        1.  In pyATS shell run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
+            ```shell
+            ospf_state_after = nx.learn('ospf')
+            ```
+        1. Import PyATS Diff package and compare previous (working) and current
+            state (failed) to understand what have changed and further
+            troubleshoot the problem.
+            ```shell
+            from genie.utils.diff import Diff
+            diff = Diff(ospf_state_before.info, ospf_state_after.info)
+            diff.findDiff()
+            print(diff)
+            ```
+        1.  PyATS Diff can compare outputs of structured data collected by parse command.
 
-    ```
+        1.  Parse "show interface" to collect interfaces output into a Python dictionary.
+            ```shell
+            int_after = nx.parse('show interface')
+            ```
+        1. Compare before and after outputs, using PyATS Diff package.
+            ```shell
+            diff2 = Diff(int_before, int_after)
+            diff2.findDiff()
+            print(diff2)
+            ```
+        1. Enable interface `Ethernet1/1` on `nx-osv-1`.
+            ```shell
+            configure terminal
+            interface Ethernet1/1
+            no shutdown
+            ```
+1. Exit the pyATS shell by using the `exit()` command.
+    ```shell
+    exit()
 
-    9.4.3.  Disable interface `Ethernet1/1` on `nx-osv-1`.
-    ```shell
-    configure terminal
-    interface Ethernet1/1
-    shutdown
-    ```
-    9.4.4  In pyATS shell run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
-    ```shell
-    >>> ospf_state_after = nx.learn('ospf')
-    ```
-    9.4.5 Import PyATS Diff package and compare previous (working) and current
-        state (failed) to understand what have changed and further
-        troubleshoot the problem.
-    ```shell
-    >>> from genie.utils.diff import Diff
-    >>> diff = Diff(ospf_state_before.info, ospf_state_after.info)
-    >>> diff.findDiff()
-    >>> print(diff)
-    ```
-    9.4.6  PyATS Diff can compare outputs of structured data collected by parse command.
-
-    9.4.7  Parse "show interface" to collect interfaces output into a Python dictionary.
-    ```shell
-    >>> int_after = nx.parse('show interface')
-    ```
-    9.4.8 Compare before and after outputs, using PyATS Diff package.
-    ```shell
-    >>> diff2 = Diff(int_before, int_after)
-    >>> diff2.findDiff()
-    >>> print(diff2)
-    ```
-    9.4.9 Enable interface `Ethernet1/1` on `nx-osv-1`.
-    ```shell
-    configure terminal
-    interface Ethernet1/1
-    no shutdown
-    ```
-10. Exit the pyATS shell by using the `exit()` command.
-    ```shell
-    >>> exit()
     (pyats) cisco@jumpbox:~/pyats-intro-lab$ 
     ```
 
-11. PyATS `parse/learn` and `diff` commands can be run right from Linux Shell, and you can start using PyATS without coding skills.
+1. PyATS `parse/learn` and `diff` commands can be run right from Linux Shell, and you can start using PyATS without coding skills.
 
-    11.1.  Observe PyATS capabilities from Linux Shell
+    1.  Observe PyATS capabilities from Linux Shell
 
-    11.2.  Run pyATS parse command from Linux Shell
-    ```shell
-    pyats parse "show interface" --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-work
-    ```
-    11.3.  Run pyATS learn command from Linux Shell for feature OSPF:
-    ```shell
-    pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output working
-    ```
-    11.4.  Disable interface `Ethernet1/1` on `nx-osv-1`
-    ```shell
-    configure terminal
-    interface Ethernet1/1
-    shutdown
-    ```
-    11.5.  Return to Linux Shell and collect outputs after failure
+    1.  Run pyATS parse command from Linux Shell
+        ```shell
+        pyats parse "show interface" --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-work
+        ```
+    1.  Run pyATS learn command from Linux Shell for feature OSPF:
+        ```shell
+        pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output working
+        ```
+    1.  Disable interface `Ethernet1/1` on `nx-osv-1`
+        ```shell
+        configure terminal
+        interface Ethernet1/1
+        shutdown
+        ```
+    1.  Return to Linux Shell and collect outputs after failure
 
-    11.6.  Run pyATS parse command from Linux Shell
-    ```shell
-    pyats parse "show interface" --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-failed
-    ```
-    11.7.  Run pyATS learn command from Linux Shell for feature OSPF:
-    ```shell
-    pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output failed
-    ```
-    11.8.  Run pyATS diff for parsed commands from Linux Shell:
-    ```shell
-    pyats diff parse-work parse-failed
-    cat ./diff_nx-osv-1_show-interface_parsed.txt
-    ```
-    11.9.  Run pyATS diff for learned states from Linux Shell:
-    ```shell
-    pyats diff working failed
-    cat ./diff_ospf_nxos_nx-osv-1_ops.txt
-    ```
-    11.10. Don't forget to enable interface
-    ```shell
-    configure terminal
-    interface Ethernet1/1
-    no shutdown
-    ```
+    1.  Run pyATS parse command from Linux Shell
+        ```shell
+        pyats parse "show interface" --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-failed
+        ```
+    1.  Run pyATS learn command from Linux Shell for feature OSPF:
+        ```shell
+        pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output failed
+        ```
+    1.  Run pyATS diff for parsed commands from Linux Shell:
+        ```shell
+        pyats diff parse-work parse-failed
+        cat ./diff_nx-osv-1_show-interface_parsed.txt
+        ```
+    1.  Run pyATS diff for learned states from Linux Shell:
+        ```shell
+        pyats diff working failed
+        cat ./diff_ospf_nxos_nx-osv-1_ops.txt
+        ```
+    1. Don't forget to enable interface
+        ```shell
+        configure terminal
+        interface Ethernet1/1
+        no shutdown
+        ```
 **This concludes Scenario 3.**
 
 ## Scenario 4.  Collect Show Commands from the Network Devices
 
-![**That's' fine that I have known so far, but how I can use this
-knowledge in my day-to-day
-work?**](./Lab_Guide-images/media/image14.png)
+![**That's' fine that I have known so far, but how I can use this knowledge in my day-to-day work?**](./Lab_Guide-images/media/image14.png)
 
-**That's' fine that I have known so far, but how I can use this
-knowledge in my day-to-day work?**
+**That's' fine that I have known so far, but how I can use this knowledge in my day-to-day work?**
 
-Josh is curious about more practical use-cases for pyATS so let's start
-with them.
+Josh is curious about more practical use-cases for pyATS so let's start with them.
 
-Value Proposition: In this task, we will use the knowledge we have
-gained from the previous task to write a script that collects 'show
-inventory' command from each device in the testbed. The output of this
-command will be saved in the file, created by the script
-`collected_task4.py` These outputs can be used later if you want to
-compare the future state of the network with the current one. Since it's
-required to collect outputs from all the devices in the testbed, in this
-task we will work with the `testbed.devices` object, and iterate over
-all the devices contained in this object to collect an output of the
-required commands from each device.
+Value Proposition: In this task, we will use the knowledge we have gained from the previous task to write a script that collects 'show inventory' command from each device in the testbed. The output of this
+command will be saved in the file, created by the script `collected_task4.py` These outputs can be used later if you want to compare the future state of the network with the current one. Since it's required to collect outputs from all the devices in the testbed, in this task we will work with the `testbed.devices` object, and iterate over all the devices contained in this object to collect an output of the required commands from each device.
 
 ### Steps
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    source pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
 
 1.  Let's connect to pyATS and check parts of the code before running the final script. In the beginning, we will check the structure of `testbed.devices` object.
     ```shell
     pyats shell --testbed-file pyats_testbed.yaml
-    >>> print(testbed.devices)
+
+    print(testbed.devices)
     ```
 1.  Check the output.
     ```
@@ -609,38 +566,26 @@ required commands from each device.
     **NOTE:** As you can see from the output in the previous step, `Device <device_name>` objects are contained as dictionary values in the object of `TopologyDict` class. The device names are used as dictionary keys.
 
 1.  In this task we will apply standard dictionary method: `items()` to get `keys` (device names) and `values` (respective device objects). For iteration, the `for` loop will be used:
+
     ```
-    +-------------------------------------------+--------------------------+
-    | for [device_name],                        | device_name - stores     |
-    | [device] in                               | hostname of a device     |
-    | testbed.devices.items():                  |                          |
-    |                                           | device - stores          |
-    | device.connect()                          | device object            |
-    +===========================================+==========================+
-    | try:                                      | device.execute()         |
-    |                                           | method - will be used to |
-    | [device.execute('show                     | get the output of        |
-    | inventory')]                              | 'show inventory'         |
-    |                                           | command                  |
-    | print('#########################\n\)      |                          |
-    +-------------------------------------------+--------------------------+
+    +-----------------------------------------------------+--------------------------------------------+
+    | for device_name, device in testbed.devices.items(): | "device_name" - stores hostname of a device|
+    |     device.connect()                                | "device" - stores device object            |
+    +=====================================================+============================================+
+    | try:                                                | device.execute() method - will be used to  |
+    |     device.execute('show inventory')                | get the output of 'show inventory' command |
+    |     print('#########################\n)             |                                            |
+    +-----------------------------------------------------+--------------------------------------------+
     ```
 
     **NOTE:** Python uses **Indentation** (the spaces at the beginning of a
     code line) to specify code blocks.
 
-    ![Figure 9: Python Indentation
-    Example](./Lab_Guide-images/media/image15.png)
+    ![](./Lab_Guide-images/media/image15.png)
 
 
-1.  Paste the following snippet to pyATS console:
-
-    1.  Enter the pyATS console:
-        ```shell
-        pyats shell --testbed-file pyats_testbed.yaml
-        >>>
-        ```
-    1.  Copy and paste the code into the pyATS console:
+1.  Paste the following snippet to pyATS shell:
+    1.  Copy and paste the code into the pyATS shell:
         ```python
         from unicon.core.errors import EOF, SubCommandFailure
         for device_name, device in testbed.devices.items():
@@ -662,17 +607,11 @@ required commands from each device.
     1.  Hit the `Enter` key again to execute the code block.
 
 
-1.  Check the result of this code. Now each device should return the
-    output of `show inventory` command.
+1.  Check the result of this code. Now each device should return the output of `show inventory` command.
 
-    **NOTE:** If a device connection is closed or terminated unexpectedly
-    after it has already connected to a device, there will be multiple
-    errors generated (for example, the Python **EOF** exception would be
-    invoked) at the time of command execution.
+    **NOTE:** If a device connection is closed or terminated unexpectedly after it has already connected to a device, there will be multiple errors generated (for example, the Python **EOF** exception would be invoked) at the time of command execution.
 
-    To handle this situation, it's required to add the following code to
-    reconnect to a device in case a broken connection to a device has been
-    detected:
+    To handle this situation, it's required to add the following code to reconnect to a device in case a broken connection to a device has been detected:
     ```python
     from unicon.core.errors import EOF, SubCommandFailure
     ...
@@ -684,12 +623,14 @@ required commands from each device.
                 device.disconnect()
                 device.connect()
     ```
-    Also refer to the "EOF Exception handling" chapter in the following
-    document for more details:
+    Also refer to the "EOF Exception handling" chapter in the following document for more details:
 
     <https://pubhub.devnetcloud.com/media/unicon/docs/user_guide/services/generic_services.html>
 
 1.  Exit the pyATS shell by using the `exit()` command. Now we are ready to go through the final version of the script gathering commands specified from all the devices in the testbed and saving them to file on Linux.
+    ```python
+    exit()
+    ```
 
 1.  Open the prepared script `task4_labpyats.py` in Nano editor.
     ```shell
@@ -700,41 +641,39 @@ required commands from each device.
 
     The script `task4_labpyats.py` has the following Python functions:
     ```
-    +--------------------------------------+-------------------------------+
-    | **def main()**                       | The main function calls the   |
-    |                                      | **collect_device_commands**   |
-    |                                      | function.                     |
-    +======================================+===============================+
-    | **def collect_device_commands(       | The function that does most   |
-    | command_to_gather,                   | of the job. The main tasks    |
-    | output_filename)**                   | this function performs        |
-    |                                      | include the following:        |
-    |                                      |                               |
-    |                                      | 1.  Iterates over devices     |
-    |                                      |     (in the way it            |
-    |                                      |     has been done in the      |
-    |                                      |     previous steps). For each |
-    |                                      |     device:                   |
-    |                                      |                               |
-    |                                      | 2.  Connects to the device    |
-    |                                      |                               |
-    |                                      | 3.  Writes output of the      |
-    |                                      |     commands for this device  |
-    |                                      |     to a file.                |
-    +--------------------------------------+-------------------------------+
-    | **def                                | This is a supplementary       |
-    | write_commands_to_file(abs_filename, | function and it's used to     |
-    | command_output)**                    | write the output of commands  |
-    |                                      | to a file.                    |
-    +--------------------------------------+-------------------------------+
+    +-----------------------------------------------------------------+-------------------------------+
+    | def main()                                                      | The main function calls the   |
+    |                                                                 | "collect_device_commands"     |
+    |                                                                 | function.                     |
+    +=================================================================+===============================+
+    | def collect_device_commands(command_to_gather, output_filename) | The function that does most   |
+    |                                                                 | of the job. The main tasks    |
+    |                                                                 | this function performs        |
+    |                                                                 | include the following:        |
+    |                                                                 |                               |
+    |                                                                 | 1.  Iterates over devices     |
+    |                                                                 |     (in the way it            |
+    |                                                                 |     has been done in the      |
+    |                                                                 |     previous steps). For each |
+    |                                                                 |     device:                   |
+    |                                                                 |                               |
+    |                                                                 | 2.  Connects to the device    |
+    |                                                                 |                               |
+    |                                                                 | 3.  Writes output of the      |
+    |                                                                 |     commands for this device  |
+    |                                                                 |     to a file.                |
+    +-----------------------------------------------------------------+-------------------------------+
+    | def write_commands_to_file(abs_filename, command_output)        | This is a supplementary       |
+    |                                                                 | function and it's used to     |
+    |                                                                 | write the output of commands  |
+    |                                                                 | to a file.                    |
+    +-----------------------------------------------------------------+-------------------------------+
     ```
-    **NOTE:** To simplify the script, the name of the testbed is hard-coded
-    into the `main():`
+    **NOTE:** To simplify the script, the name of the testbed is hard-coded into the `main():`
     ```python
-    testbed_filename = '/home/cisco/labpyats/pyats_testbed.yaml'
+    testbed_filename = '/home/cisco/pyats-intro-lab/pyats_testbed.yaml'
     ```
-    In further scripts, the name of a testbed file will be input as a
-    parameter of the script.
+    In further scripts, the name of a testbed file will be input as a parameter of the script.
 
     **NOTE:**
 
@@ -753,7 +692,7 @@ required commands from each device.
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-intro-lab
-    . pyats/bin/activate
+    source pyats/bin/activate
     export $(cat .env | xargs)
     ```
 1.  Now run the script:
@@ -777,37 +716,21 @@ required commands from each device.
 
 ## Scenario 5.  Write the Test Script using pyATS Library
 
-Value Proposition: Now let's write our first test script on Python using
-the pyATS library. Our test script will connect to all the devices in
-the testbed and print the results of the connection. If the connections
-to all the devices are successful, then the test will pass, else it will
-fail. Using this simple test script, we will learn the structure of the
-pyATS test script file.
+Value Proposition: Now let's write our first test script on Python using the pyATS library. Our test script will connect to all the devices in the testbed and print the results of the connection. If the connections to all the devices are successful, then the test will pass, else it will fail. Using this simple test script, we will learn the structure of the pyATS test script file.
 
-The pyATS test script is a file with the Python code which uses the
-pyATS library.
+The pyATS test script is a file with the Python code which uses the pyATS library.
 
 The structure of the pyATS test script is modular and straightforward.
 
-Each test script is written in a Python file and split into three major
-sections (Python classes) -- see the illustration below for a graphical
-representation:
+Each test script is written in a Python file and split into three major sections (Python classes) -- see the illustration below for a graphical representation:
 
-- **Common Setup:** The first section in the test script, run at the
-  beginning. It performs all the "common" setups required for the
-  script.
+- **Common Setup:** The first section in the test script, run at the beginning. It performs all the "common" setups required for the script.
+- **Testcase(s):** A self-contained individual unit of testing. Each testcase is independent of the other testcases.
+- **Common Cleanup:** The last section in the test script, performs all the "common" cleanups at the end of execution.
 
-- **Testcase(s):** A self-contained individual unit of testing. Each
-  testcase is independent of the other testcases.
+Each of these sections is further broken down into smaller subsections (Python methods of the class).
 
-- **Common Cleanup:** The last section in the test script, performs all
-  the "common" cleanups at the end of execution.
-
-Each of these sections is further broken down into smaller subsections
-(Python methods of the class).
-
-**NOTE:** Both Common Setup and Common Cleanup could be only one in a
-script, whereas there might be multiple test cases in one test script.
+**NOTE:** Both Common Setup and Common Cleanup could be only one in a script, whereas there might be multiple test cases in one test script.
 
 
 ### Steps
@@ -819,31 +742,24 @@ script, whereas there might be multiple test cases in one test script.
 1.  Pay special attention to the following part of the code. Whereas it's not related to only this task, it will help you understand the logging capabilities of pyATS that would be used in other tasks in this lab:
     ```python
     # Import of pyATS logging banner
-
     from pyats.log.utils import banner
 
     <..>
 
     # This section sets up logging (ensure the log.level is the same or higher than
-
     # level of log.info where banner is used)
 
     global log
-
     log = logging.getLogger(__name__)
-
     log.setLevel(logging.INFO)
-
     <..>
 
     # Use pyATS logging banner to format the output
-
     log.info(banner(f"Connect to device '{device.name}'"))
     ```
 1.  When the pyATS logging banner is used, the following format of message would be shown in the output of the test.
 
-    ![Figure 13: Output of pyATS Logging
-    Banner](./Lab_Guide-images/media/image19.png)
+    ![](./Lab_Guide-images/media/image19.png)
 
     **NOTE:** The pyATS logging banner itself does not perform logging, and instead only performs style formatting of its input messages. Hence, the `log.info(banner("logging message"))` construction is used in the code for logging.
 
@@ -859,20 +775,20 @@ script, whereas there might be multiple test cases in one test script.
     ```python
     class common_setup(aetest.CommonSetup):
         @aetest.subsection
-            def establish_connections(self, pyats_testbed):
-                # Pass testbed file into class method
-                device_list = []
-                # Load all devices from testbed file and try to connect to them
-                for device in pyats_testbed.devices.values():
-                    log.info(banner(f"Connect to device '{device.name}'"))
-                    try:
-                        device.connect(log_stdout=False)
-                    except errors.ConnectionError:
-                        self.failed(f"Failed to establish "
-                                    f"connection to '{device.name}'")
-                    device_list.append(device)
-                # Pass list of devices to testcases
-                self.parent.parameters.update(dev=device_list)
+        def establish_connections(self, pyats_testbed):
+            # Pass testbed file into class method
+            device_list = []
+            # Load all devices from testbed file and try to connect to them
+            for device in pyats_testbed.devices.values():
+                log.info(banner(f"Connect to device '{device.name}'"))
+                try:
+                    device.connect(log_stdout=False)
+                except errors.ConnectionError:
+                    self.failed(f"Failed to establish "
+                                f"connection to '{device.name}'")
+                device_list.append(device)
+            # Pass list of devices to testcases
+            self.parent.parameters.update(dev=device_list)
     ```
     The following code is used to load testbed file from filename specified as command-line option (`--testbed` is a command line key, `dest` -- specifies name of object that would represent testbed file in code):
     ```python
@@ -888,14 +804,20 @@ script, whereas there might be multiple test cases in one test script.
 
     `Ctrl + X`
 
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    source pyats/bin/activate
+    export $(cat .env | xargs)
+    ```
+
 1.  Let's run our first test script. This test script will try to connect to all the devices in the testbed and print the results of these attempts:
     ```shell
     python task5_labpyats.py --testbed pyats_testbed.yaml
     ```
 1.  Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the `common_setup` section is also treated as the testcase with subsection `establish_connections`. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.
 
-    ![Figure 14: Scenario 5
-    output](./Lab_Guide-images/media/image20.png)
+    ![](./Lab_Guide-images/media/image20.png)
 
 **This concludes Scenario 5.**
 
@@ -910,13 +832,18 @@ The high-level logic of the test case will be as follows:
 - If the output contains more than 0 strings, then ERROR messages were found and the test should fail for this device. Otherwise, the test should succeed.
 
 ### Steps
-
-1.  Before creating our testcase, connect to cat8000v-1. Launch `PuTTY` and connect to `cat8000v-1`.
+1.  Before creating our testcase, connect to `cat8000v-1` and clear the logging messages.
     ```
-    User Access Verification
-    Password: cisco
+    ssh cisco@192.168.1.202
 
     cat8000v-1# clear logging
+    ```
+
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-intro-lab
+    source pyats/bin/activate
+    export $(cat .env | xargs)
     ```
 
 1.  Let's open the pyATS shell and check it out.
@@ -925,24 +852,23 @@ The high-level logic of the test case will be as follows:
     ```
 1.  Input the following code into pyATS shell:
     ```python
-    >>> csr = testbed.devices['csr1000v-1']
-    >>> cat = testbed.devices['cat8000v-1']
-    >>> csr.connect()
-    >>> cat.connect()
+    csr = testbed.devices['csr1000v-1']
+    cat = testbed.devices['cat8000v-1']
+    csr.connect()
+    cat.connect()
     ```
 1.  Let's verify whether there are any errors or warning messages in the logs:
     ```
-    >>> out1 = csr.execute('show logging | i ERROR|WARN')
-    >>> out2 = cat.execute('show logging | i ERROR|WARN')
+    out1 = csr.execute('show logging | i ERROR|WARN')
+    out2 = cat.execute('show logging | i ERROR|WARN')
     ```
-    **NOTE:** The output for ASA should be empty.
+    **NOTE:** The output for cat8000v-1 should be empty.
 
     If you don't see any ERROR logs on the `csr1000v-1` device, then:
 
     1.  Connect to CSR csr1000v-1:
         ```
-        Username: cisco
-        Password: cisco
+        ssh cisco@192.168.1.201
         ```
     1.  Generate a test ERROR message:
         ```
@@ -950,26 +876,28 @@ The high-level logic of the test case will be as follows:
         ```
     1.  Repeat step 3 above for CSR in the pyATS shell:
         ```python
-        >>> out1 = csr.execute('show logging | i ERROR|WARN')
+        out1 = csr.execute('show logging | i ERROR|WARN')
         ```
 1.  To check whether there is an empty or non-empty output, we will use the Python `len()` built-in function, which returns the length of the given string. If the collected output is empty, then `len()` of the output will be 0, otherwise, the result will be greater than 0.
 
     Input into pyATS shell:
     ```python
-    >>> len(out2)
+    len(out2)
     0
     ```
-    The resulting length is 0, means output from ASA is empty:
+    The resulting length is 0, means output from cat8000v-1 is empty:
 
     Input into pyATS shell:
     ```python
-    >>> len(out1)
+    len(out1)
     109
     ```
     The resulting length is greater than 0, which means the output from CSR
     is not empty:
 
 1.  Exit pyATS shell using the `exit()` command.
+
+    `exit()`
 
 1.  Open the file `task61_labpyats.py` in Nano editor:
     ```shell
@@ -1068,8 +996,7 @@ The high-level logic of the test case will be as follows:
     ```
 1. Check the `VerifyLogging` results section. The test for `cat8000v-1` should pass, whereas for `csr1000v-1` and `nx-osv-1` should fail, because these devices have error messages in the logs.
 
-    ![Figure 15: Scenario 6
-    Output](./Lab_Guide-images/media/image25.png)
+    ![](./Lab_Guide-images/media/image25.png)
 
 **This concludes Scenario 6.**
 
@@ -1088,7 +1015,7 @@ High-level logic of the test will be as follows:
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-intro-lab
-    . pyats/bin/activate
+    source pyats/bin/activate
     export $(cat .env | xargs)
     ```
 
@@ -1098,26 +1025,26 @@ High-level logic of the test will be as follows:
     ```
 1.  Input the following code into pyATS shell:
     ```python
-    >>> csr = testbed.devices['csr1000v-1']
-    >>> cat = testbed.devices['cat8000v-1']
-    >>> nx = testbed.devices['nx-osv-1']
-    >>> csr.connect()
-    >>> cat.connect()
-    >>> nx.connect()
+    csr = testbed.devices['csr1000v-1']
+    cat = testbed.devices['cat8000v-1']
+    nx = testbed.devices['nx-osv-1']
+    csr.connect()
+    cat.connect()
+    nx.connect()
     ```
 
 1.  pyATS uses the `parse` method to collect the output of different show commands and parses it into a structured format (Python dictionary). Let's collect the output of `show inventory` commands and parse it, using the `parse` method.
     ```python
-    >>> out1 = csr.parse('show inventory')
-    >>> out2 = cat.parse('show inventory')
-    >>> out3 = nx.parse('show inventory')
+    out1 = csr.parse('show inventory')
+    out2 = cat.parse('show inventory')
+    out3 = nx.parse('show inventory')
     ```
 1.  Now we can observe the structure of parsed outputs. We are starting with the parsed output for `csr1000v-1`. Review it and pay special attention to the highlighted sections.
 
     **NOTE:** The Python library `pprint` will be imported in this task. This is used to break the output (Python dictionary) onto multiple lines, which is easier to check, instead of having it all on one line.
     ```python
-    >>> import pprint
-    >>> pprint.pprint(out1)
+    import pprint
+    pprint.pprint(out1)
     ```
 1.  Observe the output:
     ```python
@@ -1129,7 +1056,7 @@ High-level logic of the test will be as follows:
     ```
 1.  Get the serial number of `csr1000v-1`:
     ```python
-    >>> out1['main']['chassis']['CSR1000V']['sn']
+    out1['main']['chassis']['CSR1000V']['sn']
     ```
 1.  The result of the code should contain a serial number collected in
     the previous step:
@@ -1138,7 +1065,7 @@ High-level logic of the test will be as follows:
     ```
 1.  Obtain the parsed output for `cat8000v-1`.
     ```python
-    >>> pprint.pprint(out2)
+    pprint.pprint(out2)
     ```
 1.  Observe the output:
     ```python
@@ -1150,7 +1077,7 @@ High-level logic of the test will be as follows:
     ```
 1. Get the serial number of `cat8000v-1`:
     ```python
-    >>> out2['main']['chassis']['C8000V']['sn']
+    out2['main']['chassis']['C8000V']['sn']
     ```
 1. The result of the code should contain a serial number collected in the previous step:
     ```python
@@ -1158,7 +1085,7 @@ High-level logic of the test will be as follows:
     ```
 1. Obtain the parsed output for `nx-osv-1`.
     ```python
-    >>> pprint.pprint(out3)
+    pprint.pprint(out3)
     ```
 1. Observe the output:
     ```python
@@ -1169,7 +1096,7 @@ High-level logic of the test will be as follows:
     ```
 1. Get the serial number of `nx-osv-`1:
     ```python
-    >>> out3['name']['Chassis']['serial_number']
+    out3['name']['Chassis']['serial_number']
     ```
 1. The result of the code should contain a serial number collected in the previous step^2^:
     ```python
@@ -1208,8 +1135,7 @@ High-level logic of the test will be as follows:
     ```
     What are the results of these testcases? All fails? Do you have a clue as to why? Continue for the correct answer.
 
-    ![Figure 16: Failed Tests
-    Output](./Lab_Guide-images/media/image26.png)
+    ![](./Lab_Guide-images/media/image26.png)
 
     All the tests have failed, since we have serial numbers from a different network in our contract SNs list at the beginning of `task7_labpyats.py` file.
     ```python
@@ -1243,8 +1169,7 @@ High-level logic of the test will be as follows:
     ```
     Now all the testcases should succeed:
 
-    ![Figure 17: Passed Tests
-    Output](./Lab_Guide-images/media/image27.png)
+    ![](./Lab_Guide-images/media/image27.png)
 
 **This concludes Scenario 7.**
 
@@ -1263,7 +1188,7 @@ High-level logic of the test will be as follows:
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-intro-lab
-    . pyats/bin/activate
+    source pyats/bin/activate
     export $(cat .env | xargs)
     ```
 
@@ -1274,24 +1199,24 @@ High-level logic of the test will be as follows:
 
 1.  Input the following code into pyATS shell:
     ```python
-    >>> csr = testbed.devices['csr1000v-1']
-    >>> cat = testbed.devices['cat8000v-1']
-    >>> nx = testbed.devices['nx-osv-1']
-    >>> csr.connect()
-    >>> cat.connect()
-    >>> nx.connect()
+    csr = testbed.devices['csr1000v-1']
+    cat = testbed.devices['cat8000v-1']
+    nx = testbed.devices['nx-osv-1']
+    csr.connect()
+    cat.connect()
+    nx.connect()
     ```
     pyATS uses the `learn` method to collect the set of show commands output for a feature configured on the device, to get its snapshot and store it into a structured format (Python dictionary).
     ```python
-    >>> csr_routes = csr.learn('routing')
-    >>> nx_routes = nx.learn('routing')
+    csr_routes = csr.learn('routing')
+    nx_routes = nx.learn('routing')
     ```
     Now we can observe the structure of the parsed outputs. We are starting with the parsed output for `csr1000v-1`.
 
 1.  Input the following code into pyATS shell:
     ```python
-    >>> import pprint
-    >>> pprint.pprint(csr_routes.info)
+    import pprint
+    pprint.pprint(csr_routes.info)
     ```
 1.  Observe the output in pyATS shell:
 
@@ -1314,7 +1239,7 @@ High-level logic of the test will be as follows:
 
     For `nx-osv-1`, RIB routes are stored under the same path as for `csr1000v-1`:
     ```shell
-    >>> pprint.pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
+    pprint.pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
     ```
 1.  Exit the pyATS shell using the `exit()` command.
 
@@ -1378,7 +1303,7 @@ High-level logic of the test will be as follows:
     ```shell
     python task8_labpyats.py --testbed pyats_testbed.yaml
     ```
-    ![Figure 18: Passed Tests Output](./Lab_Guide-images/media/image33.png)
+    ![](./Lab_Guide-images/media/image33.png)
 
     **This concludes Scenario 8.**
 
@@ -1397,7 +1322,7 @@ High-level logic of the test will be as follows:
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-intro-lab
-    . pyats/bin/activate
+    source pyats/bin/activate
     export $(cat .env | xargs)
     ```
 
@@ -1407,12 +1332,12 @@ High-level logic of the test will be as follows:
     ```
 1.  Input the following code into pyATS shell:
     ```python
-    >>> csr = testbed.devices['csr1000v-1']
-    >>> nx = testbed.devices['nx-osv-1']
+    csr = testbed.devices['csr1000v-1']
+    nx = testbed.devices['nx-osv-1']
     ```
 1.  pyATS has a `find_links(device_name)` method to find all the links between two devices in the topology. Let's find the links between `csr1000v-1` and `nx-osv-1`.
     ```python
-    >>> nx.find_links(csr)
+    nx.find_links(csr)
     ```
 1.  Observe the output:
     ```shell
@@ -1431,14 +1356,14 @@ High-level logic of the test will be as follows:
     - Each object in the `devices` dictionary stores dictionary `interfaces` (contains `interface` objects).
     - Each **interface** object stores the `link` object.
 
-    ![Figure 19: Testbed Object Structure](./Lab_Guide-images/media/image34.png)
+    ![](./Lab_Guide-images/media/image34.png)
 
     - The `Testbed` object is the top container object, containing all the testbed devices and all the subsequent information that is generic to the testbed.
     - `Device` objects represent physical and/or virtual hardware in a testbed topology.
     - `Interface` objects represent a physical/virtual interface that connects to a link of some sort (for example, Ethernet, ATM, Loopback, and so on).
     - `Link` objects represent the connection (wire) between two or more interfaces within a testbed topology.
 
-    ![Figure 20: Links Representation](./Lab_Guide-images/media/image35.png)
+    ![](./Lab_Guide-images/media/image35.png)
 
     Let's check the structure depicted above using our topology. We will find all the links connected between `nx-osv-1` and `csr1000v-1`.
 
@@ -1446,9 +1371,9 @@ High-level logic of the test will be as follows:
     ```shell
     pyats shell --testbed-file pyats_testbed.yaml
     ```
-1.  Paste the following snippet to pyATS console:
+1.  Paste the following snippet to pyATS shell:
 
-    1.  Copy and paste the code into the pyATS console:
+    1.  Copy and paste the code into the pyATS shell:
         ```python
         csr = testbed.devices['csr1000v-1']
         nx = testbed.devices['nx-osv-1']
@@ -1467,7 +1392,7 @@ High-level logic of the test will be as follows:
         - **#Link flat** -- represents interfaces of all devices (`cat8000v-1`, `csr1000v-1`, `nx-osv-1`) connected to a management network.
         - **#Link csr1000v-1-to-nx-osv-1**#1 - represents interfaces of all devices connected to the second link between `csr1000v-1` and `nx-osv-1`.
 
-        ![Figure 21: Scenario 9 Script Output](./Lab_Guide-images/media/image36.png)
+        ![](./Lab_Guide-images/media/image36.png)
 
 1.  Open the file `task9_labpyats.py` in Nano editor:
     ```shell
@@ -1591,7 +1516,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-intro-lab
-    . pyats/bin/activate
+    source pyats/bin/activate
     export $(cat .env | xargs)
     ```
 
