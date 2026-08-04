@@ -19,6 +19,7 @@ log.level = logging.INFO
 
 # SNs that has to be changed to the actual:
 contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
+#contract_sn = ['9317C3CB6EE', '9R93K6PAVJ4', '9PG64ESO0IB']
 
 
 class MyCommonSetup(aetest.CommonSetup):
@@ -75,10 +76,11 @@ class Inventory(aetest.Testcase):
 
         if device.os == 'iosxe':
 
-            out1 = device.parse('show inventory')
-#            chassis_sn = out1['main']['chassis']['CSR1000V']['sn']
-            chassis = out1['main']['chassis']
-            chassis_sn = chassis.get('CSR1000V', {}).get('sn') or chassis.get('C8000V', {}).get('sn')
+            out = device.parse('show inventory')
+            if 'CSR1000V' in out['main']['chassis']:
+                chassis_sn = out['main']['chassis']['CSR1000V']['sn']
+            elif 'C8000V' in out['main']['chassis']:
+                chassis_sn = out['main']['chassis']['C8000V']['sn']
 
             if chassis_sn not in contract_sn:
                 self.failed(f'{chassis_sn} is not covered by contract')
@@ -87,18 +89,8 @@ class Inventory(aetest.Testcase):
 
         elif device.os == 'nxos':
 
-            out2 = device.parse('show inventory')
-            chassis_sn = out2['name']['Chassis']['serial_number']
-
-            if chassis_sn not in contract_sn:
-                self.failed(f'{chassis_sn} is not covered by contract')
-            else:
-                pass
-
-        elif device.os == 'asa':
-
-            out3 = device.parse('show inventory')
-            chassis_sn = out3['Chassis']['sn']
+            out = device.parse('show inventory')
+            chassis_sn = out['name']['Chassis']['serial_number']
 
             if chassis_sn not in contract_sn:
                 self.failed(f'{chassis_sn} is not covered by contract')

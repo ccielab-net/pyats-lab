@@ -606,6 +606,8 @@ command will be saved in the file, created by the script `collected_task4.py` Th
 
     1.  Hit the `Enter` key again to execute the code block.
 
+        `Enter`
+
 
 1.  Check the result of this code. Now each device should return the output of `show inventory` command.
 
@@ -968,7 +970,7 @@ The high-level logic of the test case will be as follows:
 
     We have learned how to run a testcase for only one device, now we need to get familiar with the **aetest.loop** method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.
 
-1. Open the file `task62_labpyats.py` once again.
+1. Open the file `task62_labpyats.py`.
     ```shell
     nano task62_labpyats.py
     ```
@@ -994,7 +996,7 @@ The high-level logic of the test case will be as follows:
     ```shell
     python task62_labpyats.py --testbed pyats_testbed.yaml
     ```
-1. Check the `VerifyLogging` results section. The test for `cat8000v-1` should pass, whereas for `csr1000v-1` and `nx-osv-1` should fail, because these devices have error messages in the logs.
+1. Check the `VerifyLogging` results section. The test for `cat8000v-1` and `nx-osv-1` should pass, whereas for `csr1000v-1` should fail, because it has error messages in the logs.
 
     ![](./Lab_Guide-images/media/image25.png)
 
@@ -1051,7 +1053,7 @@ High-level logic of the test will be as follows:
     {['main']: {['chassis']: {['CSR1000V']: {'descr': 'Cisco CSR1000V Chassis',
                                             'name': 'Chassis',
                                             'pid': 'CSR1000V',
-                                            'sn': '9KZZ4X737UP',
+                                            'sn': '9317C3CB6EE',
                                             'vid': 'V00'}}},
     ```
 1.  Get the serial number of `csr1000v-1`:
@@ -1117,14 +1119,17 @@ High-level logic of the test will be as follows:
     @aetest.test
     def inventory(self,device):
         if device.os == 'iosxe':
-            out1 = device.parse('show inventory')
-            chassis_sn = chassis.get('CSR1000V', {}).get('sn') or chassis.get('C8000V', {}).get('sn')
+            out = device.parse('show inventory')
+            if 'CSR1000V' in out['main']['chassis']:
+                chassis_sn = out['main']['chassis']['CSR1000V']['sn']
+            elif 'C8000V' in out['main']['chassis']:
+                chassis_sn = out['main']['chassis']['C8000V']['sn']
     ```
-    **NOTE:** The path to fetch the serial number from the structures has been explored in the previous step with pyATS shell. Variables out2:
+    **NOTE:** The path to fetch the serial number from the structures has been explored in the previous step with pyATS shell:
     ```python
-    elif device.os == 'nxos':
-        out2 = device.parse('show inventory')
-        chassis_sn = [out2['name']['Chassis']['serial_number']]
+        elif device.os == 'nxos':
+            out = device.parse('show inventory')
+            chassis_sn = out['name']['Chassis']['serial_number']
     ```
 1. Exit Nano without saving, pressing:
     `Ctrl + X`
@@ -1200,10 +1205,8 @@ High-level logic of the test will be as follows:
 1.  Input the following code into pyATS shell:
     ```python
     csr = testbed.devices['csr1000v-1']
-    cat = testbed.devices['cat8000v-1']
     nx = testbed.devices['nx-osv-1']
     csr.connect()
-    cat.connect()
     nx.connect()
     ```
     pyATS uses the `learn` method to collect the set of show commands output for a feature configured on the device, to get its snapshot and store it into a structured format (Python dictionary).
@@ -1234,14 +1237,16 @@ High-level logic of the test will be as follows:
     <...>
     ```
     Now we understand that RIB routes for `csr1000v-1` are stored under the following path:
-
-    `pprint.pprint(csr_routes.info['vrf']['default']['address_family']['ipv4']['routes'])`
-
+    ```python
+    pprint.pprint(csr_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
+    ```
     For `nx-osv-1`, RIB routes are stored under the same path as for `csr1000v-1`:
-    ```shell
+    ```python
     pprint.pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
     ```
 1.  Exit the pyATS shell using the `exit()` command.
+
+    `exit()`
 
 1.  Open the file `task8_labpyats.py` in Nano editor.
     ```shell
@@ -1345,7 +1350,6 @@ High-level logic of the test will be as follows:
     <Link object 'csr1000v-1-to-nx-osv-1' at 0x765c9856ff50>, 
     <Link object 'csr1000v-1-to-nx-osv-1#1' at 0x765c98db7ad0>}
     ```
-1.  Exit the pyATS shell using the `exit()` command.
 
     Before studying the code and running the next script, let's dive into the details on how information about a topology is stored in a testbed object (see the illustration that follows for a graphical representation of the explanation).
 
@@ -1367,10 +1371,8 @@ High-level logic of the test will be as follows:
 
     Let's check the structure depicted above using our topology. We will find all the links connected between `nx-osv-1` and `csr1000v-1`.
 
-    **IMPORTANT**: We can get the value of an attribute for each object. For example, we can get a link to which an interface object belongs by calling a `link` attribute. We can also reference interfaces which belong to this link, by calling the `interfaces` attribute in step 6 (see code below).
-    ```shell
-    pyats shell --testbed-file pyats_testbed.yaml
-    ```
+    **IMPORTANT**: We can get the value of an attribute for each object. For example, we can get a link to which an interface object belongs by calling a `link` attribute. We can also reference interfaces which belong to this link, by calling the `interfaces` attribute (see code below).
+
 1.  Paste the following snippet to pyATS shell:
 
     1.  Copy and paste the code into the pyATS shell:
@@ -1381,18 +1383,26 @@ High-level logic of the test will be as follows:
 
         for link in links:
             print(f'#{link}')
-            for link_iface in link.[interfaces]:
+            for link_iface in link.interfaces:
                 print(f'##{link_iface}')
                 print(f'###link_iface.ipv4 = {link_iface.ipv4}, {type(link_iface.ipv4)}')
                 print(f'###link_iface.ipv4.ip = {link_iface.ipv4.ip}, {type(link_iface.ipv4.ip)}')
         ```
+    1.  Hit the `Enter` key again to execute the code block.
+
+        `Enter`
+
     1.  Refer to the command output:
 
-        - **#Link csr1000v-1-to-nx-osv-1** -- represents interfaces of all devices connected to the first link between `csr1000v-1` and `nx-osv-1`.
-        - **#Link flat** -- represents interfaces of all devices (`cat8000v-1`, `csr1000v-1`, `nx-osv-1`) connected to a management network.
         - **#Link csr1000v-1-to-nx-osv-1**#1 - represents interfaces of all devices connected to the second link between `csr1000v-1` and `nx-osv-1`.
+        - **#Link flat** -- represents interfaces of all devices (`cat8000v-1`, `csr1000v-1`, `nx-osv-1`) connected to a management network.
+        - **#Link csr1000v-1-to-nx-osv-1** -- represents interfaces of all devices connected to the first link between `csr1000v-1` and `nx-osv-1`.
 
         ![](./Lab_Guide-images/media/image36.png)
+
+1.  Exit the pyATS shell using the `exit()` command.
+
+    `exit()`
 
 1.  Open the file `task9_labpyats.py` in Nano editor:
     ```shell
@@ -1400,12 +1410,12 @@ High-level logic of the test will be as follows:
     ```
 1.  Review the content of the `PingTestcase` test case, look at the `def setup(self)` function. Code in this function follows the logic used in the previous step:
 
-    - Get all the links between **nx-osv-1** and `csr1000v-1` (nx.find_links(csr).
+    - Get all the links between `nx-osv-1` and `csr1000v-1` `nx.find_links(csr)`.
     - Get interfaces for each link (`for iface in links.interfaces`) and append its IPv4 address (`iface.ipv4.ip`) into list `dest_ips`, to use them further in `ping` commands.
 
     To exclude management IP addressing space, there is a check whether an IP address on a link is from a management address space (if dest_ip not in mgmt_net). If an IP address is from a management IP address, it's not appended to the list dest_ips.
 
-    **NOTE:** Note that the IP address in the `link_iface.ipv4.ip` object is of the IPv4Address type so we can check whether it overlaps with IPv4Network without any conversion of type (hence `if dest_ip not in** **mgmt_net` is used).
+    **NOTE:** Note that the IP address in the `link_iface.ipv4.ip` object is of the IPv4Address type so we can check whether it overlaps with IPv4Network without any conversion of type (hence `if dest_ip not in mgmt_net` is used).
 
     The code of the `setup(self)` function is shown below:
 
@@ -1435,16 +1445,16 @@ High-level logic of the test will be as follows:
     ```
     To check this field, we use a regular expression, it extracts packet loss from the ping command's output. If the loss rate is less than 20% (to accommodate the potential first ping drop due to ARP resolution) then the test case should pass successfully:
     ```python
-    [nx = self.parent.parameters['testbed'].devices['nx-osv-1']]
+    nx = self.parent.parameters['testbed'].devices['nx-osv-1']
 
     try:
-        [result = nx.ping(dest_ip)]
+        result = nx.ping(dest_ip)
     <...>
     else:
-        [m = re.search(r"(?P<rate>\\d+)\\.\\d+% packet loss", result)]
+        m = re.search(r"(?P<rate>\d+)\.\d+% packet loss", result)
         loss_rate = m.group('rate')
 
-        [if int(loss_rate) < 20:]
+        if int(loss_rate) < 20:
             self.passed(f'Ping loss rate {loss_rate}%')
         else:
             self.failed(f'Ping loss rate {loss_rate}%')
@@ -1483,19 +1493,21 @@ The method `run` from the imported library `ats.easypy` instructs the system to 
 ```python
 import os
 from ats.easypy import run
+from pyats.topology.loader import load
 
 def main():
     # Find the location of the script in relation to the job file
-    <test_name1> = os.path.join('[<file_with_tests1.py>]')
-    <test_name2> = os.path.join('[<file_with_tests2.py>]')
+    <test_name1> = os.path.join('<file_with_tests1.py>')
+    <test_name2> = os.path.join('<file_with_tests2.py>')
+    testbed = load('pyats_testbed.yaml')
 
     # Execute the testscript
-    run(testscript=[<test_name1>])
-    run(testscript=[<test_name2>])
+    run(testscript=<test_name1>, pyats_testbed = testbed)
+    run(testscript=<test_name2>, pyats_testbed = testbed)
 ```
 To call `pyats run job`, use the following command in a Bash shell:
 ```shell
-pyats run job <job-file> --testbed <testbed-file>
+pyats run job <job-file>
 ```
 Schematically, the process of `pyats run job` can be shown as follows:
 
@@ -1522,7 +1534,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 
 1.  Execute the pyATS job file with the `pyats run job` command:
     ```shell
-    pyats run job task10_runtestsjob.py --testbed pyats_testbed.yaml
+    pyats run job task10_runtestsjob.py
     ```
 1.  After completion of the job, check the results:
     ```shell
@@ -1556,7 +1568,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 
     You can open detailed results of the last job, without opening the list of previous jobs, using the following command in shell:
     ```shell
-    pyats logs view -latest
+    pyats logs view --latest
     ```
 
     To test this option, follow the next steps.
