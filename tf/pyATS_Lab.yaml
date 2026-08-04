@@ -401,6 +401,12 @@ nodes:
           - netplan generate
           - netplan apply
           - apt install -y yq
+          - git clone https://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@github.com/ccielab-net/pyats-intro-lab.git
+          - cd /home/cisco/pyats-intro-lab
+          - rm -rf /home/cisco/pyats-intro-lab/tf  # don't need terraform
+          - rm /home/cisco/pyats-intro-lab/README.md  # don't need this
+          - mv /home/cisco/pyats-intro-lab/lab/* /home/cisco/pyats-intro-lab/pyats-intro-lab; rm -rf /home/cisco/pyats-intro-lab/lab  # mv the lab folder
+          - chown -R cisco:cisco /home/cisco/pyats-intro-lab/
     cpu_limit: null
     cpus: null
     data_volume: null
