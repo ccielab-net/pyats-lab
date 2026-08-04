@@ -46,6 +46,12 @@ variable "jumpbox_outside_gw" {
   description = "The outside Gateway address for the lab jumpbox"
 }
 
+variable "github_token" {
+  type        = string
+  description = "GitHub Token"
+  sensitive   = true
+}
+
 # 3. Configure the Provider Instance
 provider "cml2" {
   address     = var.cml_address
@@ -60,6 +66,7 @@ resource "cml2_lifecycle" "imported_lab" {
   topology = templatefile("pyATS_Lab.yaml", {
     jumpbox_outside_ip_mask = var.jumpbox_outside_ip_mask
     jumpbox_outside_gw = var.jumpbox_outside_gw
+    github_token = var.github_token
   })
 
   # Instructs CML to turn on all lab nodes automatically
