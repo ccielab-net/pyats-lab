@@ -488,8 +488,8 @@ nodes:
           - netplan apply
           - apt install -y yq
           - GITHUB_TOKEN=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
-          - LAB_FOLDER=/home/student/pyats-intro-lab
-          - git clone https://$GITHUB_TOKEN@github.com/ccielab-net/pyats-intro-lab.git $LAB_FOLDER
+          - LAB_FOLDER=/home/student/pyats-lab
+          - git clone https://$GITHUB_TOKEN@github.com/ccielab-net/pyats-lab.git $LAB_FOLDER
           - rm -rf $LAB_FOLDER/tf  # don't need terraform
           - rm $LAB_FOLDER/README.md  # don't need this
           - mv $LAB_FOLDER/lab/* $LAB_FOLDER; rm -rf $LAB_FOLDER/lab  # mv the lab folder
