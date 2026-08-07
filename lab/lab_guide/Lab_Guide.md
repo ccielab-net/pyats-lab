@@ -50,7 +50,7 @@ All lab tasks will be done from the jumpbox (a Ubuntu machine).
 
 # Network Diagram
 
-Put network Diagram here.
+![](./Lab_Guide-images/media/image3.png)
 
 # Equipment Details
 
@@ -61,7 +61,7 @@ Put network Diagram here.
 | cat8000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.202       | SSH             |
 | nx-osv-1     | Username: admin<br>Password: admin       | 192.168.1.203       | SSH             |
 
-# Get Started ?
+# Get Started
 
 Describe how student access the lab.
 
@@ -76,7 +76,7 @@ Value Proposition: Understand the tools used in the lab and the lab's structure.
 1.  Connect to the jumpbox
 
     ```shell
-    ssh student@10.10.10.27  # jumpbox IP
+    ssh student@10.10.10.27  # jumpbox ext IP
     student@jumpbox:~$ 
     ```
 
@@ -1549,7 +1549,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
     ```shell
     pyats logs view
     ```
-1.  Google Chrome would be opened to show the last jobs run. Minimize Linux shell window.
+1.  A browser would be opened to show the last jobs run.
 
     Don't close Linux shell, otherwise, it will stop the local pyATS web server.
 
@@ -1590,7 +1590,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 
     Open the web page with the detailed results of the last job:
     ```shell
-    pyats logs view -latest
+    pyats logs view --latest
     ```
     Ensure detailed results of the tests comprising the last run job would be shown right away.
 
