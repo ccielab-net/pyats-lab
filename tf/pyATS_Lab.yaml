@@ -56,8 +56,8 @@ annotations:
     text_unit: pt
     thickness: 1
     type: text
-    x1: -176.26020759139953
-    y1: -409.8959712311919
+    x1: -193.0
+    y1: -405.0
     z_index: 0
   - border_color: '#00000000'
     border_style: ''
@@ -580,14 +580,14 @@ links:
     i1: i0
     i2: i0
     conditioning: {}
-    label: mgmt-port0<->ubuntu-desktop-0-ens3
+    label: mgmt-port0<->jumpbox-ens3
   - id: l8
     n1: n5
     n2: n4
     i1: i1
     i2: i0
     conditioning: {}
-    label: ubuntu-desktop-0-ens4<->ext-conn-0-port
+    label: jumpbox-ens4<->ext-conn-0-port
 lab:
   description: Basic pyATS labs - by Eddie Chan
   notes: ''
