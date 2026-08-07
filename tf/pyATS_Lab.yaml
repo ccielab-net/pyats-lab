@@ -49,7 +49,7 @@ annotations:
     color: '#808080FF'
     rotation: 0
     text_bold: false
-    text_content: 10.10.10.27
+    text_content: Jumpbox ext IP
     text_font: monospace
     text_italic: false
     text_size: 12
@@ -185,9 +185,6 @@ nodes:
 
           feature ospf
 
-          username expert password 5 1234QWer! role network-admin
-          username expert role network-operator
-          username expert_auto password 5 QWer1234_ role network-admin
           ip domain-lookup
 
           interface Ethernet1/1
@@ -362,88 +359,12 @@ nodes:
         type: physical
         slot: 3
   - boot_disk_size: null
-    configuration:
-      - name: user-data
-        content: |-
-          #cloud-config
-          hostname: jumpbox
-          manage_etc_hosts: True
-          system_info:
-            default_user:
-              name: cisco
-          password: cisco
-          chpasswd: { expire: False }
-          ssh_pwauth: True
-          ssh_authorized_keys:
-            - your-ssh-pubkey-line-goes-here
-
-          # Setup network
-          write_files:
-          - path: /etc/netplan/network.yaml
-            permission: '0600'
-            content: |
-              network:
-                version: 2
-                ethernets:
-                  ens2:
-                    dhcp4: false
-                    addresses:
-                      - 10.10.10.27/23
-                    nameservers:
-                      addresses: [8.8.8.8, 1.1.1.1]
-                    gateway4: 10.10.10.11
-                  ens3:
-                    dhcp4: false
-                    addresses:
-                      - 192.168.1.200/24
-          runcmd:
-          - apt update
-          - netplan generate
-          - netplan apply
-          - apt install -y yq
-          - GITHUB_TOKEN=${github_token}
-          - LAB_FOLDER=/home/cisco/pyats-intro-lab
-          - git clone https://$GITHUB_TOKEN@github.com/ccielab-net/pyats-intro-lab.git $LAB_FOLDER
-          - rm -rf $LAB_FOLDER/tf  # don't need terraform
-          - rm $LAB_FOLDER/README.md  # don't need this
-          - mv $LAB_FOLDER/lab/* $LAB_FOLDER; rm -rf $LAB_FOLDER/lab  # mv the lab folder
-          - chown -R cisco:cisco $LAB_FOLDER
-    cpu_limit: null
-    cpus: null
-    data_volume: null
-    hide_links: false
-    id: n3
-    image_definition: null
-    label: jumpbox
-    node_definition: ubuntu
-    parameters: {}
-    priority: null
-    pyats:
-      username: null
-      password: null
-      enable_password: null
-    ram: null
-    tags: []
-    x: -120
-    y: -360
-    interfaces:
-      - id: i0
-        label: ens2
-        mac_address: null
-        type: physical
-        slot: 0
-      - id: i1
-        label: ens3
-        mac_address: null
-        type: physical
-        slot: 1
-  - boot_disk_size: null
     configuration: []
     cpu_limit: null
     cpus: null
     data_volume: null
     hide_links: false
-    id: n4
+    id: n3
     image_definition: null
     label: mgmt
     node_definition: unmanaged_switch
@@ -506,7 +427,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n5
+    id: n4
     image_definition: null
     label: ext-conn-0
     node_definition: external_connector
@@ -526,70 +447,147 @@ nodes:
         mac_address: null
         type: physical
         slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: user-data
+        content: |-
+          #cloud-config
+          hostname: jumpbox
+          #manage_etc_hosts: True
+          #system_info:
+          #  default_user:
+          #    name: cisco
+          #password: cisco
+          #chpasswd: { expire: False }
+          #ssh_pwauth: True
+          #ssh_authorized_keys:
+          #  - your-ssh-pubkey-line-goes-here
+
+          # Setup network
+          write_files:
+          - path: /etc/netplan/network.yaml
+            permission: '0600'
+            content: |
+              network:
+                version: 2
+                ethernets:
+                  ens4:
+                    dhcp4: false
+                    addresses:
+                      - 10.10.10.27/23
+                    nameservers:
+                      addresses: [8.8.8.8, 1.1.1.1]
+                    gateway4: 10.10.10.11
+                  ens3:
+                    dhcp4: false
+                    addresses:
+                      - 192.168.1.200/24
+          runcmd:
+          - apt update
+          - netplan generate
+          - netplan apply
+          - apt install -y yq
+          - GITHUB_TOKEN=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
+          - LAB_FOLDER=/home/student/pyats-intro-lab
+          - git clone https://$GITHUB_TOKEN@github.com/ccielab-net/pyats-intro-lab.git $LAB_FOLDER
+          - rm -rf $LAB_FOLDER/tf  # don't need terraform
+          - rm $LAB_FOLDER/README.md  # don't need this
+          - mv $LAB_FOLDER/lab/* $LAB_FOLDER; rm -rf $LAB_FOLDER/lab  # mv the lab folder
+          - chown -R student:student $LAB_FOLDER
+          - apt install -y python3-venv
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n5
+    image_definition: null
+    label: jumpbox
+    node_definition: ubuntu-desktop
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags: []
+    x: -120
+    y: -360
+    interfaces:
+      - id: i0
+        label: ens3
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: ens4
+        mac_address: null
+        type: physical
+        slot: 1
 links:
   - id: l0
     n1: n3
-    n2: n5
-    i1: i0
-    i2: i0
-    conditioning: {}
-    label: jumpbox-ens2<->ext-conn-0-port
-  - id: l1
-    n1: n3
-    n2: n4
-    i1: i1
-    i2: i0
-    conditioning: {}
-    label: jumpbox-ens3<->mgmt-port0
-  - id: l2
-    n1: n4
     n2: n0
     i1: i1
     i2: i1
     conditioning: {}
     label: mgmt-port1<->csr1000v-1-GigabitEthernet1
-  - id: l3
-    n1: n4
+  - id: l1
+    n1: n3
     n2: n1
     i1: i2
     i2: i1
     conditioning: {}
     label: mgmt-port2<->nx-osv-1-mgmt0
-  - id: l4
-    n1: n4
+  - id: l2
+    n1: n3
     n2: n2
     i1: i3
     i2: i1
     conditioning: {}
     label: mgmt-port3<->cat8000v-1-GigabitEthernet1
-  - id: l5
+  - id: l3
     n1: n0
     n2: n1
     i1: i2
     i2: i2
     conditioning: {}
     label: csr1000v-1-GigabitEthernet2<->nx-osv-1-Ethernet1/1
-  - id: l6
+  - id: l4
     n1: n0
     n2: n1
     i1: i3
     i2: i3
     conditioning: {}
     label: csr1000v-1-GigabitEthernet3<->nx-osv-1-Ethernet1/2
-  - id: l7
+  - id: l5
     n1: n1
     n2: n2
     i1: i4
     i2: i2
     conditioning: {}
     label: nx-osv-1-Ethernet1/3<->cat8000v-1-GigabitEthernet2
-  - id: l8
+  - id: l6
     n1: n1
     n2: n2
     i1: i5
     i2: i3
     conditioning: {}
     label: nx-osv-1-Ethernet1/4<->cat8000v-1-GigabitEthernet3
+  - id: l7
+    n1: n3
+    n2: n5
+    i1: i0
+    i2: i0
+    conditioning: {}
+    label: mgmt-port0<->ubuntu-desktop-0-ens3
+  - id: l8
+    n1: n5
+    n2: n4
+    i1: i1
+    i2: i0
+    conditioning: {}
+    label: ubuntu-desktop-0-ens4<->ext-conn-0-port
 lab:
   description: Basic pyATS labs - by Eddie Chan
   notes: ''

@@ -56,7 +56,7 @@ Put network Diagram here.
 
 | Hostname | Credentials | IP address | Connection protocol |
 | ---------- | ---------- | ---------- | ---------- |
-| jumpbox   | Username: cisco<br>Password: cisco | 10.10.10.27 | SSH   |
+| jumpbox   | Username: student<br>Password: netshark@123 | 10.10.10.27 | SSH   |
 | csr1000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.201       | SSH             |
 | cat8000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.202       | SSH             |
 | nx-osv-1     | Username: admin<br>Password: admin       | 192.168.1.203       | SSH             |
@@ -76,17 +76,17 @@ Value Proposition: Understand the tools used in the lab and the lab's structure.
 1.  Connect to the jumpbox
 
     ```shell
-    ssh cisco@10.10.10.27  # jumpbox IP
-    cisco@jumpbox:~$ 
+    ssh student@10.10.10.27  # jumpbox IP
+    student@jumpbox:~$ 
     ```
 
 1.  Change to the directory that contains the lab files:
     ```shell
-    cisco@jumpbox:~$ cd ~/pyats-intro-lab
-    cisco@jumpbox:~/pyats-intro-lab$ 
+    student@jumpbox:~$ cd ~/pyats-intro-lab
+    student@jumpbox:~/pyats-intro-lab$ 
     ```
 
-1.  Ubuntu will run on our jumpbox 
+1.  Setup Python virtual environment 
 
     Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:
 
@@ -98,13 +98,22 @@ Value Proposition: Understand the tools used in the lab and the lab's structure.
 
     Activate the pyats virtual environment
     ```shell
-    cisco@jumpbox:~/pyats-intro-lab$ source pyats/bin/activate
-    (pyats) cisco@jumpbox:~/pyats-intro-lab$ 
+    student@jumpbox:~/pyats-intro-lab$ python3 -m venv pyats
+    student@jumpbox:~/pyats-intro-lab$ source pyats/bin/activate
+    (pyats) student@jumpbox:~/pyats-intro-lab$ 
+    ```
+
+1. Install pyATS inside virtual environment.
+
+    ```shell
+    (pyats) student@jumpbox:~/pyats-intro-lab$ pip install "pyats[full]"
+    (pyats) student@jumpbox:~/pyats-intro-lab$ pyats version check
+    You are currently running pyATS version: 26.6
     ```
 
 1.  Check the lab's structure (before running the command shown below, ensure that you are in the correct directory: `~/pyats-intro-lab`).
     ```shell
-    (pyats) cisco@jumpbox:~/pyats-intro-lab$ ls -l
+    (pyats) student@jumpbox:~/pyats-intro-lab$ ls -l
     ```
     Check the list of files and refer to the description of each file depicted in the table below (see Table 1).
 
@@ -484,7 +493,7 @@ The following pyATS methods would be used in this scenario:
     ```shell
     exit()
 
-    (pyats) cisco@jumpbox:~/pyats-intro-lab$ 
+    (pyats) student@jumpbox:~/pyats-intro-lab$ 
     ```
 
 1. PyATS `parse/learn` and `diff` commands can be run right from Linux Shell, and you can start using PyATS without coding skills.
@@ -708,7 +717,7 @@ command will be saved in the file, created by the script `collected_task4.py` Th
     ```
     Sample output in Bash shell:
     ```shell
-    -rw-rw-r-- 1 cisco cisco    0 Jul 30 21:50 collected_task4
+    -rw-rw-r-- 1 student student    0 Jul 30 21:50 collected_task4
     ```
 1.  Check content of collected_task4 file.
     ```shell
