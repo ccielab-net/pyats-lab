@@ -82,8 +82,8 @@ Value Proposition: Understand the tools used in the lab and the lab's structure.
 
 1.  Change to the directory that contains the lab files:
     ```shell
-    student@jumpbox:~$ cd ~/pyats-intro-lab
-    student@jumpbox:~/pyats-intro-lab$ 
+    student@jumpbox:~$ cd ~/pyats-lab
+    student@jumpbox:~/pyats-lab$ 
     ```
 
 1.  Setup Python virtual environment 
@@ -98,22 +98,22 @@ Value Proposition: Understand the tools used in the lab and the lab's structure.
 
     Activate the pyats virtual environment
     ```shell
-    student@jumpbox:~/pyats-intro-lab$ python3 -m venv pyats
-    student@jumpbox:~/pyats-intro-lab$ source pyats/bin/activate
-    (pyats) student@jumpbox:~/pyats-intro-lab$ 
+    student@jumpbox:~/pyats-lab$ python3 -m venv pyats
+    student@jumpbox:~/pyats-lab$ source pyats/bin/activate
+    (pyats) student@jumpbox:~/pyats-lab$ 
     ```
 
 1. Install pyATS inside virtual environment.
 
     ```shell
-    (pyats) student@jumpbox:~/pyats-intro-lab$ pip install "pyats[full]"
-    (pyats) student@jumpbox:~/pyats-intro-lab$ pyats version check
+    (pyats) student@jumpbox:~/pyats-lab$ pip install "pyats[full]"
+    (pyats) student@jumpbox:~/pyats-lab$ pyats version check
     You are currently running pyATS version: 26.6
     ```
 
-1.  Check the lab's structure (before running the command shown below, ensure that you are in the correct directory: `~/pyats-intro-lab`).
+1.  Check the lab's structure (before running the command shown below, ensure that you are in the correct directory: `~/pyats-lab`).
     ```shell
-    (pyats) student@jumpbox:~/pyats-intro-lab$ ls -l
+    (pyats) student@jumpbox:~/pyats-lab$ ls -l
     ```
     Check the list of files and refer to the description of each file depicted in the table below (see Table 1).
 
@@ -172,7 +172,7 @@ named **pyats_testbed.yaml**.
 
 1.  Change to the directory that contains the lab files:
     ```shell
-    cd ~/pyats-intro-lab/
+    cd ~/pyats-lab/
     ```
 1.  Open the pre-created `pyats_testbed.yaml` file in the Nano editor
     by entering the `nano pyats_testbed.yaml` command.
@@ -302,7 +302,7 @@ The following pyATS methods would be used in this scenario:
 ### Steps
 1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -493,7 +493,7 @@ The following pyATS methods would be used in this scenario:
     ```shell
     exit()
 
-    (pyats) student@jumpbox:~/pyats-intro-lab$ 
+    (pyats) student@jumpbox:~/pyats-lab$ 
     ```
 
 1. PyATS `parse/learn` and `diff` commands can be run right from Linux Shell, and you can start using PyATS without coding skills.
@@ -556,7 +556,7 @@ command will be saved in the file, created by the script `collected_task4.py` Th
 ### Steps
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -682,7 +682,7 @@ command will be saved in the file, created by the script `collected_task4.py` Th
     ```
     **NOTE:** To simplify the script, the name of the testbed is hard-coded into the `main():`
     ```python
-    testbed_filename = '/home/cisco/pyats-intro-lab/pyats_testbed.yaml'
+    testbed_filename = '/home/cisco/pyats-lab/pyats_testbed.yaml'
     ```
     In further scripts, the name of a testbed file will be input as a parameter of the script.
 
@@ -702,7 +702,7 @@ command will be saved in the file, created by the script `collected_task4.py` Th
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -713,7 +713,7 @@ command will be saved in the file, created by the script `collected_task4.py` Th
 1.  Check that there is a new file created: `collected_task4`. Check
     the time when it was created.
     ```shell
-    ls -l ~/pyats-intro-lab | grep collected_task4
+    ls -l ~/pyats-lab | grep collected_task4
     ```
     Sample output in Bash shell:
     ```shell
@@ -817,7 +817,7 @@ Each of these sections is further broken down into smaller subsections (Python m
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -852,7 +852,7 @@ The high-level logic of the test case will be as follows:
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -1025,7 +1025,7 @@ High-level logic of the test will be as follows:
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -1201,7 +1201,7 @@ High-level logic of the test will be as follows:
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -1335,7 +1335,7 @@ High-level logic of the test will be as follows:
 ### Steps
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```
@@ -1536,7 +1536,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
-    cd ~/pyats-intro-lab
+    cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat .env | xargs)
     ```

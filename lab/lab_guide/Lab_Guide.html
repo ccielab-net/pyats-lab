@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Lab_Guide.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="pyats-introduction---automated-testing-for-your-network">pyATS Introduction - Automated Testing for Your Network</h1>
+<h1 id="learning-objectives">Learning Objectives</h1>
+<p>During this lab, you will get hands-on experience with pyATS which is a vendor-agnostic suite of libraries for Python. You will learn how to build your automated tests, using those frameworks.</p>
+<p>pyATS opens a wide variety of opportunities and soon you will see it's not hard to start using them.</p>
+<p>During this lab, we will show you real-world examples that you can use to start implementing the automation of tests in your network.</p>
+<p>Upon successful completion of this lab, you will be able to:</p>
+<ol>
+<li>Create a testbed file.</li>
+<li>Understand the main capabilities of pyATS suites.</li>
+<li>Start writing automated tests for your network.</li>
+</ol>
+<p>Throughout this lab you will work with and learn the following features and concepts:</p>
+<ol>
+<li>pyATS testbed file</li>
+<li>pyATS shell</li>
+<li>Device.connect() and Device.execute() methods</li>
+<li>pyATS test script structure</li>
+<li>pyATS testcases</li>
+<li>Logging in pyATS</li>
+<li>pyATS Parse</li>
+<li>pyATS Learn</li>
+<li>find_links method to find all the links between devices.</li>
+<li>pyATS Run</li>
+<li>pyATS job file</li>
+<li>pyATS Log Viewer</li>
+</ol>
+<h1 id="scenario">Scenario</h1>
+<p><strong>Imagine the following situation is happening:</strong></p>
+<p>Josh was awakened by an early call today. Something broke again after his night work.</p>
+<p>Josh realized that it couldn't go on like this, and the thought came to him that if he could learn to automatically test his network before and after work, his life would become happier.</p>
+<p>He would feel calmer, more cheerful and he would have had time for a cup of coffee.</p>
+<p>This lab guide fell into his hands and began to study it. Let's start with Josh!</p>
+<p><img src="./Lab_Guide-images/media/image2.png" alt=""></p>
+<p>This lab includes a CML server on which simulation of the lab network will be running.</p>
+<p>All lab tasks will be done from the jumpbox (a Ubuntu machine).</p>
+<h1 id="network-diagram">Network Diagram</h1>
+<p><img src="./Lab_Guide-images/media/image3.png" alt=""></p>
+<h1 id="equipment-details">Equipment Details</h1>
+<table>
+<thead>
+<tr>
+<th>Hostname</th>
+<th>Credentials</th>
+<th>IP address</th>
+<th>Connection protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>jumpbox</td>
+<td>Username: student<br>Password: netshark@123</td>
+<td>10.10.10.27</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>csr1000v-1</td>
+<td>Username: cisco<br>Password: cisco</td>
+<td>192.168.1.201</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>cat8000v-1</td>
+<td>Username: cisco<br>Password: cisco</td>
+<td>192.168.1.202</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>nx-osv-1</td>
+<td>Username: admin<br>Password: admin</td>
+<td>192.168.1.203</td>
+<td>SSH</td>
+</tr>
+</tbody>
+</table>
+<h1 id="get-started">Get Started</h1>
+<p>Describe how student access the lab.</p>
+<p>Proceed with <strong>Scenario 1</strong>.</p>
+<h2 id="scenario-1-exploring-the-lab-structure">Scenario 1. Exploring the Lab Structure</h2>
+<p>Value Proposition: Understand the tools used in the lab and the lab's structure.</p>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>
+<p>Connect to the jumpbox</p>
+<pre class="hljs"><code><div>ssh student@10.10.10.27  # jumpbox ext IP
+student@jumpbox:~$ 
+</div></code></pre>
+</li>
+<li>
+<p>Change to the directory that contains the lab files:</p>
+<pre class="hljs"><code><div>student@jumpbox:~$ cd ~/pyats-lab
+student@jumpbox:~/pyats-lab$ 
+</div></code></pre>
+</li>
+<li>
+<p>Setup Python virtual environment</p>
+<p>Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:</p>
+<p><strong>Project Isolation</strong>: Avoids installing Python packages globally which could break system tools or other projects.</p>
+<p><strong>Dependency Management</strong>: Makes the project self-contained and reproducible by capturing all package dependencies in a requirements file.</p>
+<p>Cisco recommends that you run pyATS scripts from the virtual environment. The keyword <code>(pyats)</code> at the beginning of each line indicates that you are working from a virtual environment.</p>
+<p>Activate the pyats virtual environment</p>
+<pre class="hljs"><code><div>student@jumpbox:~/pyats-lab$ python3 -m venv pyats
+student@jumpbox:~/pyats-lab$ source pyats/bin/activate
+(pyats) student@jumpbox:~/pyats-lab$ 
+</div></code></pre>
+</li>
+<li>
+<p>Install pyATS inside virtual environment.</p>
+<pre class="hljs"><code><div>(pyats) student@jumpbox:~/pyats-lab$ pip install &quot;pyats[full]&quot;
+(pyats) student@jumpbox:~/pyats-lab$ pyats version check
+You are currently running pyATS version: 26.6
+</div></code></pre>
+</li>
+<li>
+<p>Check the lab's structure (before running the command shown below, ensure that you are in the correct directory: <code>~/pyats-lab</code>).</p>
+<pre class="hljs"><code><div>(pyats) student@jumpbox:~/pyats-lab$ ls -l
+</div></code></pre>
+<p>Check the list of files and refer to the description of each file depicted in the table below (see Table 1).</p>
+</li>
+</ol>
+<h3 id="files-used-in-the-lab">Files used in the lab</h3>
+<p><strong>NOTE:</strong> The following files are in the <strong>labpyats</strong> directory and will
+be used throughout the lab.</p>
+<pre class="hljs"><code><div>  ------------------------------------------------------------------------
+  Filename                   Description                        Task #
+  -------------------------- ---------------------------------- ----------
+  pyats_testbed.yaml         Testbed file for pyATS (in YAML)   
+
+  task10_runtestsjob.py      pyATS job file to run tests from   Scenario
+                             Task 10                            10
+
+  Task4_labpyats.py          The task for collection of show    Scenario 4
+                             commands                           
+
+  Task5_labpyats.py          The initial task for pyATS         Scenario 5
+                             exploration                        
+
+  task61_labpyats.py         Test to verify log messages        Scenario 6
+                             (cat8000v-1 only)                      
+
+  task62_labpyats.py         Test to verify log messages (all   Scenario 6
+                             devices)                           
+
+  task7_labpyats.py          Test to verify service contracts   Scenario 7
+                             coverage                           
+
+  task8_labpyats.py          Test to verify routing information Scenario 8
+
+  task9_labpyats.py          Test to verify reachability        Scenario 9
+                             between devices (ping)             
+  ------------------------------------------------------------------------
+</div></code></pre>
+<p><strong>This concludes Scenario 1.</strong></p>
+<h2 id="scenario-2--explore-pyats-testbed-file">Scenario 2.  Explore pyATS Testbed File</h2>
+<p>Value Proposition: In this task we will explore pyATS testbed file used
+in the lab.</p>
+<p>For pyATS to be able to work with network topology, it must know the
+following basic information: management interfaces, IP addresses,
+connection protocol and connections between network devices.</p>
+<p>This information is stored in pyATS testbed file (in YAML format).</p>
+<h3 id="steps-1">Steps</h3>
+<p>The Testbed YAML file for pyATS has been pre-created for this lab and is
+named <strong>pyats_testbed.yaml</strong>.</p>
+<ol>
+<li>
+<p>Change to the directory that contains the lab files:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab/
+</div></code></pre>
+</li>
+<li>
+<p>Open the pre-created <code>pyats_testbed.yaml</code> file in the Nano editor
+by entering the <code>nano pyats_testbed.yaml</code> command.</p>
+<pre class="hljs"><code><div>nano pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>The output of the command should contain the following:</p>
+<pre class="hljs"><code><div><span class="hljs-attr">testbed:</span>
+<span class="hljs-attr">name:</span> <span class="hljs-string">pyATS</span> <span class="hljs-string">Lab</span>
+<span class="hljs-attr">credentials:</span>
+    <span class="hljs-attr">default:</span>
+    <span class="hljs-attr">username:</span> <span class="hljs-string">&quot;%ENV{PYATS_USERNAME}&quot;</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&quot;%ENV{PYATS_PASSWORD}&quot;</span>
+    <span class="hljs-attr">enable:</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&quot;%ENV{PYATS_AUTH_PASS}&quot;</span>
+    <span class="hljs-attr">line:</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&quot;%ENV{PYATS_AUTH_PASS}&quot;</span>
+
+<span class="hljs-attr">devices:</span>
+<span class="hljs-attr">cat8000v-1:</span>
+    <span class="hljs-attr">os:</span> <span class="hljs-string">iosxe</span>
+    <span class="hljs-attr">platform:</span> <span class="hljs-string">csr1000v</span>
+    <span class="hljs-attr">type:</span> <span class="hljs-string">router</span>
+    <span class="hljs-attr">connections:</span>
+    <span class="hljs-attr">console:</span>
+        <span class="hljs-attr">protocol:</span> <span class="hljs-string">ssh</span>
+        <span class="hljs-attr">ip:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.1</span><span class="hljs-number">.202</span>
+        <span class="hljs-attr">port:</span> <span class="hljs-number">22</span>
+
+<span class="hljs-string">...</span>
+
+<span class="hljs-attr">topology:</span>
+<span class="hljs-attr">cat8000v-1:</span>
+    <span class="hljs-attr">interfaces:</span>
+    <span class="hljs-attr">GigabitEthernet2:</span>
+        <span class="hljs-attr">ipv4:</span> <span class="hljs-number">10.0</span><span class="hljs-number">.0</span><span class="hljs-number">.5</span><span class="hljs-string">/30</span>
+        <span class="hljs-attr">link:</span> <span class="hljs-string">cat8000v-1-to-nx-osv-1</span>
+        <span class="hljs-attr">type:</span> <span class="hljs-string">ethernet</span>
+    <span class="hljs-attr">GigabitEthernet3:</span>
+        <span class="hljs-attr">ipv4:</span> <span class="hljs-number">10.0</span><span class="hljs-number">.0</span><span class="hljs-number">.9</span><span class="hljs-string">/30</span>
+        <span class="hljs-attr">link:</span> <span class="hljs-string">cat8000v-1-to-nx-osv-1#1</span>
+        <span class="hljs-attr">type:</span> <span class="hljs-string">ethernet</span>
+    <span class="hljs-attr">GigabitEthernet1:</span>
+        <span class="hljs-attr">ipv4:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.1</span><span class="hljs-number">.202</span><span class="hljs-string">/24</span>
+        <span class="hljs-attr">link:</span> <span class="hljs-string">flat</span>
+        <span class="hljs-attr">type:</span> <span class="hljs-string">ethernet</span>
+
+</div></code></pre>
+<p><strong>NOTE:</strong> Note that username and passwords to access devices are not
+stored in the YAML file:</p>
+<pre class="hljs"><code><div><span class="hljs-attr">credentials:</span>
+    <span class="hljs-attr">default:</span>
+    <span class="hljs-attr">username:</span> <span class="hljs-string">&quot;%ENV{PYATS_USERNAME}&quot;</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&quot;%ENV{PYATS_PASSWORD}&quot;</span>
+    <span class="hljs-attr">enable:</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&quot;%ENV{PYATS_AUTH_PASS}&quot;</span>
+    <span class="hljs-attr">line:</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&quot;%ENV{PYATS_AUTH_PASS}&quot;</span>
+</div></code></pre>
+<p>We recommend that you store credentials separately and at least as
+environmental variables.</p>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Create enviroment variables file <code>.env</code> for PYATS with credentials to
+access all devices are preconfigured.</p>
+<pre class="hljs"><code><div>cat &lt;&lt;EOF &gt; .env
+PYATS_USERNAME=cisco
+PYATS_PASSWORD=cisco
+PYATS_AUTH_PASS=cisco
+PYATS_USERNAME_NX=admin
+PYATS_PASSWORD_NX=admin
+PYATS_AUTH_PASS_NX=admin
+EOF
+export $(cat .env | xargs)
+</div></code></pre>
+<p>The output of the command should contain the following. Check these environment variables from a Bash shell:</p>
+<pre class="hljs"><code><div>echo $PYATS_USERNAME $PYATS_PASSWORD $PYATS_AUTH_PASS
+cisco cisco cisco
+
+echo $PYATS_USERNAME_NX $PYATS_PASSWORD_NX $PYATS_AUTH_PASS_NX
+admin admin admin
+</div></code></pre>
+</li>
+</ol>
+<p>Now we have all the required information to start our tests with pyATS.</p>
+<p><strong>This concludes Scenario 2.</strong></p>
+<h2 id="scenario-3--observe-pyats-capabilities-using-the-pyats-shell">Scenario 3.  Observe pyATS Capabilities using the pyATS Shell</h2>
+<p>Value Proposition: We believe it's always faster to start learning about
+pyATS in an interactive format where you can try different pyATS
+functions. It allows you to run commands and see results immediately,
+instead of making small changes in Python code and re-running it after
+every minor change.</p>
+<p>pyATS has an interactive shell for developing tests. It's run from Bash
+shell in the following way:</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file &lt;testbed_file_name&gt;
+</div></code></pre>
+<p>We will call the pyATS interactive shell &quot;pyATS shell&quot; throughout this
+guide.</p>
+<p>Let's begin with the pyATS shell, using it with <code>pyats_testbed.yaml</code>,
+which we've seen in the previous scenario.</p>
+<p>The following pyATS methods would be used in this scenario:</p>
+<ul>
+<li>pyATS connect</li>
+<li>pyATS execute</li>
+<li>pyATS parse</li>
+<li>pyATS learn</li>
+<li>pyATS diff</li>
+</ul>
+<h3 id="steps-2">Steps</h3>
+<ol>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read <code>export</code> the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Enter the following command to run the pyATS shell command from the Bash shell and specify the YAML testbed file as the parameter. After about 10 seconds, the interactive shell opens. This is where you can input the Python code.</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>The output of the command should contain the following (version of Python might be different):</p>
+<pre class="hljs"><code><div>Welcome to pyATS Interactive Shell
+==================================
+Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+<span class="hljs-meta prompt_">
+&gt;</span><span class="language-bash">&gt;&gt; from pyats.topology.loader import load</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; testbed = load(<span class="hljs-string">&#x27;pyats_testbed.yaml&#x27;</span>)</span>
+-------------------------------------------------------------------------------            
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt;</span> 
+</div></code></pre>
+</li>
+<li>
+<p>Check the devices included in the lab's testbed.</p>
+<pre class="hljs"><code><div>testbed.devices
+</div></code></pre>
+</li>
+<li>
+<p>The output of the command should contain the following:</p>
+<pre class="hljs"><code><div>TopologyDict({&#x27;cat8000v-1&#x27;: &lt;Device cat8000v-1 at 0x7066d775c380&gt;, &#x27;csr1000v-1&#x27;: &lt;Device csr1000v-1 at 0x7066d5be49b0&gt;, &#x27;nx-osv-1&#x27;: &lt;Device nx-osv-1 at 0x7066d57a7bc0&gt;})
+</div></code></pre>
+</li>
+<li>
+<p>Create variables (Python objects) to call devices easily:</p>
+<pre class="hljs"><code><div>nx = testbed.devices['nx-osv-1']
+cat = testbed.devices['cat8000v-1']
+</div></code></pre>
+</li>
+<li>
+<p>Connect and collect raw output from devices.</p>
+<ol>
+<li>
+<p>Connect to devices from the pyATS shell:</p>
+<pre class="hljs"><code><div>nx.connect()
+cat.connect()
+</div></code></pre>
+</li>
+<li>
+<p>Let's prepare ourselves for our first test and collect <code>show inventory</code> command output from the devices.</p>
+<pre class="hljs"><code><div>nx.execute('show inventory')
+cat.execute('show inventory')
+</div></code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>Verify the collected information in the output of each command. Pay attention to the output of both execute methods returned as plain text (string type in Python):</p>
+<pre class="hljs"><code><div>nx.execute(&#x27;show inventory&#x27;)
+
+2026-07-29 21:07:37,874: %UNICON-INFO: +++ nx-osv-1 with via &#x27;console&#x27;: executing command &#x27;show inventory&#x27; +++
+show inventory
+NAME: &quot;Chassis&quot;,  DESCR: &quot;Nexus9000 C9300v Chassis&quot;              
+PID: N9K-C9300v          ,  VID:     ,  SN: 9PG64ESO0IB          
+
+NAME: &quot;Slot 1&quot;,  DESCR: &quot;Nexus 9000v 64 port Ethernet Module&quot;   
+PID: N9K-X9364v          ,  VID:     ,  SN: 9V69STE72U5          
+
+NAME: &quot;Slot 27&quot;,  DESCR: &quot;Nexus 9000v 64 port Ethernet Module&quot;   
+PID: N9K-vSUP            ,  VID:     ,  SN: 9DO0816GAPA          
+<span class="hljs-meta prompt_">
+nx-osv-1# </span><span class="language-bash">
+<span class="hljs-string">&#x27;NAME: &quot;Chassis&quot;,  DESCR: &quot;Nexus9000 C9300v Chassis&quot;              \r\nPID: N9K-C9300v          ,  VID:     ,  SN: 9PG64ESO0IB          \r\n\r\nNAME: &quot;Slot 1&quot;,  DESCR: &quot;Nexus 9000v 64 port Ethernet Module&quot;   \r\nPID: N9K-X9364v          ,  VID:     ,  SN: 9V69STE72U5          \r\n\r\nNAME: &quot;Slot 27&quot;,  DESCR: &quot;Nexus 9000v 64 port Ethernet Module&quot;   \r\nPID: N9K-vSUP            ,  VID:     ,  SN: 9DO0816GAPA&#x27;</span></span>
+</div></code></pre>
+<pre class="hljs"><code><div>cat.execute(&#x27;show inventory&#x27;)
+
+2026-07-29 21:08:52,623: %UNICON-INFO: +++ cat8000v-1 with via &#x27;console&#x27;: executing command &#x27;show inventory&#x27; +++
+show inventory
+NAME: &quot;Chassis&quot;, DESCR: &quot;Cisco Catalyst 8000V Edge Chassis&quot;
+PID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4
+
+NAME: &quot;module R0&quot;, DESCR: &quot;Cisco Catalyst 8000V Edge Route Processor&quot;
+PID: C8000V            , VID: V00  , SN: JAB1303001C
+
+NAME: &quot;module F0&quot;, DESCR: &quot;Cisco Catalyst 8000V Edge Embedded Services Processor&quot;
+PID: C8000V            , VID:      , SN:            
+<span class="hljs-meta prompt_">
+
+cat8000v-1#</span><span class="language-bash">
+<span class="hljs-string">&#x27;NAME: &quot;Chassis&quot;, DESCR: &quot;Cisco Catalyst 8000V Edge Chassis&quot;\r\nPID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4\r\n\r\nNAME: &quot;module R0&quot;, DESCR: &quot;Cisco Catalyst 8000V Edge Route Processor&quot;\r\nPID: C8000V            , VID: V00  , SN: JAB1303001C\r\n\r\nNAME: &quot;module F0&quot;, DESCR: &quot;Cisco Catalyst 8000V Edge Embedded Services Processor&quot;\r\nPID: C8000V            , VID:      , SN:&#x27;</span></span>
+</div></code></pre>
+</li>
+<li>
+<p>Collect structured data output using <code>parse</code> command.</p>
+<ol>
+<li>
+<p>Import <code>pprint</code> python module to represent collected output in pretty format.</p>
+<pre class="hljs"><code><div>from pprint import pprint
+</div></code></pre>
+</li>
+<li>
+<p>Run <code>parse</code> command to convert device output into a Python dictionary, which stores the device data as a set of key-value pairs.</p>
+<pre class="hljs"><code><div>out = nx.parse(&#x27;show inventory&#x27;)
+</div></code></pre>
+</li>
+<li>
+<p>Verify collected information using <strong>pprint</strong> command.</p>
+<pre class="hljs"><code><div>pprint(out)
+
+{&#x27;name&#x27;: {&#x27;Chassis&#x27;: {&#x27;description&#x27;: &#x27;Nexus9000 C9300v Chassis&#x27;,
+                &#x27;pid&#x27;: &#x27;N9K-C9300v&#x27;,
+                &#x27;serial_number&#x27;: &#x27;9PG64ESO0IB&#x27;,
+                &#x27;slot&#x27;: &#x27;None&#x27;},
+    &#x27;Slot 1&#x27;: {&#x27;description&#x27;: &#x27;Nexus 9000v 64 port Ethernet Module&#x27;,
+                &#x27;pid&#x27;: &#x27;N9K-X9364v&#x27;,
+                &#x27;serial_number&#x27;: &#x27;9V69STE72U5&#x27;,
+                &#x27;slot&#x27;: &#x27;1&#x27;},
+    &#x27;Slot 27&#x27;: {&#x27;description&#x27;: &#x27;Nexus 9000v 64 port Ethernet Module&#x27;,
+                &#x27;pid&#x27;: &#x27;N9K-vSUP&#x27;,
+                &#x27;serial_number&#x27;: &#x27;9DO0816GAPA&#x27;,
+                &#x27;slot&#x27;: &#x27;27&#x27;}}}
+</div></code></pre>
+</li>
+<li>
+<p>Since information is collected in Python dictionary, we can call any value, using its key. Collect serial number of chassis using its key.</p>
+<pre class="hljs"><code><div>print(out[&#x27;name&#x27;][&#x27;Chassis&#x27;][&#x27;serial_number&#x27;])
+9PG64ESO0IB
+</div></code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>Collect features state using <code>learn</code> command.</p>
+<ol>
+<li>
+<p>Run <code>learn</code> command to get the state of the feature (<code>ospf</code> in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.</p>
+<pre class="hljs"><code><div>ospf_state_before = nx.learn(&#x27;ospf&#x27;)
+</div></code></pre>
+</li>
+<li>
+<p>Print collected output to observe structure of Python dictionary.</p>
+<pre class="hljs"><code><div>pprint(ospf_state_before.info)
+</div></code></pre>
+</li>
+<li>
+<p>Run parse command to collect interfaces output when network.</p>
+<pre class="hljs"><code><div>int_before = nx.parse(&#x27;show interface&#x27;)
+</div></code></pre>
+</li>
+<li>
+<p>Now impose failure in the topology, shutting down the interface <code>Ethernet1/1</code> on device <code>nx-osv-1</code>.</p>
+<ol>
+<li>
+<p>Connect to <code>nx-osv-1</code></p>
+<pre class="hljs"><code><div>ssh cisco@192.168.1.203
+</div></code></pre>
+</li>
+<li>
+<p>Disable interface <code>Ethernet1/1</code> on <code>nx-osv-1</code>.</p>
+<pre class="hljs"><code><div>configure terminal
+interface Ethernet1/1
+shutdown
+</div></code></pre>
+</li>
+<li>
+<p>In pyATS shell run <code>learn</code> command to get the state of the feature (<code>ospf</code> in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.</p>
+<pre class="hljs"><code><div>ospf_state_after = nx.learn(&#x27;ospf&#x27;)
+</div></code></pre>
+</li>
+<li>
+<p>Import PyATS Diff package and compare previous (working) and current
+state (failed) to understand what have changed and further
+troubleshoot the problem.</p>
+<pre class="hljs"><code><div>from genie.utils.diff import Diff
+diff = Diff(ospf_state_before.info, ospf_state_after.info)
+diff.findDiff()
+print(diff)
+</div></code></pre>
+</li>
+<li>
+<p>PyATS Diff can compare outputs of structured data collected by parse command.</p>
+</li>
+<li>
+<p>Parse &quot;show interface&quot; to collect interfaces output into a Python dictionary.</p>
+<pre class="hljs"><code><div>int_after = nx.parse(&#x27;show interface&#x27;)
+</div></code></pre>
+</li>
+<li>
+<p>Compare before and after outputs, using PyATS Diff package.</p>
+<pre class="hljs"><code><div>diff2 = Diff(int_before, int_after)
+diff2.findDiff()
+print(diff2)
+</div></code></pre>
+</li>
+<li>
+<p>Enable interface <code>Ethernet1/1</code> on <code>nx-osv-1</code>.</p>
+<pre class="hljs"><code><div>configure terminal
+interface Ethernet1/1
+no shutdown
+</div></code></pre>
+</li>
+</ol>
+</li>
+</ol>
+</li>
+<li>
+<p>Exit the pyATS shell by using the <code>exit()</code> command.</p>
+<pre class="hljs"><code><div>exit()
+
+(pyats) student@jumpbox:~/pyats-lab$ 
+</div></code></pre>
+</li>
+<li>
+<p>PyATS <code>parse/learn</code> and <code>diff</code> commands can be run right from Linux Shell, and you can start using PyATS without coding skills.</p>
+<ol>
+<li>
+<p>Observe PyATS capabilities from Linux Shell</p>
+</li>
+<li>
+<p>Run pyATS parse command from Linux Shell</p>
+<pre class="hljs"><code><div>pyats parse &quot;show interface&quot; --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-work
+</div></code></pre>
+</li>
+<li>
+<p>Run pyATS learn command from Linux Shell for feature OSPF:</p>
+<pre class="hljs"><code><div>pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output working
+</div></code></pre>
+</li>
+<li>
+<p>Disable interface <code>Ethernet1/1</code> on <code>nx-osv-1</code></p>
+<pre class="hljs"><code><div>configure terminal
+interface Ethernet1/1
+shutdown
+</div></code></pre>
+</li>
+<li>
+<p>Return to Linux Shell and collect outputs after failure</p>
+</li>
+<li>
+<p>Run pyATS parse command from Linux Shell</p>
+<pre class="hljs"><code><div>pyats parse &quot;show interface&quot; --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output parse-failed
+</div></code></pre>
+</li>
+<li>
+<p>Run pyATS learn command from Linux Shell for feature OSPF:</p>
+<pre class="hljs"><code><div>pyats learn ospf --devices nx-osv-1 --testbed-file pyats_testbed.yaml --output failed
+</div></code></pre>
+</li>
+<li>
+<p>Run pyATS diff for parsed commands from Linux Shell:</p>
+<pre class="hljs"><code><div>pyats diff parse-work parse-failed
+cat ./diff_nx-osv-1_show-interface_parsed.txt
+</div></code></pre>
+</li>
+<li>
+<p>Run pyATS diff for learned states from Linux Shell:</p>
+<pre class="hljs"><code><div>pyats diff working failed
+cat ./diff_ospf_nxos_nx-osv-1_ops.txt
+</div></code></pre>
+</li>
+<li>
+<p>Don't forget to enable interface</p>
+<pre class="hljs"><code><div>configure terminal
+interface Ethernet1/1
+no shutdown
+</div></code></pre>
+</li>
+</ol>
+</li>
+</ol>
+<p><strong>This concludes Scenario 3.</strong></p>
+<h2 id="scenario-4--collect-show-commands-from-the-network-devices">Scenario 4.  Collect Show Commands from the Network Devices</h2>
+<p><img src="./Lab_Guide-images/media/image14.png" alt="That's' fine that I have known so far, but how I can use this knowledge in my day-to-day work?"></p>
+<p><strong>That's' fine that I have known so far, but how I can use this knowledge in my day-to-day work?</strong></p>
+<p>Josh is curious about more practical use-cases for pyATS so let's start with them.</p>
+<p>Value Proposition: In this task, we will use the knowledge we have gained from the previous task to write a script that collects 'show inventory' command from each device in the testbed. The output of this
+command will be saved in the file, created by the script <code>collected_task4.py</code> These outputs can be used later if you want to compare the future state of the network with the current one. Since it's required to collect outputs from all the devices in the testbed, in this task we will work with the <code>testbed.devices</code> object, and iterate over all the devices contained in this object to collect an output of the required commands from each device.</p>
+<h3 id="steps-3">Steps</h3>
+<ol>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Let's connect to pyATS and check parts of the code before running the final script. In the beginning, we will check the structure of <code>testbed.devices</code> object.</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file pyats_testbed.yaml
+
+print(testbed.devices)
+</div></code></pre>
+</li>
+<li>
+<p>Check the output.</p>
+<pre class="hljs"><code><div>TopologyDict({'cat8000v-1': &lt;Device cat8000v-1 at 0x78ae42b54350&gt;, 'csr1000v-1': &lt;Device csr1000v-1 at 0x78ae4278e3f0&gt;, 'nx-osv-1': &lt;Device nx-osv-1 at 0x78ae42f36f60&gt;})
+</div></code></pre>
+<p><strong>NOTE:</strong> As you can see from the output in the previous step, <code>Device &lt;device_name&gt;</code> objects are contained as dictionary values in the object of <code>TopologyDict</code> class. The device names are used as dictionary keys.</p>
+</li>
+<li>
+<p>In this task we will apply standard dictionary method: <code>items()</code> to get <code>keys</code> (device names) and <code>values</code> (respective device objects). For iteration, the <code>for</code> loop will be used:</p>
+<pre class="hljs"><code><div>+-----------------------------------------------------+--------------------------------------------+
+| for device_name, device in testbed.devices.items(): | &quot;device_name&quot; - stores hostname of a device|
+|     device.connect()                                | &quot;device&quot; - stores device object            |
++=====================================================+============================================+
+| try:                                                | device.execute() method - will be used to  |
+|     device.execute('show inventory')                | get the output of 'show inventory' command |
+|     print('#########################\n)             |                                            |
++-----------------------------------------------------+--------------------------------------------+
+</div></code></pre>
+<p><strong>NOTE:</strong> Python uses <strong>Indentation</strong> (the spaces at the beginning of a
+code line) to specify code blocks.</p>
+<p><img src="./Lab_Guide-images/media/image15.png" alt=""></p>
+</li>
+<li>
+<p>Paste the following snippet to pyATS shell:</p>
+<ol>
+<li>
+<p>Copy and paste the code into the pyATS shell:</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> unicon.core.errors <span class="hljs-keyword">import</span> EOF, SubCommandFailure
+<span class="hljs-keyword">for</span> device_name, device <span class="hljs-keyword">in</span> testbed.devices.items():
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;#########################&#x27;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;#####device_name = <span class="hljs-subst">{device_name}</span>, device = <span class="hljs-subst">{device}</span>&#x27;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;#####device_name = <span class="hljs-subst">{device_name}</span>, device_object_type = <span class="hljs-subst">{<span class="hljs-built_in">type</span>(device)}</span>&#x27;</span>)
+    device.connect(log_stdout=<span class="hljs-literal">False</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;#####Output:&#x27;</span>)
+    <span class="hljs-keyword">try</span>:
+        out = device.execute(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;<span class="hljs-subst">{out}</span>&#x27;</span>)
+    <span class="hljs-keyword">except</span> SubCommandFailure <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(e.__cause__, EOF):
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;Connection closed, try reconnect&#x27;</span>)
+            device.disconnect()
+            device.connect()
+</div></code></pre>
+</li>
+<li>
+<p>Hit the <code>Enter</code> key again to execute the code block.</p>
+<p><code>Enter</code></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Check the result of this code. Now each device should return the output of <code>show inventory</code> command.</p>
+<p><strong>NOTE:</strong> If a device connection is closed or terminated unexpectedly after it has already connected to a device, there will be multiple errors generated (for example, the Python <strong>EOF</strong> exception would be invoked) at the time of command execution.</p>
+<p>To handle this situation, it's required to add the following code to reconnect to a device in case a broken connection to a device has been detected:</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> unicon.core.errors <span class="hljs-keyword">import</span> EOF, SubCommandFailure
+...
+    <span class="hljs-keyword">try</span>:
+        device.execute(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+    <span class="hljs-keyword">except</span> SubCommandFailure <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(e.__cause__, EOF):
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;Connection closed, try reconnect&#x27;</span>)
+            device.disconnect()
+            device.connect()
+</div></code></pre>
+<p>Also refer to the &quot;EOF Exception handling&quot; chapter in the following document for more details:</p>
+<p><a href="https://pubhub.devnetcloud.com/media/unicon/docs/user_guide/services/generic_services.html">https://pubhub.devnetcloud.com/media/unicon/docs/user_guide/services/generic_services.html</a></p>
+</li>
+<li>
+<p>Exit the pyATS shell by using the <code>exit()</code> command. Now we are ready to go through the final version of the script gathering commands specified from all the devices in the testbed and saving them to file on Linux.</p>
+<pre class="hljs"><code><div>exit()
+</div></code></pre>
+</li>
+<li>
+<p>Open the prepared script <code>task4_labpyats.py</code> in Nano editor.</p>
+<pre class="hljs"><code><div>nano task4_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Before diving into the details of the code, study the explanation of
+the code given below.</p>
+<p>The script <code>task4_labpyats.py</code> has the following Python functions:</p>
+<pre class="hljs"><code><div>+-----------------------------------------------------------------+-------------------------------+
+| def main()                                                      | The main function calls the   |
+|                                                                 | &quot;collect_device_commands&quot;     |
+|                                                                 | function.                     |
++=================================================================+===============================+
+| def collect_device_commands(command_to_gather, output_filename) | The function that does most   |
+|                                                                 | of the job. The main tasks    |
+|                                                                 | this function performs        |
+|                                                                 | include the following:        |
+|                                                                 |                               |
+|                                                                 | 1.  Iterates over devices     |
+|                                                                 |     (in the way it            |
+|                                                                 |     has been done in the      |
+|                                                                 |     previous steps). For each |
+|                                                                 |     device:                   |
+|                                                                 |                               |
+|                                                                 | 2.  Connects to the device    |
+|                                                                 |                               |
+|                                                                 | 3.  Writes output of the      |
+|                                                                 |     commands for this device  |
+|                                                                 |     to a file.                |
++-----------------------------------------------------------------+-------------------------------+
+| def write_commands_to_file(abs_filename, command_output)        | This is a supplementary       |
+|                                                                 | function and it's used to     |
+|                                                                 | write the output of commands  |
+|                                                                 | to a file.                    |
++-----------------------------------------------------------------+-------------------------------+
+</div></code></pre>
+<p><strong>NOTE:</strong> To simplify the script, the name of the testbed is hard-coded into the <code>main():</code></p>
+<pre class="hljs"><code><div>testbed_filename = <span class="hljs-string">&#x27;/home/cisco/pyats-lab/pyats_testbed.yaml&#x27;</span>
+</div></code></pre>
+<p>In further scripts, the name of a testbed file will be input as a parameter of the script.</p>
+<p><strong>NOTE:</strong></p>
+<p><code>log_stdout=False</code> option in <code>device.connect</code> call:</p>
+<pre class="hljs"><code><div>device.connect(log_stdout=<span class="hljs-literal">False</span>)
+</div></code></pre>
+<p>It will disable all logging to a screen for the whole connection session to this device (until disconnection takes place or until log_stdout is set to <code>True</code>).</p>
+<p>For the script collecting many commands, it would be preferred to prune the output of the commands to the console using this method.</p>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Now run the script:</p>
+<pre class="hljs"><code><div>python task4_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Check that there is a new file created: <code>collected_task4</code>. Check
+the time when it was created.</p>
+<pre class="hljs"><code><div>ls -l ~/pyats-lab | grep collected_task4
+</div></code></pre>
+<p>Sample output in Bash shell:</p>
+<pre class="hljs"><code><div>-rw-rw-r-- 1 student student    0 Jul 30 21:50 collected_task4
+</div></code></pre>
+</li>
+<li>
+<p>Check content of collected_task4 file.</p>
+<pre class="hljs"><code><div>cat collected_task4
+</div></code></pre>
+</li>
+</ol>
+<p><strong>This concludes Scenario 4.</strong></p>
+<h2 id="scenario-5--write-the-test-script-using-pyats-library">Scenario 5.  Write the Test Script using pyATS Library</h2>
+<p>Value Proposition: Now let's write our first test script on Python using the pyATS library. Our test script will connect to all the devices in the testbed and print the results of the connection. If the connections to all the devices are successful, then the test will pass, else it will fail. Using this simple test script, we will learn the structure of the pyATS test script file.</p>
+<p>The pyATS test script is a file with the Python code which uses the pyATS library.</p>
+<p>The structure of the pyATS test script is modular and straightforward.</p>
+<p>Each test script is written in a Python file and split into three major sections (Python classes) -- see the illustration below for a graphical representation:</p>
+<ul>
+<li><strong>Common Setup:</strong> The first section in the test script, run at the beginning. It performs all the &quot;common&quot; setups required for the script.</li>
+<li><strong>Testcase(s):</strong> A self-contained individual unit of testing. Each testcase is independent of the other testcases.</li>
+<li><strong>Common Cleanup:</strong> The last section in the test script, performs all the &quot;common&quot; cleanups at the end of execution.</li>
+</ul>
+<p>Each of these sections is further broken down into smaller subsections (Python methods of the class).</p>
+<p><strong>NOTE:</strong> Both Common Setup and Common Cleanup could be only one in a script, whereas there might be multiple test cases in one test script.</p>
+<h3 id="steps-4">Steps</h3>
+<ol>
+<li>
+<p>Let's verify our first test script. Open the file <code>task5_labpyats.py</code> and observe its structure:</p>
+<pre class="hljs"><code><div>nano task5_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Pay special attention to the following part of the code. Whereas it's not related to only this task, it will help you understand the logging capabilities of pyATS that would be used in other tasks in this lab:</p>
+<pre class="hljs"><code><div><span class="hljs-comment"># Import of pyATS logging banner</span>
+<span class="hljs-keyword">from</span> pyats.log.utils <span class="hljs-keyword">import</span> banner
+
+&lt;..&gt;
+
+<span class="hljs-comment"># This section sets up logging (ensure the log.level is the same or higher than</span>
+<span class="hljs-comment"># level of log.info where banner is used)</span>
+
+<span class="hljs-keyword">global</span> log
+log = logging.getLogger(__name__)
+log.setLevel(logging.INFO)
+&lt;..&gt;
+
+<span class="hljs-comment"># Use pyATS logging banner to format the output</span>
+log.info(banner(<span class="hljs-string">f&quot;Connect to device &#x27;<span class="hljs-subst">{device.name}</span>&#x27;&quot;</span>))
+</div></code></pre>
+</li>
+<li>
+<p>When the pyATS logging banner is used, the following format of message would be shown in the output of the test.</p>
+<p><img src="./Lab_Guide-images/media/image19.png" alt=""></p>
+<p><strong>NOTE:</strong> The pyATS logging banner itself does not perform logging, and instead only performs style formatting of its input messages. Hence, the <code>log.info(banner(&quot;logging message&quot;))</code> construction is used in the code for logging.</p>
+<p>Since the banner is logged with INFO logging level, it's required to set logging level up to INFO (default is WARNING):</p>
+<pre class="hljs"><code><div>log.setLevel(logging.INFO)
+</div></code></pre>
+</li>
+<li>
+<p>Let's look at the main contents of this example.</p>
+<p>Python class <code>common_setup</code> which is inherited from <code>aetest.CommonSetup</code> represents the major section &quot;Common Setup&quot; (see the following illustration). The Python class <code>common_setup</code> is where initializations and preparations before the actual script's testcases should be performed. For this reason, code in class <code>common_setup</code> is always run first, before all the testcases.</p>
+<p>Refer to the description of the code of this Python class shown below:</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">class</span> <span class="hljs-title class_">common_setup</span>(aetest.CommonSetup):
+<span class="hljs-meta">    @aetest.subsection</span>
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">establish_connections</span>(<span class="hljs-params">self, pyats_testbed</span>):
+        <span class="hljs-comment"># Pass testbed file into class method</span>
+        device_list = []
+        <span class="hljs-comment"># Load all devices from testbed file and try to connect to them</span>
+        <span class="hljs-keyword">for</span> device <span class="hljs-keyword">in</span> pyats_testbed.devices.values():
+            log.info(banner(<span class="hljs-string">f&quot;Connect to device &#x27;<span class="hljs-subst">{device.name}</span>&#x27;&quot;</span>))
+            <span class="hljs-keyword">try</span>:
+                device.connect(log_stdout=<span class="hljs-literal">False</span>)
+            <span class="hljs-keyword">except</span> errors.ConnectionError:
+                <span class="hljs-variable language_">self</span>.failed(<span class="hljs-string">f&quot;Failed to establish &quot;</span>
+                            <span class="hljs-string">f&quot;connection to &#x27;<span class="hljs-subst">{device.name}</span>&#x27;&quot;</span>)
+            device_list.append(device)
+        <span class="hljs-comment"># Pass list of devices to testcases</span>
+        <span class="hljs-variable language_">self</span>.parent.parameters.update(dev=device_list)
+</div></code></pre>
+<p>The following code is used to load testbed file from filename specified as command-line option (<code>--testbed</code> is a command line key, <code>dest</code> -- specifies name of object that would represent testbed file in code):</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&#x27;__main__&#x27;</span>:
+    parser = argparse.ArgumentParser()
+    <span class="hljs-comment"># Load testbed file which is passed as command-line argument</span>
+    parser.add_argument(<span class="hljs-string">&#x27;--testbed&#x27;</span>, dest=<span class="hljs-string">&#x27;pyats_testbed&#x27;</span>,
+                        <span class="hljs-built_in">type</span>=loader.load)
+    args, unknown = parser.parse_known_args()
+    aetest.main(**<span class="hljs-built_in">vars</span>(args))
+</div></code></pre>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Let's run our first test script. This test script will try to connect to all the devices in the testbed and print the results of these attempts:</p>
+<pre class="hljs"><code><div>python task5_labpyats.py --testbed pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the <code>common_setup</code> section is also treated as the testcase with subsection <code>establish_connections</code>. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.</p>
+<p><img src="./Lab_Guide-images/media/image20.png" alt=""></p>
+</li>
+</ol>
+<p><strong>This concludes Scenario 5.</strong></p>
+<h2 id="scenario-6--verify-log-messages">Scenario 6.  Verify Log Messages</h2>
+<p>Value Proposition: In this test case, we will verify that the logging messages with ERROR or WARN are not present on the devices in the testbed.</p>
+<p>The high-level logic of the test case will be as follows:</p>
+<ul>
+<li>Connect to each device in the testbed.</li>
+<li>Collect the output of <code>show logging | i ERROR|WARN</code>.</li>
+<li>If the output contains more than 0 strings, then ERROR messages were found and the test should fail for this device. Otherwise, the test should succeed.</li>
+</ul>
+<h3 id="steps-5">Steps</h3>
+<ol>
+<li>
+<p>Before creating our testcase, connect to <code>cat8000v-1</code> and clear the logging messages.</p>
+<pre class="hljs"><code><div>ssh cisco@192.168.1.202
+
+cat8000v-1# clear logging
+</div></code></pre>
+</li>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Let's open the pyATS shell and check it out.</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Input the following code into pyATS shell:</p>
+<pre class="hljs"><code><div>csr = testbed.devices[<span class="hljs-string">&#x27;csr1000v-1&#x27;</span>]
+cat = testbed.devices[<span class="hljs-string">&#x27;cat8000v-1&#x27;</span>]
+csr.connect()
+cat.connect()
+</div></code></pre>
+</li>
+<li>
+<p>Let's verify whether there are any errors or warning messages in the logs:</p>
+<pre class="hljs"><code><div>out1 = csr.execute('show logging | i ERROR|WARN')
+out2 = cat.execute('show logging | i ERROR|WARN')
+</div></code></pre>
+<p><strong>NOTE:</strong> The output for cat8000v-1 should be empty.</p>
+<p>If you don't see any ERROR logs on the <code>csr1000v-1</code> device, then:</p>
+<ol>
+<li>Connect to CSR csr1000v-1:<pre class="hljs"><code><div>ssh cisco@192.168.1.201
+</div></code></pre>
+</li>
+<li>Generate a test ERROR message:<pre class="hljs"><code><div>csr1000v-1# send log 'Test ERROR message for pyATS'
+</div></code></pre>
+</li>
+<li>Repeat step 3 above for CSR in the pyATS shell:<pre class="hljs"><code><div>out1 = csr.execute(<span class="hljs-string">&#x27;show logging | i ERROR|WARN&#x27;</span>)
+</div></code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>To check whether there is an empty or non-empty output, we will use the Python <code>len()</code> built-in function, which returns the length of the given string. If the collected output is empty, then <code>len()</code> of the output will be 0, otherwise, the result will be greater than 0.</p>
+<p>Input into pyATS shell:</p>
+<pre class="hljs"><code><div><span class="hljs-built_in">len</span>(out2)
+<span class="hljs-number">0</span>
+</div></code></pre>
+<p>The resulting length is 0, means output from cat8000v-1 is empty:</p>
+<p>Input into pyATS shell:</p>
+<pre class="hljs"><code><div><span class="hljs-built_in">len</span>(out1)
+<span class="hljs-number">109</span>
+</div></code></pre>
+<p>The resulting length is greater than 0, which means the output from CSR
+is not empty:</p>
+</li>
+<li>
+<p>Exit pyATS shell using the <code>exit()</code> command.</p>
+<p><code>exit()</code></p>
+</li>
+<li>
+<p>Open the file <code>task61_labpyats.py</code> in Nano editor:</p>
+<pre class="hljs"><code><div>nano task61_labpyats.py
+</div></code></pre>
+<p>This file reuses the <code>establish_connections(self, testbed)</code> method from <code>task5_labpyats.py</code> (used in previous scenarios), which make connections to all devices in the testbed.</p>
+<p><img src="./Lab_Guide-images/media/image21.png" alt=""></p>
+<p>NOTE: Pay special attention to the method <code>self.parent.parameters.update(dev=device_list)</code>, located at the end of the establish_connections(self,testbed) method.</p>
+<p>Where <code>self.parent.parameters</code> is an attribute of class <code>aetest</code>, and <code>aetest</code> is the class from which all the testcase classes and <code>MyCommonSetup</code> class are inherited from:</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">class</span> <span class="hljs-title class_">MyCommonSetup</span>(aetest.CommonSetup):
+&lt;...&gt;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">VerifyLogging</span>(aetest.Testcase):
+&lt;...&gt;
+</div></code></pre>
+<p>Using <code>self.parent.parameters</code> attribute arguments can be passed between different classes.</p>
+<p>As an example, in the class <code>MyCommonSetup</code>, we store all the devices from the variable <code>device_list</code> in the parameter <code>parameters['dev']</code>.</p>
+<pre class="hljs"><code><div><span class="hljs-variable language_">self</span>.parent.parameters.update(dev=device_list)
+</div></code></pre>
+<p>Then we can access all the devices in class VerifyLogging, using the method <code>self.parent.parameters['dev']</code>.</p>
+</li>
+<li>
+<p>Pay special attention to the code in class <code>VerifyLogging</code>, which is used to implement the approach that has been tested using the pyATS shell: if length of output is greater than zero, it means that output contains ERROR or WARN message. Testcase should be marked as Failed in this case.</p>
+<p>NOTE: <code>device.connect(log_stdout=False)</code> is used in this example (see <code>def establish_connections</code>).</p>
+<p>This code <code>log_stdout=False</code> disables all logging to a screen for the whole connection session. To make the execution of the command on a device visible (<code>show logging | i ERROR|WARN</code>) in the output of the test, the following code is used:
+<code>any_device.log_user(enable=True)</code></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">class</span> <span class="hljs-title class_">VerifyLogging</span>(aetest.Testcase):
+    &lt;..&gt;
+<span class="hljs-meta">    @aetest.test</span>
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">error_logs</span>(<span class="hljs-params">self</span>):
+        any_device = <span class="hljs-variable language_">self</span>.parent.parameters[<span class="hljs-string">&#x27;dev&#x27;</span>][<span class="hljs-number">0</span>]
+        any_device.log_user(enable=<span class="hljs-literal">True</span>)
+        output = any_device.execute(<span class="hljs-string">&#x27;show logging | i ERROR|WARN&#x27;</span>)
+
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(output) &gt; <span class="hljs-number">0</span>:
+            <span class="hljs-variable language_">self</span>.failed(<span class="hljs-string">&#x27;Found ERROR in log, review logs first&#x27;</span>)
+        <span class="hljs-keyword">else</span>:
+            <span class="hljs-keyword">pass</span>
+</div></code></pre>
+</li>
+<li>
+<p>Note that the Setup section of the test case is not used, therefore <code>pass</code> is written in this function. We will use the Setup section of the test case later when we execute the <code>show logging | i ERROR|WARN</code> command on multiple devices.</p>
+<pre class="hljs"><code><div><span class="hljs-meta">@aetest.setup</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">setup</span>(<span class="hljs-params">self</span>):
+    <span class="hljs-keyword">pass</span>
+</div></code></pre>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Execute the test script <code>task61_labpyats.py</code> and check the results section.</p>
+<pre class="hljs"><code><div>python task61_labpyats.py --testbed pyats_testbed.yaml 
+</div></code></pre>
+<p>The Testcase <code>error_log</code> will run only for one device. Scroll above the results section and you will see to which device is related to this output.</p>
+<p><img src="./Lab_Guide-images/media/image22.png" alt=""></p>
+<p>We have learned how to run a testcase for only one device, now we need to get familiar with the <strong>aetest.loop</strong> method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.</p>
+</li>
+<li>
+<p>Open the file <code>task62_labpyats.py</code>.</p>
+<pre class="hljs"><code><div>nano task62_labpyats.py
+</div></code></pre>
+<p>In this task we will learn dynamic loops, which will create loops based on information that is only available during a script run.</p>
+<p>This approach is helpful if we don't want to hardcode device names inside our testcase, but want to dynamically load devices from testbed file and run testcases across them.</p>
+</li>
+<li>
+<p>Pay special attention to the code in <code>error_logs</code> method. It receives <code>device</code> object as an argument on input and collects the command from this <strong>device</strong>.</p>
+<p><img src="./Lab_Guide-images/media/image23.png" alt=""></p>
+</li>
+<li>
+<p>Next, check the <code>setup(self)</code> method of class <code>VerifyLogging</code>. Method <code>setup(self)</code> is used to load all the devices from the testbed and to run the <code>error_logs</code> method for each device.</p>
+<p><img src="./Lab_Guide-images/media/image24.png" alt=""></p>
+<p><strong>NOTE:</strong> <code>aetest.loop.mark()</code> instructs method <code>self.error_logs</code> to take an argument for input variable <code>device</code>, one-by-one from the devices list and run a testcase for each device separately.</p>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Execute the test script; testcase <code>error_logs</code> will run for all the devices in the testbed:</p>
+<pre class="hljs"><code><div>python task62_labpyats.py --testbed pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Check the <code>VerifyLogging</code> results section. The test for <code>cat8000v-1</code> and <code>nx-osv-1</code> should pass, whereas for <code>csr1000v-1</code> should fail, because it has error messages in the logs.</p>
+<p><img src="./Lab_Guide-images/media/image25.png" alt=""></p>
+</li>
+</ol>
+<p><strong>This concludes Scenario 6.</strong></p>
+<h2 id="scenario-7--verify-the-service-contracts-coverage">Scenario 7.  Verify the Service Contracts Coverage</h2>
+<p>Value Proposition: In this test case, we have the list of devices' serial numbers, covered by the service contracts, and we must verify that all the devices in the testbed are covered by the service contracts. This ensures you will be able to open a TAC case if something goes wrong when the network is in production.</p>
+<p>High-level logic of the test will be as follows:</p>
+<ul>
+<li>Connect to each device in the testbed.</li>
+<li>Parse the output of <strong>show inventory</strong> to find the device's serial number (SN).</li>
+<li>Verify whether SN is in the list, covered by the service contracts.</li>
+</ul>
+<h3 id="steps-6">Steps</h3>
+<ol>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Let's use the pyATS shell to check our idea.</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Input the following code into pyATS shell:</p>
+<pre class="hljs"><code><div>csr = testbed.devices[<span class="hljs-string">&#x27;csr1000v-1&#x27;</span>]
+cat = testbed.devices[<span class="hljs-string">&#x27;cat8000v-1&#x27;</span>]
+nx = testbed.devices[<span class="hljs-string">&#x27;nx-osv-1&#x27;</span>]
+csr.connect()
+cat.connect()
+nx.connect()
+</div></code></pre>
+</li>
+<li>
+<p>pyATS uses the <code>parse</code> method to collect the output of different show commands and parses it into a structured format (Python dictionary). Let's collect the output of <code>show inventory</code> commands and parse it, using the <code>parse</code> method.</p>
+<pre class="hljs"><code><div>out1 = csr.parse(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+out2 = cat.parse(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+out3 = nx.parse(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+</div></code></pre>
+</li>
+<li>
+<p>Now we can observe the structure of parsed outputs. We are starting with the parsed output for <code>csr1000v-1</code>. Review it and pay special attention to the highlighted sections.</p>
+<p><strong>NOTE:</strong> The Python library <code>pprint</code> will be imported in this task. This is used to break the output (Python dictionary) onto multiple lines, which is easier to check, instead of having it all on one line.</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> pprint
+pprint.pprint(out1)
+</div></code></pre>
+</li>
+<li>
+<p>Observe the output:</p>
+<pre class="hljs"><code><div>{[<span class="hljs-string">&#x27;main&#x27;</span>]: {[<span class="hljs-string">&#x27;chassis&#x27;</span>]: {[<span class="hljs-string">&#x27;CSR1000V&#x27;</span>]: {<span class="hljs-string">&#x27;descr&#x27;</span>: <span class="hljs-string">&#x27;Cisco CSR1000V Chassis&#x27;</span>,
+                                        <span class="hljs-string">&#x27;name&#x27;</span>: <span class="hljs-string">&#x27;Chassis&#x27;</span>,
+                                        <span class="hljs-string">&#x27;pid&#x27;</span>: <span class="hljs-string">&#x27;CSR1000V&#x27;</span>,
+                                        <span class="hljs-string">&#x27;sn&#x27;</span>: <span class="hljs-string">&#x27;9317C3CB6EE&#x27;</span>,
+                                        <span class="hljs-string">&#x27;vid&#x27;</span>: <span class="hljs-string">&#x27;V00&#x27;</span>}}},
+</div></code></pre>
+</li>
+<li>
+<p>Get the serial number of <code>csr1000v-1</code>:</p>
+<pre class="hljs"><code><div>out1[<span class="hljs-string">&#x27;main&#x27;</span>][<span class="hljs-string">&#x27;chassis&#x27;</span>][<span class="hljs-string">&#x27;CSR1000V&#x27;</span>][<span class="hljs-string">&#x27;sn&#x27;</span>]
+</div></code></pre>
+</li>
+<li>
+<p>The result of the code should contain a serial number collected in
+the previous step:</p>
+<pre class="hljs"><code><div><span class="hljs-string">&#x27;9317C3CB6EE&#x27;</span>
+</div></code></pre>
+</li>
+<li>
+<p>Obtain the parsed output for <code>cat8000v-1</code>.</p>
+<pre class="hljs"><code><div>pprint.pprint(out2)
+</div></code></pre>
+</li>
+<li>
+<p>Observe the output:</p>
+<pre class="hljs"><code><div>{<span class="hljs-string">&#x27;main&#x27;</span>: {<span class="hljs-string">&#x27;chassis&#x27;</span>: {<span class="hljs-string">&#x27;C8000V&#x27;</span>: {<span class="hljs-string">&#x27;descr&#x27;</span>: <span class="hljs-string">&#x27;Cisco Catalyst 8000V Edge Chassis&#x27;</span>,
+                                <span class="hljs-string">&#x27;name&#x27;</span>: <span class="hljs-string">&#x27;Chassis&#x27;</span>,
+                                <span class="hljs-string">&#x27;pid&#x27;</span>: <span class="hljs-string">&#x27;C8000V&#x27;</span>,
+                                <span class="hljs-string">&#x27;sn&#x27;</span>: <span class="hljs-string">&#x27;9R93K6PAVJ4&#x27;</span>,
+                                <span class="hljs-string">&#x27;vid&#x27;</span>: <span class="hljs-string">&#x27;V00&#x27;</span>}}}}
+</div></code></pre>
+</li>
+<li>
+<p>Get the serial number of <code>cat8000v-1</code>:</p>
+<pre class="hljs"><code><div>out2[<span class="hljs-string">&#x27;main&#x27;</span>][<span class="hljs-string">&#x27;chassis&#x27;</span>][<span class="hljs-string">&#x27;C8000V&#x27;</span>][<span class="hljs-string">&#x27;sn&#x27;</span>]
+</div></code></pre>
+</li>
+<li>
+<p>The result of the code should contain a serial number collected in the previous step:</p>
+<pre class="hljs"><code><div><span class="hljs-string">&#x27;9R93K6PAVJ4&#x27;</span>
+</div></code></pre>
+</li>
+<li>
+<p>Obtain the parsed output for <code>nx-osv-1</code>.</p>
+<pre class="hljs"><code><div>pprint.pprint(out3)
+</div></code></pre>
+</li>
+<li>
+<p>Observe the output:</p>
+<pre class="hljs"><code><div>{<span class="hljs-string">&#x27;name&#x27;</span>: {<span class="hljs-string">&#x27;Chassis&#x27;</span>: {<span class="hljs-string">&#x27;description&#x27;</span>: <span class="hljs-string">&#x27;Nexus9000 C9300v Chassis&#x27;</span>,
+                    <span class="hljs-string">&#x27;pid&#x27;</span>: <span class="hljs-string">&#x27;N9K-C9300v&#x27;</span>,
+                    <span class="hljs-string">&#x27;serial_number&#x27;</span>: <span class="hljs-string">&#x27;9PG64ESO0IB&#x27;</span>,
+                    <span class="hljs-string">&#x27;slot&#x27;</span>: <span class="hljs-string">&#x27;None&#x27;</span>},
+</div></code></pre>
+</li>
+<li>
+<p>Get the serial number of <code>nx-osv-</code>1:</p>
+<pre class="hljs"><code><div>out3[<span class="hljs-string">&#x27;name&#x27;</span>][<span class="hljs-string">&#x27;Chassis&#x27;</span>][<span class="hljs-string">&#x27;serial_number&#x27;</span>]
+</div></code></pre>
+</li>
+<li>
+<p>The result of the code should contain a serial number collected in the previous step^2^:</p>
+<pre class="hljs"><code><div><span class="hljs-string">&#x27;9PG64ESO0IB&#x27;</span>
+</div></code></pre>
+<p>Now we have all the needed information to write the next test script.</p>
+</li>
+<li>
+<p>Exit the pyATS shell using the <code>exit()</code> command.</p>
+<p><code>exit()</code></p>
+</li>
+<li>
+<p>Open the file <code>task7_labpyats.py</code> in Nano editor:</p>
+<pre class="hljs"><code><div>nano task7_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Review the content of the <code>Inventory</code> test case, note that we use the data structure learned from pyATS shell in the previous step, to extract a serial number from the output of <code>show inventory</code>:</p>
+<pre class="hljs"><code><div><span class="hljs-meta">@aetest.test</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">inventory</span>(<span class="hljs-params">self,device</span>):
+    <span class="hljs-keyword">if</span> device.os == <span class="hljs-string">&#x27;iosxe&#x27;</span>:
+        out = device.parse(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-string">&#x27;CSR1000V&#x27;</span> <span class="hljs-keyword">in</span> out[<span class="hljs-string">&#x27;main&#x27;</span>][<span class="hljs-string">&#x27;chassis&#x27;</span>]:
+            chassis_sn = out[<span class="hljs-string">&#x27;main&#x27;</span>][<span class="hljs-string">&#x27;chassis&#x27;</span>][<span class="hljs-string">&#x27;CSR1000V&#x27;</span>][<span class="hljs-string">&#x27;sn&#x27;</span>]
+        <span class="hljs-keyword">elif</span> <span class="hljs-string">&#x27;C8000V&#x27;</span> <span class="hljs-keyword">in</span> out[<span class="hljs-string">&#x27;main&#x27;</span>][<span class="hljs-string">&#x27;chassis&#x27;</span>]:
+            chassis_sn = out[<span class="hljs-string">&#x27;main&#x27;</span>][<span class="hljs-string">&#x27;chassis&#x27;</span>][<span class="hljs-string">&#x27;C8000V&#x27;</span>][<span class="hljs-string">&#x27;sn&#x27;</span>]
+</div></code></pre>
+<p><strong>NOTE:</strong> The path to fetch the serial number from the structures has been explored in the previous step with pyATS shell:</p>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">elif</span> device.os == <span class="hljs-string">&#x27;nxos&#x27;</span>:
+        out = device.parse(<span class="hljs-string">&#x27;show inventory&#x27;</span>)
+        chassis_sn = out[<span class="hljs-string">&#x27;name&#x27;</span>][<span class="hljs-string">&#x27;Chassis&#x27;</span>][<span class="hljs-string">&#x27;serial_number&#x27;</span>]
+</div></code></pre>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:
+<code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Execute the test script and check the <code>Detailed Results</code> section.</p>
+<pre class="hljs"><code><div>python task7_labpyats.py --testbed pyats_testbed.yaml
+</div></code></pre>
+<p>What are the results of these testcases? All fails? Do you have a clue as to why? Continue for the correct answer.</p>
+<p><img src="./Lab_Guide-images/media/image26.png" alt=""></p>
+<p>All the tests have failed, since we have serial numbers from a different network in our contract SNs list at the beginning of <code>task7_labpyats.py</code> file.</p>
+<pre class="hljs"><code><div>contract_sn = [<span class="hljs-string">&#x27;9AQHSSAS8AU&#x27;</span>, <span class="hljs-string">&#x27;9Q3YV06WJ71&#x27;</span>, <span class="hljs-string">&#x27;9IFUH4GPSGL&#x27;</span>]
+</div></code></pre>
+</li>
+<li>
+<p>Open the file <code>task7_labpyats.py</code> in Nano editor.</p>
+<pre class="hljs"><code><div>nano task7_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Replace the serial numbers in the list <code>contract_sn</code> with SNs from our testbed's equipment.</p>
+</li>
+<li>
+<p>When you finish, save changes to file <code>task7_labpyats.py</code>. By pressing:</p>
+<p><code>Ctrl + O</code></p>
+<p>File Name to Write: <code>task7_labpyats.py</code></p>
+<p>Hit <code>[Enter]</code></p>
+<p><strong>NOTE:</strong> Correct SNs from testbed can obtained also from previous script's output:</p>
+<pre class="hljs"><code><div>2020-01-23T13:20:24: %AETEST-ERROR:Failed reason: 9R93K6PAVJ4 is not covered by contract
+&lt;...&gt;
+2020-01-23T13:20:25: %AETEST-ERROR:Failed reason: 9317C3CB6EE is not covered by contract
+&lt;...&gt;
+2020-01-23T13:20:26: %AETEST-ERROR:Failed reason: 9PG64ESO0IB is not covered by contract
+</div></code></pre>
+</li>
+<li>
+<p>Еxecute the changed test script once again:</p>
+<pre class="hljs"><code><div>python task7_labpyats.py --testbed pyats_testbed.yaml
+</div></code></pre>
+<p>Now all the testcases should succeed:</p>
+<p><img src="./Lab_Guide-images/media/image27.png" alt=""></p>
+</li>
+</ol>
+<p><strong>This concludes Scenario 7.</strong></p>
+<h2 id="scenario-8--verify-the-routing-information-using-parsers-and-pyats-learn">Scenario 8.  Verify the Routing Information using Parsers and pyATS Learn</h2>
+<p>Value Proposition: In this test case, we have the list of critical routes (usually this is a device's loopback interface) and we must check that these loopbacks are installed in the routing information base (RIB) of all the devices in the testbed.</p>
+<p>High-level logic of the test will be as follows:</p>
+<ul>
+<li>Connect to each device in the testbed.</li>
+<li>Learn routing information from RIB of the devices.</li>
+<li>Verify whether all the critical routes are presented in the device's RIB.</li>
+</ul>
+<h3 id="steps-7">Steps</h3>
+<ol>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Let's connect to the pyATS shell and check our idea.</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Input the following code into pyATS shell:</p>
+<pre class="hljs"><code><div>csr = testbed.devices[<span class="hljs-string">&#x27;csr1000v-1&#x27;</span>]
+nx = testbed.devices[<span class="hljs-string">&#x27;nx-osv-1&#x27;</span>]
+csr.connect()
+nx.connect()
+</div></code></pre>
+<p>pyATS uses the <code>learn</code> method to collect the set of show commands output for a feature configured on the device, to get its snapshot and store it into a structured format (Python dictionary).</p>
+<pre class="hljs"><code><div>csr_routes = csr.learn(<span class="hljs-string">&#x27;routing&#x27;</span>)
+nx_routes = nx.learn(<span class="hljs-string">&#x27;routing&#x27;</span>)
+</div></code></pre>
+<p>Now we can observe the structure of the parsed outputs. We are starting with the parsed output for <code>csr1000v-1</code>.</p>
+</li>
+<li>
+<p>Input the following code into pyATS shell:</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> pprint
+pprint.pprint(csr_routes.info)
+</div></code></pre>
+</li>
+<li>
+<p>Observe the output in pyATS shell:</p>
+<pre class="hljs"><code><div>{<span class="hljs-string">&#x27;vrf&#x27;</span>: {<span class="hljs-string">&#x27;default&#x27;</span>: {<span class="hljs-string">&#x27;address_family&#x27;</span>: {<span class="hljs-string">&#x27;ipv4&#x27;</span>: {<span class="hljs-string">&#x27;routes&#x27;</span>: {<span class="hljs-string">&#x27;10.0.0.12/30&#x27;</span>: {<span class="hljs-string">&#x27;active&#x27;</span>: <span class="hljs-literal">True</span>,
+                                                                         <span class="hljs-string">&#x27;next_hop&#x27;</span>: {<span class="hljs-string">&#x27;outgoing_interface&#x27;</span>: {<span class="hljs-string">&#x27;GigabitEthernet2&#x27;</span>: {<span class="hljs-string">&#x27;outgoing_interface&#x27;</span>: <span class="hljs-string">&#x27;GigabitEthernet2&#x27;</span>}}},
+                                                                         <span class="hljs-string">&#x27;route&#x27;</span>: <span class="hljs-string">&#x27;10.0.0.12/30&#x27;</span>,
+                                                                         <span class="hljs-string">&#x27;source_protocol&#x27;</span>: <span class="hljs-string">&#x27;connected&#x27;</span>,
+                                                                         <span class="hljs-string">&#x27;source_protocol_codes&#x27;</span>: <span class="hljs-string">&#x27;C&#x27;</span>},
+                                                        <span class="hljs-string">&#x27;10.0.0.13/32&#x27;</span>: {<span class="hljs-string">&#x27;active&#x27;</span>: <span class="hljs-literal">True</span>,
+                                                                         <span class="hljs-string">&#x27;next_hop&#x27;</span>: {<span class="hljs-string">&#x27;outgoing_interface&#x27;</span>: {<span class="hljs-string">&#x27;GigabitEthernet2&#x27;</span>: {<span class="hljs-string">&#x27;outgoing_interface&#x27;</span>: <span class="hljs-string">&#x27;GigabitEthernet2&#x27;</span>}}},
+                                                                         <span class="hljs-string">&#x27;route&#x27;</span>: <span class="hljs-string">&#x27;10.0.0.13/32&#x27;</span>,
+                                                                         <span class="hljs-string">&#x27;source_protocol&#x27;</span>: <span class="hljs-string">&#x27;local&#x27;</span>,
+                                                                         <span class="hljs-string">&#x27;source_protocol_codes&#x27;</span>: <span class="hljs-string">&#x27;L&#x27;</span>},
+&lt;...&gt;
+</div></code></pre>
+<p>Now we understand that RIB routes for <code>csr1000v-1</code> are stored under the following path:</p>
+<pre class="hljs"><code><div>pprint.pprint(csr_routes.info[<span class="hljs-string">&#x27;vrf&#x27;</span>][<span class="hljs-string">&#x27;default&#x27;</span>][<span class="hljs-string">&#x27;address_family&#x27;</span>][<span class="hljs-string">&#x27;ipv4&#x27;</span>][<span class="hljs-string">&#x27;routes&#x27;</span>])
+</div></code></pre>
+<p>For <code>nx-osv-1</code>, RIB routes are stored under the same path as for <code>csr1000v-1</code>:</p>
+<pre class="hljs"><code><div>pprint.pprint(nx_routes.info[<span class="hljs-string">&#x27;vrf&#x27;</span>][<span class="hljs-string">&#x27;default&#x27;</span>][<span class="hljs-string">&#x27;address_family&#x27;</span>][<span class="hljs-string">&#x27;ipv4&#x27;</span>][<span class="hljs-string">&#x27;routes&#x27;</span>])
+</div></code></pre>
+</li>
+<li>
+<p>Exit the pyATS shell using the <code>exit()</code> command.</p>
+<p><code>exit()</code></p>
+</li>
+<li>
+<p>Open the file <code>task8_labpyats.py</code> in Nano editor.</p>
+<pre class="hljs"><code><div>nano task8_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Review the content of <code>routes</code> testcase, note that we use the path to routes in RIB from the previous step to get the routing information. First we'll get a snapshot of the <code>routing</code> feature.</p>
+<p><img src="./Lab_Guide-images/media/image28.png" alt=""></p>
+</li>
+<li>
+<p>Then we compare the loopback routes stored in <code>golden_routes list</code>, with the content of <code>rib</code>. If the loopback route is not found, then we force the test case to fail.</p>
+<blockquote>
+<p><img src="./Lab_Guide-images/media/image29.png" alt="">
+<img src="./Lab_Guide-images/media/image30.png" alt=""></p>
+</blockquote>
+<p>Golden routes are /32 networks of loopback interfaces on <code>csr1000v-1</code> and <code>nx-osv-1</code>.</p>
+<p>Loopback0 on <code>csr1000v-1</code>:</p>
+<pre class="hljs"><code><div><span class="hljs-meta prompt_">csr1000v-1#</span><span class="language-bash">sh ip int br</span>
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet1       192.168.1.201   YES NVRAM  up                    up      
+GigabitEthernet2       10.0.0.13       YES NVRAM  up                    up      
+GigabitEthernet3       10.0.0.17       YES NVRAM  up                    up      
+GigabitEthernet4       unassigned      YES NVRAM  administratively down down    
+Loopback0              192.168.0.1     YES NVRAM  up                    up      
+</div></code></pre>
+<p>Loopback0 on <code>NX-OS</code>:</p>
+<pre class="hljs"><code><div><span class="hljs-meta prompt_">nx-osv-1# </span><span class="language-bash">sh ip interface brief vrf all</span>
+IP Interface Status for VRF &quot;default&quot;(1)
+Interface            IP Address      Interface Status
+Eth1/1               10.0.0.14       protocol-up/link-up/admin-up       
+Eth1/2               10.0.0.18       protocol-up/link-up/admin-up       
+Eth1/3               10.0.0.6        protocol-up/link-up/admin-up       
+Eth1/4               10.0.0.10       protocol-up/link-up/admin-up       
+
+IP Interface Status for VRF &quot;management&quot;(2)
+Interface            IP Address      Interface Status
+mgmt0                192.168.1.203   protocol-up/link-up/admin-up       
+</div></code></pre>
+</li>
+<li>
+<p>Complete this test case by replacing the <code>&lt;replace me&gt;</code> statement with a rib variable. To accomplish this, you must paste the path to the rib routes, which was explored in the previous step:</p>
+<pre class="hljs"><code><div>output.info[<span class="hljs-string">&#x27;vrf&#x27;</span>][<span class="hljs-string">&#x27;default&#x27;</span>][<span class="hljs-string">&#x27;address_family&#x27;</span>][<span class="hljs-string">&#x27;ipv4&#x27;</span>][<span class="hljs-string">&#x27;routes&#x27;</span>]
+</div></code></pre>
+<p><img src="./Lab_Guide-images/media/image31.png" alt="">Before insertion:</p>
+<p>After insertion:</p>
+<p><img src="./Lab_Guide-images/media/image32.png" alt=""></p>
+</li>
+<li>
+<p>When you finish, save changes to file <code>task8_labpyats.py</code>. By pressing</p>
+<pre class="hljs"><code><div>Ctrl + O
+File Name to Write: task8_labpyats.py
+Hit [Enter]
+Ctrl + X
+</div></code></pre>
+</li>
+<li>
+<p>Execute the test script and check the results section:</p>
+<pre class="hljs"><code><div>python task8_labpyats.py --testbed pyats_testbed.yaml
+</div></code></pre>
+<p><img src="./Lab_Guide-images/media/image33.png" alt=""></p>
+<p><strong>This concludes Scenario 8.</strong></p>
+</li>
+</ol>
+<h2 id="scenario-9--run-ping-to-verify-reachability">Scenario 9.  Run PING to Verify Reachability</h2>
+<p>Value Proposition: In this testcase we must test reachability between devices (<code>nx-osv-1</code> and <code>csr1000v-1</code>), using the ping command.</p>
+<p>High-level logic of the test will be as follows:</p>
+<ul>
+<li>Connect to each device in the testbed.</li>
+<li>Find links between nx-osv-1 and csr1000v-1.</li>
+<li>Collect IP addresses from both ends of these links.</li>
+<li>Run the ping commands from nx-osv-1 for IP addresses, discovered in the previous step.</li>
+</ul>
+<h3 id="steps-8">Steps</h3>
+<ol>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Let's connect to pyATS shell and check our idea:</p>
+<pre class="hljs"><code><div>pyats shell --testbed-file pyats_testbed.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Input the following code into pyATS shell:</p>
+<pre class="hljs"><code><div>csr = testbed.devices[<span class="hljs-string">&#x27;csr1000v-1&#x27;</span>]
+nx = testbed.devices[<span class="hljs-string">&#x27;nx-osv-1&#x27;</span>]
+</div></code></pre>
+</li>
+<li>
+<p>pyATS has a <code>find_links(device_name)</code> method to find all the links between two devices in the topology. Let's find the links between <code>csr1000v-1</code> and <code>nx-osv-1</code>.</p>
+<pre class="hljs"><code><div>nx.find_links(csr)
+</div></code></pre>
+</li>
+<li>
+<p>Observe the output:</p>
+<pre class="hljs"><code><div>{&lt;Link object &#x27;flat&#x27; at 0x765c9856e540&gt;, 
+&lt;Link object &#x27;csr1000v-1-to-nx-osv-1&#x27; at 0x765c9856ff50&gt;, 
+&lt;Link object &#x27;csr1000v-1-to-nx-osv-1#1&#x27; at 0x765c98db7ad0&gt;}
+</div></code></pre>
+<p>Before studying the code and running the next script, let's dive into the details on how information about a topology is stored in a testbed object (see the illustration that follows for a graphical representation of the explanation).</p>
+<p>Things to know about the structure of the testbed object (created from the testbed YAML file specified: <code>testbed.yaml</code>):</p>
+<ul>
+<li>The pyATS <code>Testbed</code> object contains the Python dictionary <code>devices</code>.</li>
+<li>Elements of the <code>devices</code> dictionary are the <code>Device</code> objects.</li>
+<li>Each object in the <code>devices</code> dictionary stores dictionary <code>interfaces</code> (contains <code>interface</code> objects).</li>
+<li>Each <strong>interface</strong> object stores the <code>link</code> object.</li>
+</ul>
+<p><img src="./Lab_Guide-images/media/image34.png" alt=""></p>
+<ul>
+<li>The <code>Testbed</code> object is the top container object, containing all the testbed devices and all the subsequent information that is generic to the testbed.</li>
+<li><code>Device</code> objects represent physical and/or virtual hardware in a testbed topology.</li>
+<li><code>Interface</code> objects represent a physical/virtual interface that connects to a link of some sort (for example, Ethernet, ATM, Loopback, and so on).</li>
+<li><code>Link</code> objects represent the connection (wire) between two or more interfaces within a testbed topology.</li>
+</ul>
+<p><img src="./Lab_Guide-images/media/image35.png" alt=""></p>
+<p>Let's check the structure depicted above using our topology. We will find all the links connected between <code>nx-osv-1</code> and <code>csr1000v-1</code>.</p>
+<p><strong>IMPORTANT</strong>: We can get the value of an attribute for each object. For example, we can get a link to which an interface object belongs by calling a <code>link</code> attribute. We can also reference interfaces which belong to this link, by calling the <code>interfaces</code> attribute (see code below).</p>
+</li>
+<li>
+<p>Paste the following snippet to pyATS shell:</p>
+<ol>
+<li>
+<p>Copy and paste the code into the pyATS shell:</p>
+<pre class="hljs"><code><div>csr = testbed.devices[<span class="hljs-string">&#x27;csr1000v-1&#x27;</span>]
+nx = testbed.devices[<span class="hljs-string">&#x27;nx-osv-1&#x27;</span>]
+links = nx.find_links(csr)
+
+<span class="hljs-keyword">for</span> link <span class="hljs-keyword">in</span> links:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;#<span class="hljs-subst">{link}</span>&#x27;</span>)
+    <span class="hljs-keyword">for</span> link_iface <span class="hljs-keyword">in</span> link.interfaces:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;##<span class="hljs-subst">{link_iface}</span>&#x27;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;###link_iface.ipv4 = <span class="hljs-subst">{link_iface.ipv4}</span>, <span class="hljs-subst">{<span class="hljs-built_in">type</span>(link_iface.ipv4)}</span>&#x27;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&#x27;###link_iface.ipv4.ip = <span class="hljs-subst">{link_iface.ipv4.ip}</span>, <span class="hljs-subst">{<span class="hljs-built_in">type</span>(link_iface.ipv4.ip)}</span>&#x27;</span>)
+</div></code></pre>
+</li>
+<li>
+<p>Hit the <code>Enter</code> key again to execute the code block.</p>
+<p><code>Enter</code></p>
+</li>
+<li>
+<p>Refer to the command output:</p>
+<ul>
+<li><strong>#Link csr1000v-1-to-nx-osv-1</strong>#1 - represents interfaces of all devices connected to the second link between <code>csr1000v-1</code> and <code>nx-osv-1</code>.</li>
+<li><strong>#Link flat</strong> -- represents interfaces of all devices (<code>cat8000v-1</code>, <code>csr1000v-1</code>, <code>nx-osv-1</code>) connected to a management network.</li>
+<li><strong>#Link csr1000v-1-to-nx-osv-1</strong> -- represents interfaces of all devices connected to the first link between <code>csr1000v-1</code> and <code>nx-osv-1</code>.</li>
+</ul>
+<p><img src="./Lab_Guide-images/media/image36.png" alt=""></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Exit the pyATS shell using the <code>exit()</code> command.</p>
+<p><code>exit()</code></p>
+</li>
+<li>
+<p>Open the file <code>task9_labpyats.py</code> in Nano editor:</p>
+<pre class="hljs"><code><div>nano task9_labpyats.py
+</div></code></pre>
+</li>
+<li>
+<p>Review the content of the <code>PingTestcase</code> test case, look at the <code>def setup(self)</code> function. Code in this function follows the logic used in the previous step:</p>
+<ul>
+<li>Get all the links between <code>nx-osv-1</code> and <code>csr1000v-1</code> <code>nx.find_links(csr)</code>.</li>
+<li>Get interfaces for each link (<code>for iface in links.interfaces</code>) and append its IPv4 address (<code>iface.ipv4.ip</code>) into list <code>dest_ips</code>, to use them further in <code>ping</code> commands.</li>
+</ul>
+<p>To exclude management IP addressing space, there is a check whether an IP address on a link is from a management address space (if dest_ip not in mgmt_net). If an IP address is from a management IP address, it's not appended to the list dest_ips.</p>
+<p><strong>NOTE:</strong> Note that the IP address in the <code>link_iface.ipv4.ip</code> object is of the IPv4Address type so we can check whether it overlaps with IPv4Network without any conversion of type (hence <code>if dest_ip not in mgmt_net</code> is used).</p>
+<p>The code of the <code>setup(self)</code> function is shown below:</p>
+<p><img src="./Lab_Guide-images/media/image37.png" alt=""></p>
+<p><img src="./Lab_Guide-images/media/image38.png" alt=""></p>
+<p>A <code>ping</code> command for each IPv4 address of both ends of the links between <code>nx-osv-1</code> and <code>csr1000v-1</code> is executed in the function <code>def ping(self, dest_ip)</code>.</p>
+<p><strong>NOTE:</strong> Note the following:</p>
+<ol>
+<li>
+<p>In this task we are not passing <code>Device</code> objects into <code>@aetest.test</code> from <code>@aetest.setup</code> using <code>aetest.loop.mark</code> as it has been done in previous tasks:</p>
+<p><code>aetest.loop.mark(self.error_logs, device=devices)</code></p>
+</li>
+<li>
+<p>In this task we are passing <code>dest_ip</code> one-by-one from the <code>dest_ips</code> list:</p>
+<p><code>aetest.loop.mark(self.ping, dest_ip=dest_ips)</code></p>
+</li>
+<li>
+<p>To get a Device object we call the <code>self.parent.parameters</code> attribute:</p>
+<pre class="hljs"><code><div>nx = <span class="hljs-variable language_">self</span>.parent.parameters[<span class="hljs-string">&#x27;testbed&#x27;</span>].devices[<span class="hljs-string">&#x27;nx-osv-1&#x27;</span>]
+</div></code></pre>
+</li>
+</ol>
+<p>The string returned by a ping operation is shown below. The field that must be extracted is marked [yellow]:</p>
+<pre class="hljs"><code><div>5 packets transmitted, 5 packets received, [0.00%] packet loss
+</div></code></pre>
+<p>To check this field, we use a regular expression, it extracts packet loss from the ping command's output. If the loss rate is less than 20% (to accommodate the potential first ping drop due to ARP resolution) then the test case should pass successfully:</p>
+<pre class="hljs"><code><div>nx = <span class="hljs-variable language_">self</span>.parent.parameters[<span class="hljs-string">&#x27;testbed&#x27;</span>].devices[<span class="hljs-string">&#x27;nx-osv-1&#x27;</span>]
+
+<span class="hljs-keyword">try</span>:
+    result = nx.ping(dest_ip)
+&lt;...&gt;
+<span class="hljs-keyword">else</span>:
+    m = re.search(<span class="hljs-string">r&quot;(?P&lt;rate&gt;\d+)\.\d+% packet loss&quot;</span>, result)
+    loss_rate = m.group(<span class="hljs-string">&#x27;rate&#x27;</span>)
+
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">int</span>(loss_rate) &lt; <span class="hljs-number">20</span>:
+        <span class="hljs-variable language_">self</span>.passed(<span class="hljs-string">f&#x27;Ping loss rate <span class="hljs-subst">{loss_rate}</span>%&#x27;</span>)
+    <span class="hljs-keyword">else</span>:
+        <span class="hljs-variable language_">self</span>.failed(<span class="hljs-string">f&#x27;Ping loss rate <span class="hljs-subst">{loss_rate}</span>%&#x27;</span>)
+</div></code></pre>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Execute the created test script and check the <code>results</code> section; all pings should succeed:</p>
+<pre class="hljs"><code><div>python task9_labpyats.py --testbed pyats_testbed.yaml
+</div></code></pre>
+<p><img src="./Lab_Guide-images/media/image39.png" alt="Passed Tests Output"></p>
+</li>
+</ol>
+<p><strong>This concludes Scenario 9.</strong></p>
+<h2 id="scenario-10-show-the-results-of-tests-in-a-browser">Scenario 10. Show the Results of Tests in a Browser</h2>
+<p>Value Proposition: In this last task, we will see how to show the results of the tests in a more user-friendly way in a browser. For this, the pyats run job command will be used in a Bash shell.</p>
+<p>When a test is run using <code>pyats run job</code> it adds the following advantages:</p>
+<ul>
+<li>Logs of test runs are saved into the archive</li>
+<li>Graphical representation of test results in a browser</li>
+<li>Ability to run tests in different Python scripts</li>
+</ul>
+<p>To use <code>pyats run job</code>, a special file &quot;job file&quot; (written in Python) should be created.</p>
+<p><strong>A job file looks as shown below:</strong></p>
+<p><code>&lt;test_name1&gt;</code> - specifies the path in the system to the Python file with the first list of tests (for example <code>task8_labpyats.py</code>).</p>
+<p><code>&lt;test_name2&gt;</code> - specifies the path to the Python file with the second list of tests (for example <code>task9_labpyats.py</code>).</p>
+<p>The method <code>run</code> from the imported library <code>ats.easypy</code> instructs the system to run tests in sequence.</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">from</span> ats.easypy <span class="hljs-keyword">import</span> run
+<span class="hljs-keyword">from</span> pyats.topology.loader <span class="hljs-keyword">import</span> load
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    <span class="hljs-comment"># Find the location of the script in relation to the job file</span>
+    &lt;test_name1&gt; = os.path.join(<span class="hljs-string">&#x27;&lt;file_with_tests1.py&gt;&#x27;</span>)
+    &lt;test_name2&gt; = os.path.join(<span class="hljs-string">&#x27;&lt;file_with_tests2.py&gt;&#x27;</span>)
+    testbed = load(<span class="hljs-string">&#x27;pyats_testbed.yaml&#x27;</span>)
+
+    <span class="hljs-comment"># Execute the testscript</span>
+    run(testscript=&lt;test_name1&gt;, pyats_testbed = testbed)
+    run(testscript=&lt;test_name2&gt;, pyats_testbed = testbed)
+</div></code></pre>
+<p>To call <code>pyats run job</code>, use the following command in a Bash shell:</p>
+<pre class="hljs"><code><div>pyats run job &lt;job-file&gt;
+</div></code></pre>
+<p>Schematically, the process of <code>pyats run job</code> can be shown as follows:</p>
+<p><img src="./Lab_Guide-images/media/image40.png" alt="PyATS Run Job Process"></p>
+<h3 id="steps-9">Steps</h3>
+<p>Let's use <code>pyats job run</code> to execute tests from Task 9. PyATS job file <code>task10_runtestsjob.py</code> has been pre-configured for this.</p>
+<ol>
+<li>
+<p>Open <code>runtestsjob.py</code> file in Nano and check it (the structure is in accordance with the one shown above).</p>
+<pre class="hljs"><code><div>nano task10_runtestsjob.py
+</div></code></pre>
+</li>
+<li>
+<p>Exit Nano without saving, pressing:</p>
+<p><code>Ctrl + X</code></p>
+</li>
+<li>
+<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat .env | xargs)
+</div></code></pre>
+</li>
+<li>
+<p>Execute the pyATS job file with the <code>pyats run job</code> command:</p>
+<pre class="hljs"><code><div>pyats run job task10_runtestsjob.py
+</div></code></pre>
+</li>
+<li>
+<p>After completion of the job, check the results:</p>
+<pre class="hljs"><code><div>pyats logs view
+</div></code></pre>
+</li>
+<li>
+<p>A browser would be opened to show the last jobs run.</p>
+<p>Don't close Linux shell, otherwise, it will stop the local pyATS web server.</p>
+<p>Click the upper line in a list to open results of the last job run:</p>
+<p>PyATS Log Viewer List of jobs run</p>
+<p><img src="./Lab_Guide-images/media/image41.png" alt=""></p>
+</li>
+<li>
+<p>Detailed results of the tests comprising the last run job would be shown.</p>
+<p><strong>NOTE:</strong> Pay special attention to the result of each test, which is shown along with start time and run time of each test.</p>
+<p>PyATS Log Viewer Results Page</p>
+<p><img src="./Lab_Guide-images/media/image42.png" alt=""></p>
+</li>
+<li>
+<p>Click on the test <code>ping[dest_ip=10.0.0.17]</code>, a detailed log from the execution of this test will be shown on the right side of the window.</p>
+</li>
+<li>
+<p>Click on the <code>PASSED</code> button for the test <code>ping[dest_ip=10.0.0.17]</code>, ensure test passed message is shown.</p>
+<p>PyATS Log Viewer Ping Test Results</p>
+<p><img src="./Lab_Guide-images/media/image43.png" alt=""></p>
+<p>You can open detailed results of the last job, without opening the list of previous jobs, using the following command in shell:</p>
+<pre class="hljs"><code><div>pyats logs view --latest
+</div></code></pre>
+<p>To test this option, follow the next steps.</p>
+</li>
+<li>
+<p>Maximize Linux shell.</p>
+<p>Stop running pyATS web server:</p>
+<p><code>Ctrl + C</code></p>
+<p>Open the web page with the detailed results of the last job:</p>
+<pre class="hljs"><code><div>pyats logs view --latest
+</div></code></pre>
+<p>Ensure detailed results of the tests comprising the last run job would be shown right away.</p>
+</li>
+<li>
+<p>Open Linux shell again, stop running pyATS web server:</p>
+<p><code>Ctrl + C</code></p>
+</li>
+</ol>
+<p><strong>What you should learn from this Scenario:</strong></p>
+<p><code>pyATS run</code> is a very handy tool and it's recommended that you use it to run your pyATS tests.</p>
+<p>You might also check the official documentation for the details at this site:</p>
+<p><a href="https://pubhub.devnetcloud.com/media/pyats/docs/cli/pyats_run.html#pyats-run-job">https://pubhub.devnetcloud.com/media/pyats/docs/cli/pyats_run.html#pyats-run-job</a></p>
+<p><img src="./Lab_Guide-images/media/image44.png" alt=""></p>
+<p>Josh is happy now, since he know how to demonstrate test results.</p>
+<p><strong>This concludes Scenario 10.</strong></p>
+<h1 id="conclusion">Conclusion</h1>
+<p>You and Josh have learned how to build your automated tests using the pyATS framework.</p>
+<p>These tools provide a wide variety of opportunities, and it's not hard to start using them.</p>
+<p>This lab has introduced you to real-world examples and, we hope, has given you a head start on the automation of tests in your network.</p>
+<p>The main points we wanted to emphasize in this lab include:</p>
+<ul>
+<li>Test automation for network operations is available today.</li>
+<li>It's easy to implement automation in your network, with little to no programming experience.</li>
+<li>pyATS is a rather simple and extensible framework for automation.</li>
+</ul>
+<p><img src="./Lab_Guide-images/media/image63.png" alt=""></p>
+<p>Now Josh feels calmer, more cheerful and tomorrow he would have had time for a cup of coffee.</p>
+<p>Hope you have enjoyed our lab and will be happy too! Thank you for your attention.</p>
+
+</body>
+</html>
