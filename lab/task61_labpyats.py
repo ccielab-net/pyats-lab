@@ -10,7 +10,7 @@ from pyats.log.utils import banner
 from unicon.core import errors
 
 import argparse
-from pyats.topology import loader
+from genie.testbed import load
 
 # Get your logger for your script
 global log
@@ -71,7 +71,7 @@ class VerifyLogging(aetest.Testcase):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--testbed', dest='pyats_testbed',
-                        type=loader.load)
+                        type=load)
 
     args, unknown = parser.parse_known_args()
 

@@ -49,7 +49,7 @@ def main():
 
     log = logging.getLogger(__name__)
 
-    testbed_filename = '/home/cisco/pyats-lab/pyats_testbed.yaml'
+    testbed_filename = '/home/student/pyats-lab/pyats_testbed.yaml'
     testbed = load(testbed_filename)
 
     output_filename = 'collected_task4'

@@ -666,7 +666,7 @@ export $(cat .env | xargs)
 ==================================
 Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
 <span class="hljs-meta prompt_">
-&gt;</span><span class="language-bash">&gt;&gt; from pyats.topology.loader import load</span>
+&gt;</span><span class="language-bash">&gt;&gt; from genie.testbed import load</span>
 <span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; testbed = load(<span class="hljs-string">&#x27;pyats_testbed.yaml&#x27;</span>)</span>
 -------------------------------------------------------------------------------            
 <span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt;</span> 
@@ -1051,7 +1051,7 @@ the code given below.</p>
 +-----------------------------------------------------------------+-------------------------------+
 </div></code></pre>
 <p><strong>NOTE:</strong> To simplify the script, the name of the testbed is hard-coded into the <code>main():</code></p>
-<pre class="hljs"><code><div>testbed_filename = <span class="hljs-string">&#x27;/home/cisco/pyats-lab/pyats_testbed.yaml&#x27;</span>
+<pre class="hljs"><code><div>testbed_filename = <span class="hljs-string">&#x27;/home/student/pyats-lab/pyats_testbed.yaml&#x27;</span>
 </div></code></pre>
 <p>In further scripts, the name of a testbed file will be input as a parameter of the script.</p>
 <p><strong>NOTE:</strong></p>
@@ -1165,7 +1165,7 @@ log.info(banner(<span class="hljs-string">f&quot;Connect to device &#x27;<span c
     parser = argparse.ArgumentParser()
     <span class="hljs-comment"># Load testbed file which is passed as command-line argument</span>
     parser.add_argument(<span class="hljs-string">&#x27;--testbed&#x27;</span>, dest=<span class="hljs-string">&#x27;pyats_testbed&#x27;</span>,
-                        <span class="hljs-built_in">type</span>=loader.load)
+                        <span class="hljs-built_in">type</span>=load)
     args, unknown = parser.parse_known_args()
     aetest.main(**<span class="hljs-built_in">vars</span>(args))
 </div></code></pre>
@@ -1842,7 +1842,7 @@ links = nx.find_links(csr)
 <p>The method <code>run</code> from the imported library <code>ats.easypy</code> instructs the system to run tests in sequence.</p>
 <pre class="hljs"><code><div><span class="hljs-keyword">import</span> os
 <span class="hljs-keyword">from</span> ats.easypy <span class="hljs-keyword">import</span> run
-<span class="hljs-keyword">from</span> pyats.topology.loader <span class="hljs-keyword">import</span> load
+<span class="hljs-keyword">from</span> genie.testbed <span class="hljs-keyword">import</span> load
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
     <span class="hljs-comment"># Find the location of the script in relation to the job file</span>

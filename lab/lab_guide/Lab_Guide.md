@@ -318,7 +318,7 @@ The following pyATS methods would be used in this scenario:
     ==================================
     Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
 
-    >>> from pyats.topology.loader import load
+    >>> from genie.testbed import load
     >>> testbed = load('pyats_testbed.yaml')
     -------------------------------------------------------------------------------            
     >>> 
@@ -682,7 +682,7 @@ command will be saved in the file, created by the script `collected_task4.py` Th
     ```
     **NOTE:** To simplify the script, the name of the testbed is hard-coded into the `main():`
     ```python
-    testbed_filename = '/home/cisco/pyats-lab/pyats_testbed.yaml'
+    testbed_filename = '/home/student/pyats-lab/pyats_testbed.yaml'
     ```
     In further scripts, the name of a testbed file will be input as a parameter of the script.
 
@@ -807,7 +807,7 @@ Each of these sections is further broken down into smaller subsections (Python m
         parser = argparse.ArgumentParser()
         # Load testbed file which is passed as command-line argument
         parser.add_argument('--testbed', dest='pyats_testbed',
-                            type=loader.load)
+                            type=load)
         args, unknown = parser.parse_known_args()
         aetest.main(**vars(args))
     ```
@@ -1502,7 +1502,7 @@ The method `run` from the imported library `ats.easypy` instructs the system to 
 ```python
 import os
 from ats.easypy import run
-from pyats.topology.loader import load
+from genie.testbed import load
 
 def main():
     # Find the location of the script in relation to the job file
