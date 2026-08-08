@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import logging
 
-from pyats.topology.loader import load
+from genie.testbed import load
 
 from os import path
 from os import mkdir

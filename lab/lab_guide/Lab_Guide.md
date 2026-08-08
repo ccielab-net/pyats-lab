@@ -136,10 +136,10 @@ be used throughout the lab.
   Task5_labpyats.py          The initial task for pyATS         Scenario 5
                              exploration                        
 
-  task61_labpyats.py         Test to verify log messages        Scenario 6
+  task6a_labpyats.py         Test to verify log messages        Scenario 6
                              (cat8000v-1 only)                      
 
-  task62_labpyats.py         Test to verify log messages (all   Scenario 6
+  task6b_labpyats.py         Test to verify log messages (all   Scenario 6
                              devices)                           
 
   task7_labpyats.py          Test to verify service contracts   Scenario 7
@@ -910,9 +910,9 @@ The high-level logic of the test case will be as follows:
 
     `exit()`
 
-1.  Open the file `task61_labpyats.py` in Nano editor:
+1.  Open the file `task6a_labpyats.py` in Nano editor:
     ```shell
-    nano task61_labpyats.py
+    nano task6a_labpyats.py
     ```
 
     This file reuses the `establish_connections(self, testbed)` method from `task5_labpyats.py` (used in previous scenarios), which make connections to all devices in the testbed.
@@ -968,9 +968,9 @@ The high-level logic of the test case will be as follows:
 
     `Ctrl + X`
 
-1. Execute the test script `task61_labpyats.py` and check the results section.
+1. Execute the test script `task6a_labpyats.py` and check the results section.
     ```shell
-    python task61_labpyats.py --testbed pyats_testbed.yaml 
+    python task6a_labpyats.py --testbed pyats_testbed.yaml 
     ```
 
     The Testcase `error_log` will run only for one device. Scroll above the results section and you will see to which device is related to this output.
@@ -979,9 +979,9 @@ The high-level logic of the test case will be as follows:
 
     We have learned how to run a testcase for only one device, now we need to get familiar with the **aetest.loop** method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.
 
-1. Open the file `task62_labpyats.py`.
+1. Open the file `task6b_labpyats.py`.
     ```shell
-    nano task62_labpyats.py
+    nano task6b_labpyats.py
     ```
     In this task we will learn dynamic loops, which will create loops based on information that is only available during a script run.
 
@@ -1003,7 +1003,7 @@ The high-level logic of the test case will be as follows:
 
 1. Execute the test script; testcase `error_logs` will run for all the devices in the testbed:
     ```shell
-    python task62_labpyats.py --testbed pyats_testbed.yaml
+    python task6b_labpyats.py --testbed pyats_testbed.yaml
     ```
 1. Check the `VerifyLogging` results section. The test for `cat8000v-1` and `nx-osv-1` should pass, whereas for `csr1000v-1` should fail, because it has error messages in the logs.
 
