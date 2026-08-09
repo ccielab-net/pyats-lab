@@ -1690,6 +1690,16 @@ nx = testbed.devices['nx-osv-1']
 nx.execute('show inventory')
 ```
 
+## Reference
+
+* pyATS documentation: https://pubhub.devnetcloud.com/media/pyats/docs/
+* pyATS library (Genie) documentation: https://developer.cisco.com/docs/genie-docs/
+* Api Browser: https://pubhub.devnetcloud.com/media/genie-feature-browser/docs/#/
+
+* Quick Getting Started Guide: https://developer.cisco.com/docs/pyats-getting-started/
+* Quick Development Guide: https://developer.cisco.com/docs/pyats-development-guide/
+
+
 # Conclusion
 
 You and Josh have learned how to build your automated tests using the pyATS framework.
