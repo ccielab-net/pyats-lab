@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Learn to use Dq to parse the output of show inventory command.
 
 # To get a logger for the script
 import logging

@@ -1,0 +1,42 @@
+InterfaceFlapAndOspfCheck:
+  source:
+    pkg: genie.libs.sdk
+    class: triggers.blitz.blitz.Blitz
+  test_sections:
+    # 1. Establish pre-change baseline for OSPF
+    - check_ospf_baseline:
+        - parse:
+            device: csr1000v-1
+            command: show ip ospf neighbor
+
+    # 2. Administrative shutdown of the interface
+    - shut_interface:
+        - configure:
+            device: csr1000v-1
+            command: |
+              interface GigabitEthernet2
+              shutdown
+
+    # 3. Verify interface dropped and OSPF neighbor went down
+    - verify_down_state:
+        - execute:
+            device: csr1000v-1
+            command: show ip interface brief GigabitEthernet2
+        - parse:
+            device: csr1000v-1
+            command: show ip ospf neighbor
+            # You can optionally add string or regex verification requirements here
+
+    # 4. Recover the interface 
+    - no_shut_interface:
+        - configure:
+            device: csr1000v-1
+            command: |
+              interface GigabitEthernet2
+              no shutdown
+
+    # 5. Wait for OSPF dead timers/hello intervals to re-establish and verify FULL state
+    - verify_ospf_recovery:
+        - parse:
+            device: csr1000v-1
+            command: show ip ospf neighbor

@@ -1612,6 +1612,83 @@ Josh is happy now, since he know how to demonstrate test results.
 
 **This concludes Scenario 10.**
 
+## Scenario 24. Mock Device
+
+```shell
+pyats run genie --devices csr1000v-1 --testbed-file pyats_testbed.yaml --trigger-datafile task24-blitz-ShutNoShut.yaml --trigger-uids "InterfaceFlapAndOspfCheck"
+```
+```shell
+2026-08-09T22:24:24: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-09T22:24:24: %EASYPY-INFO: |                             Task Result Details                              |
+2026-08-09T22:24:24: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-09T22:24:24: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |-- common_setup                                                          PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- connect                                                           PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+2026-08-09T22:24:24: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |-- InterfaceFlapAndOspfCheck.csr1000v-1                                  PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- check_ospf_baseline                                               PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- shut_interface                                                    PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- verify_down_state                                                 PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1.1: Executing 'show ip interface brief GigabitEth...    PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 2: Starting action parse on device 'csr1000v-1'          PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 2.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |-- no_shut_interface                                                 PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |   `-- verify_ospf_recovery                                              PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |       |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: |       `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
+2026-08-09T22:24:24: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+2026-08-09T22:24:24: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+2026-08-09T22:24:24: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+2026-08-09T22:24:24: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+```
+
+## Scenario 25. Mock Device
+```shell
+pyats learn all --devices nx-osv-1 --testbed-file pyats_testbed.yaml --record mock
+python -m unicon.playback.mock --recorded-data mock/nx-osv-1 --output mock-nx-osv-1/device.yaml
+```
+
+```shell
+mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1 --state connect
+
+Trying mock_device ...
+Connected to mock_device.
+Escape character is '^]'.
+
+switch#show running-config
+
+```
+
+Replace the prompt in `mock-nx-osv-1/device.yaml`:
+
+`prompt: switch#`
+
+to
+
+`prompt: nx-osv-1#`
+
+
+```shell
+pyats shell --testbed-file task25-mock_testbed.yaml
+```
+
+```python
+testbed.devices
+nx = testbed.devices['nx-osv-1']
+nx.execute('show inventory')
+```
 
 # Conclusion
 

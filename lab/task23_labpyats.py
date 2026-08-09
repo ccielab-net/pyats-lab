@@ -1,3 +1,4 @@
+# Make configuration changes to all devices in the testbed concurrently using pyATS Genie and pcall.
 import argparse
 from genie.testbed import load
 from pyats.async_ import pcall
