@@ -1612,47 +1612,36 @@ Josh is happy now, since he know how to demonstrate test results.
 
 **This concludes Scenario 10.**
 
-## Scenario 24. Mock Device
+## Scenario 24. Blitz
 
-```shell
-pyats run genie --devices csr1000v-1 --testbed-file pyats_testbed.yaml --trigger-datafile task24-blitz-ShutNoShut.yaml --trigger-uids "InterfaceFlapAndOspfCheck"
-```
-```shell
-2026-08-09T22:24:24: %EASYPY-INFO: +------------------------------------------------------------------------------+
-2026-08-09T22:24:24: %EASYPY-INFO: |                             Task Result Details                              |
-2026-08-09T22:24:24: %EASYPY-INFO: +------------------------------------------------------------------------------+
-2026-08-09T22:24:24: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |-- common_setup                                                          PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- connect                                                           PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
-2026-08-09T22:24:24: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |-- InterfaceFlapAndOspfCheck.csr1000v-1                                  PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- check_ospf_baseline                                               PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- shut_interface                                                    PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- verify_down_state                                                 PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1.1: Executing 'show ip interface brief GigabitEth...    PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 2: Starting action parse on device 'csr1000v-1'          PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 2.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |-- no_shut_interface                                                 PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |   `-- verify_ospf_recovery                                              PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |       |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: |       `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
-2026-08-09T22:24:24: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
-2026-08-09T22:24:24: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
-2026-08-09T22:24:24: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
-2026-08-09T22:24:24: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
-```
+### Steps
+
+1. Setup task environment
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat .env | xargs)
+
+    cd ~/pyats-lab/task24
+    ```
+
+1. Run `blitz-verify_OSPF_route.yaml`
+    ```shell
+    pyats run genie --testbed-file ../pyats_testbed.yaml --trigger-datafile blitz-verify_OSPF_route.yaml --trigger-uids "Verify_OSPF_route" --devices csr1000v-1 cat8000v-1
+    ```
+
+    Note the `FAILED` step correspond to the 
+    ```shell
+    2026-08-10T22:34:18: %EASYPY-INFO: |-- Verify_OSPF_route.csr1000v-1                                          PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |   |-- verify_ospf_neighborship                                          PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |   |   |-- STEP 1: Executing actions in parallel                         PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |   |   |-- STEP 1.1: STEP 1.1                                            PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |   |   `-- STEP 1.2: STEP 1.2                                            PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |   `-- verify_advertised_ospf_routes                                     PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |       |-- STEP 1: Executing actions in parallel                         PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |       |-- STEP 1.1: STEP 1.1                                            PASSED
+    2026-08-10T22:34:18: %EASYPY-INFO: |       `-- STEP 1.2: STEP 1.2                                            PASSED
+    ```
 
 ## Scenario 25. Mock Device
 
