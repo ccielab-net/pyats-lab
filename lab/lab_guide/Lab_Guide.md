@@ -1690,6 +1690,15 @@ nx = testbed.devices['nx-osv-1']
 nx.execute('show inventory')
 ```
 
+## Scenario 26. Build Testbed from CSV
+
+Convert from CSV devices file `task26-devices.csv` to `testbed.yaml`.
+```shell
+pyats create testbed file --path=task26-devices.csv --output=task26-testbed.yaml
+```
+
+Note the limitation is that there is no top level testbed section and default credential is generated.
+
 ## Reference
 
 * pyATS documentation: https://pubhub.devnetcloud.com/media/pyats/docs/
