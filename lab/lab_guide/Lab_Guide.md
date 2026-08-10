@@ -1655,11 +1655,30 @@ pyats run genie --devices csr1000v-1 --testbed-file pyats_testbed.yaml --trigger
 ```
 
 ## Scenario 25. Mock Device
+
+Device Record
 ```shell
 pyats learn all --devices nx-osv-1 --testbed-file pyats_testbed.yaml --record mock
 python -m unicon.playback.mock --recorded-data mock/nx-osv-1 --output mock-nx-osv-1/device.yaml
 ```
 
+Device Replay
+```shell
+pyats parse "show inventory" --testbed-file pyats_testbed.yaml --output mock-replay --device nx-osv-1 --replay mock
+```
+
+```shell
+pyats shell --devices nx-osv-1 --testbed-file pyats_testbed.yaml --testbed-file task25-mock_testbed.yaml
+```
+
+```python
+testbed.devices
+nx = testbed.devices['nx-osv-1']
+nx.connect()
+nx.execute('show inventory')
+```
+
+Device Simulation
 ```shell
 mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1 --state connect
 
@@ -1671,24 +1690,6 @@ switch#show running-config
 
 ```
 
-Replace the prompt in `mock-nx-osv-1/device.yaml`:
-
-`prompt: switch#`
-
-to
-
-`prompt: nx-osv-1#`
-
-
-```shell
-pyats shell --testbed-file task25-mock_testbed.yaml
-```
-
-```python
-testbed.devices
-nx = testbed.devices['nx-osv-1']
-nx.execute('show inventory')
-```
 
 ## Scenario 26. Build Testbed from CSV
 
