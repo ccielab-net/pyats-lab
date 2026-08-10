@@ -106,7 +106,7 @@ Value Proposition: Understand the tools used in the lab and the lab's structure.
 1. Install pyATS inside virtual environment.
 
     ```shell
-    (pyats) student@jumpbox:~/pyats-lab$ pip install "pyats[full]"
+    (pyats) student@jumpbox:~/pyats-lab$ pip install pyats[full]
     (pyats) student@jumpbox:~/pyats-lab$ pyats version check
     You are currently running pyATS version: 26.6
     ```
@@ -1699,6 +1699,54 @@ pyats create testbed file --path=task26-devices.csv --output=task26-testbed.yaml
 ```
 
 Note the limitation is that there is no top level testbed section and default credential is generated.
+
+
+
+
+## Scenario 27. Integrate with Jinja2 Template
+Make configuration change using Jinja2 template
+
+### Steps
+1. Setup task environment
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat .env | xargs)
+
+    cd ~/pyats-lab/task27
+    ```
+
+1. Files needed
+    ```shell
+    task27
+    ├── config_intf.py
+    ├── interface_config.j2
+    └── interfaces.yaml
+    ```
+
+1. Examine the Jinja2 template file `interface_config.j2`
+    ```jinja2
+    {% for intf in interfaces %}
+    interface {{ intf.name }}
+    description {{ intf.description }}
+    {% endfor %}
+    ```
+
+1. Modify the YAML data file `interfaces.yaml`
+    ```shell
+    interfaces:
+    - name: "GigabitEthernet1"
+        description: "Management"
+    - name: "GigabitEthernet2"
+        description: "Connected to Core switch"
+    - name: "GigabitEthernet3"
+        description: "Server Farm Uplink"
+    ```
+
+1. Push configuration with pyATS script `config_intf.py`
+    ```shell
+    python config_intf.py
+    ```
 
 ## Reference
 

@@ -1,0 +1,7 @@
+interfaces:
+  - name: "GigabitEthernet1"
+    description: "Management"
+  - name: "GigabitEthernet2"
+    description: "Connected to Core switch"
+  - name: "GigabitEthernet3"
+    description: "Server Farm Uplink"
