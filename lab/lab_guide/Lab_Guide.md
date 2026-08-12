@@ -1076,7 +1076,7 @@ The following pyATS methods would be used in this scenario:
     ####
     ```
 
-## Module 5.  Write Python Test Script using pyATS AETest
+## Module 8.  Write Python Test Script using pyATS AETest
 
 **Objectives:** Now let's write our first test script on Python using the pyATS library. Our test script will connect to all the devices in the testbed and print the results of the connection. If the connections to all the devices are successful, then the test will pass, else it will fail. Using this simple test script, we will learn the structure of the pyATS test script file.
 
@@ -1097,9 +1097,18 @@ Each of these sections is further broken down into smaller subsections (Python m
 
 ### Steps
 
-1.  Let's verify our first test script. Open the file `task5_labpyats.py` and observe its structure:
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab8
     ```
-    nano task5_labpyats.py
+
+1.  Let's verify our first test script. Open the file `lab8_script.py` and observe its structure:
+    ```
+    nano lab8_script.py
     ```
 1.  Pay special attention to the following part of the code. Whereas it's not related to only this task, it will help you understand the logging capabilities of pyATS that would be used in other tasks in this lab:
     ```python
@@ -1166,24 +1175,18 @@ Each of these sections is further broken down into smaller subsections (Python m
 
     `Ctrl + X`
 
-1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
-    ```shell
-    cd ~/pyats-lab
-    source pyats/bin/activate
-    export $(cat ~/pyats-lab/.env | xargs)
-    ```
-
 1.  Let's run our first test script. This test script will try to connect to all the devices in the testbed and print the results of these attempts:
     ```shell
-    python task5_labpyats.py --testbed testbed.yaml
+    python lab8_script.py --testbed ../testbed.yaml
     ```
+
 1.  Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the `common_setup` section is also treated as the testcase with subsection `establish_connections`. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.
 
     ![](./Lab_Guide-images/media/image20.png)
 
 
 
-## Module 6.  Verify Log Messages
+## Module 9.  Verify Log Messages
 
 **Objectives:** In this test case, we will verify that the logging messages with ERROR or WARN are not present on the devices in the testbed.
 
