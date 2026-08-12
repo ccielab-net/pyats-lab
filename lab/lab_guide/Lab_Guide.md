@@ -110,8 +110,8 @@ student@jumpbox:~/pyats-lab$  tree -L 2 ~/pyats-lab/
 ├── task61_labpyats.py
 ├── task62_labpyats.py
 ├── task7_labpyats.py
-├── task8_labpyats.py
-├── task9_labpyats.py
+├── lab9c_script.py
+├── lab9d_script.py
 ├── tasktree
 ├── testBlitz
 │   ├── testBlitz.py
@@ -399,7 +399,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
     1.  Run `pyATS parse` CLI command
         ```shell
-        pyats parse "show interface" --devices nx-osv-1 --testbed-file ../testbed.yaml --output parse-work
+        pyats parse "show interface" --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output parse-work
         ```
 
     1.  Note the newly created folder `parse-work` and its files.
@@ -412,7 +412,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
     1.  Run `pyATS learn` CLI command for feature OSPF:
         ```shell
-        pyats learn ospf --devices nx-osv-1 --testbed-file ../testbed.yaml --output learn-work
+        pyats learn ospf --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output learn-work
         ```
 
     1.  Note the newly created folder `learn-work` and its files.
@@ -445,7 +445,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
     1.  Run `pyATS parse` CLI command
         ```shell
-        pyats parse "show interface" --devices nx-osv-1 --testbed-file ../testbed.yaml --output parse-failed
+        pyats parse "show interface" --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output parse-failed
         ```
 
     1.  Note the newly created folder `parse-failed` and its files.
@@ -458,7 +458,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
     1.  Run `pyATS learn` CLI command for feature OSPF:
         ```shell
-        pyats learn ospf --devices nx-osv-1 --testbed-file ../testbed.yaml --output learn-failed
+        pyats learn ospf --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output learn-failed
         ```
 
     1.  Note the newly created folder `learn-failed` and its files.
@@ -569,6 +569,8 @@ In practice, for many devices you would not want to create testbed manually. But
 
 **pyATS Blitz reference:** https://developer.cisco.com/docs/genie-docs/
 
+## Lab 5. Blitz ShutNoShut testcase
+
 ### Steps
 
 1.  Setup lab environment
@@ -587,7 +589,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
 1.  Run Blitz testcase `blitz-ShutNoShut.yaml`.
     ```shell
-    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile blitz-ShutNoShut.yaml --trigger-uids "ShutNoShut" --devices csr1000v-1
+    pyats run genie --testbed-file ~/pyats-lab/testbed.yaml --trigger-datafile blitz-ShutNoShut.yaml --trigger-uids "ShutNoShut" --devices csr1000v-1
     ```
 
 1.  Observe the testcase output.
@@ -869,6 +871,8 @@ The following pyATS methods would be used in this scenario:
 
 **Objectives:** In this module, we will use the knowledge we have gained from the previous module to write a script that collects `show inventory` command from each device in the testbed. The output of this command will be saved in the file `inventory_outputs.txt` created by the script `lab7_script.py`.
 
+## Lab 7. Get devices inentory with pyATS Python script
+
 ### Steps
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -1094,6 +1098,7 @@ Each of these sections is further broken down into smaller subsections (Python m
 
 **NOTE:** Both Common Setup and Common Cleanup could be only one in a script, whereas there might be multiple test cases in one test script.
 
+## Lab 8. Simple pyATS script
 
 ### Steps
 
@@ -1115,7 +1120,7 @@ Each of these sections is further broken down into smaller subsections (Python m
     # Import of pyATS logging banner
     from pyats.log.utils import banner
 
-    <..>
+    ...
 
     # This section sets up logging (ensure the log.level is the same or higher than
     # level of log.info where banner is used)
@@ -1123,7 +1128,7 @@ Each of these sections is further broken down into smaller subsections (Python m
     global log
     log = logging.getLogger(__name__)
     log.setLevel(logging.INFO)
-    <..>
+    ...
 
     # Use pyATS logging banner to format the output
     log.info(banner(f"Connect to device '{device.name}'"))
@@ -1177,7 +1182,7 @@ Each of these sections is further broken down into smaller subsections (Python m
 
 1.  Let's run our first test script. This test script will try to connect to all the devices in the testbed and print the results of these attempts:
     ```shell
-    python lab8_script.py --testbed ../testbed.yaml
+    python lab8_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
 
 1.  Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the `common_setup` section is also treated as the testcase with subsection `establish_connections`. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.
@@ -1185,8 +1190,11 @@ Each of these sections is further broken down into smaller subsections (Python m
     ![](./Lab_Guide-images/media/image20.png)
 
 
+## Module 9. pyATS Python script testcases
 
-## Module 9.  Verify Log Messages
+**Objectives:** In this module, we will go through a few pyATS Python script testcase labs.
+
+## Lab 9a. Verify Log Messages
 
 **Objectives:** In this test case, we will verify that the logging messages with ERROR or WARN are not present on the devices in the testbed.
 
@@ -1209,6 +1217,8 @@ The high-level logic of the test case will be as follows:
     cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab9a
     ```
 
 1.  Let's open the pyATS shell and check it out.
@@ -1264,9 +1274,9 @@ The high-level logic of the test case will be as follows:
 
     `exit()`
 
-1.  Open the file `task6a_labpyats.py` in Nano editor:
+1.  Open the file `lab9a1_script.py` in Nano editor:
     ```shell
-    nano task6a_labpyats.py
+    nano lab9a1_script.py
     ```
 
     This file reuses the `establish_connections(self, testbed)` method from `task5_labpyats.py` (used in previous scenarios), which make connections to all devices in the testbed.
@@ -1278,10 +1288,10 @@ The high-level logic of the test case will be as follows:
     Where `self.parent.parameters` is an attribute of class `aetest`, and `aetest` is the class from which all the testcase classes and `MyCommonSetup` class are inherited from:
     ```python
     class MyCommonSetup(aetest.CommonSetup):
-    <...>
+    ...
 
     class VerifyLogging(aetest.Testcase):
-    <...>
+    ...
     ```
     Using `self.parent.parameters` attribute arguments can be passed between different classes.
 
@@ -1300,7 +1310,7 @@ The high-level logic of the test case will be as follows:
 
     ```python
     class VerifyLogging(aetest.Testcase):
-        <..>
+        ...
         @aetest.test
         def error_logs(self):
             any_device = self.parent.parameters['dev'][0]
@@ -1322,9 +1332,9 @@ The high-level logic of the test case will be as follows:
 
     `Ctrl + X`
 
-1. Execute the test script `task6a_labpyats.py` and check the results section.
+1. Execute the test script `lab9a1_script.py` and check the results section.
     ```shell
-    python task6a_labpyats.py --testbed testbed.yaml 
+    python lab9a1_script.py --testbed ~/pyats-lab/testbed.yaml 
     ```
 
     The Testcase `error_log` will run only for one device. Scroll above the results section and you will see to which device is related to this output.
@@ -1333,9 +1343,9 @@ The high-level logic of the test case will be as follows:
 
     We have learned how to run a testcase for only one device, now we need to get familiar with the **aetest.loop** method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.
 
-1. Open the file `task6b_labpyats.py`.
+1. Open the file `lab9a2_script.py`.
     ```shell
-    nano task6b_labpyats.py
+    nano lab9a2_script.py
     ```
     In this module we will learn dynamic loops, which will create loops based on information that is only available during a script run.
 
@@ -1357,7 +1367,7 @@ The high-level logic of the test case will be as follows:
 
 1. Execute the test script; testcase `error_logs` will run for all the devices in the testbed:
     ```shell
-    python task6b_labpyats.py --testbed testbed.yaml
+    python lab9a2_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
 1. Check the `VerifyLogging` results section. The test for `cat8000v-1` and `nx-osv-1` should pass, whereas for `csr1000v-1` should fail, because it has error messages in the logs.
 
@@ -1365,7 +1375,7 @@ The high-level logic of the test case will be as follows:
 
 
 
-## Module 7.  Verify the Service Contracts Coverage
+## Lab 9b.  Verify the Service Contracts Coverage
 
 **Objectives:** In this test case, we have the list of devices' serial numbers, covered by the service contracts, and we must verify that all the devices in the testbed are covered by the service contracts. This ensures you will be able to open a TAC case if something goes wrong when the network is in production.
 
@@ -1382,6 +1392,8 @@ High-level logic of the test will be as follows:
     cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab9b
     ```
 
 1.  Let's use the pyATS shell to check our idea.
@@ -1473,9 +1485,9 @@ High-level logic of the test will be as follows:
 
     `exit()`
 
-1. Open the file `task7_labpyats.py` in Nano editor:
+1. Open the file `lab9b_script.py` in Nano editor:
     ```shell
-    nano task7_labpyats.py
+    nano lab9b_script.py
     ```
 1. Review the content of the `Inventory` test case, note that we use the data structure learned from pyATS shell in the previous step, to extract a serial number from the output of `show inventory`:
     ```python
@@ -1499,41 +1511,41 @@ High-level logic of the test will be as follows:
 
 1. Execute the test script and check the `Detailed Results` section.
     ```shell
-    python task7_labpyats.py --testbed testbed.yaml
+    python lab9b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
     What are the results of these testcases? All fails? Do you have a clue as to why? Continue for the correct answer.
 
     ![](./Lab_Guide-images/media/image26.png)
 
-    All the tests have failed, since we have serial numbers from a different network in our contract SNs list at the beginning of `task7_labpyats.py` file.
+    All the tests have failed, since we have serial numbers from a different network in our contract SNs list at the beginning of `lab9b_script.py` file.
     ```python
     contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
     ```
-1. Open the file `task7_labpyats.py` in Nano editor.
+1. Open the file `lab9b_script.py` in Nano editor.
     ```shell
-    nano task7_labpyats.py
+    nano lab9b_script.py
     ```
 1. Replace the serial numbers in the list `contract_sn` with SNs from our testbed's equipment.
 
-1. When you finish, save changes to file `task7_labpyats.py`. By pressing:
+1. When you finish, save changes to file `lab9b_script.py`. By pressing:
 
     `Ctrl + O`
 
-    File Name to Write: `task7_labpyats.py`
+    File Name to Write: `lab9b_script.py`
 
     Hit `[Enter]`
 
     **NOTE:** Correct SNs from testbed can obtained also from previous script's output:
     ```shell
     2020-01-23T13:20:24: %AETEST-ERROR:Failed reason: 9R93K6PAVJ4 is not covered by contract
-    <...>
+    ...
     2020-01-23T13:20:25: %AETEST-ERROR:Failed reason: 9317C3CB6EE is not covered by contract
-    <...>
+    ...
     2020-01-23T13:20:26: %AETEST-ERROR:Failed reason: 9PG64ESO0IB is not covered by contract
     ```
 1. Еxecute the changed test script once again:
     ```shell
-    python task7_labpyats.py --testbed testbed.yaml
+    python lab9b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
     Now all the testcases should succeed:
 
@@ -1541,7 +1553,7 @@ High-level logic of the test will be as follows:
 
 
 
-## Module 8.  Verify the Routing Information using Parsers and pyATS Learn
+## Lab 9c.  Verify the Routing Information using Parsers and pyATS Learn
 
 **Objectives:** In this test case, we have the list of critical routes (usually this is a device's loopback interface) and we must check that these loopbacks are installed in the routing information base (RIB) of all the devices in the testbed.
 
@@ -1558,6 +1570,8 @@ High-level logic of the test will be as follows:
     cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab9c
     ```
 
 1.  Let's connect to the pyATS shell and check our idea.
@@ -1597,7 +1611,7 @@ High-level logic of the test will be as follows:
                                                                              'route': '10.0.0.13/32',
                                                                              'source_protocol': 'local',
                                                                              'source_protocol_codes': 'L'},
-    <...>
+    ...
     ```
     Now we understand that RIB routes for `csr1000v-1` are stored under the following path:
     ```python
@@ -1611,9 +1625,9 @@ High-level logic of the test will be as follows:
 
     `exit()`
 
-1.  Open the file `task8_labpyats.py` in Nano editor.
+1.  Open the file `lab9c_script.py` in Nano editor.
     ```shell
-    nano task8_labpyats.py
+    nano lab9c_script.py
     ```
 1.  Review the content of `routes` testcase, note that we use the path to routes in RIB from the previous step to get the routing information. First we'll get a snapshot of the `routing` feature.
 
@@ -1660,22 +1674,22 @@ High-level logic of the test will be as follows:
 
     ![](./Lab_Guide-images/media/image32.png)
 
-1. When you finish, save changes to file `task8_labpyats.py`. By pressing
+1. When you finish, save changes to file `lab9c_script.py`. By pressing
     ```
     Ctrl + O
-    File Name to Write: task8_labpyats.py
+    File Name to Write: lab9c_script.py
     Hit [Enter]
     Ctrl + X
     ```
 1. Execute the test script and check the results section:
     ```shell
-    python task8_labpyats.py --testbed testbed.yaml
+    python lab9c_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
     ![](./Lab_Guide-images/media/image33.png)
 
 
 
-## Module 9.  Run PING to Verify Reachability
+## Lab 9d.  Run PING to Verify Reachability
 
 **Objectives:** In this testcase we must test reachability between devices (`nx-osv-1` and `csr1000v-1`), using the ping command.
 
@@ -1686,19 +1700,46 @@ High-level logic of the test will be as follows:
 - Collect IP addresses from both ends of these links.
 - Run the ping commands from nx-osv-1 for IP addresses, discovered in the previous step.
 
+For this lab pyATS requires the knowledge of network topology in the testbed YAML file. The Testbed YAML file for pyATS has been pre-created for this lab and is named `testbed-withTopology.yaml`.  
+The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the addition of the `topology` section.
+
 ### Steps
+1.  Examine the `topology` section of `testbed-withTopology.yaml` file.
+    ```shell
+    cat ~/pyats-lab/testbed-withTopology.yaml
+    ```
+
+    ```yaml
+    ...
+    topology:
+        cat8000v-1:
+            interfaces:
+                GigabitEthernet2:
+                    ipv4: 10.0.0.5/30
+                    link: cat8000v-1-to-nx-osv-1
+                    type: ethernet
+                GigabitEthernet3:
+                    ipv4: 10.0.0.9/30
+                    link: cat8000v-1-to-nx-osv-1#1
+                    type: ethernet
+                GigabitEthernet1:
+                    ipv4: 192.168.1.202/24
+                    link: flat
+                    type: ethernet
+    ```
+
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
 
-    cd ~/pyats-lab/task9
+    cd ~/pyats-lab/lab9d
     ```
 
 1.  Let's connect to pyATS shell and check our idea:
     ```shell
-    pyats shell --testbed-file testbed-withTopology.yaml
+    pyats shell --testbed-file ~/pyats-lab/testbed-withTopology.yaml
     ```
 1.  Input the following code into pyATS shell:
     ```python
@@ -1769,9 +1810,9 @@ High-level logic of the test will be as follows:
 
     `exit()`
 
-1.  Open the file `task9_labpyats.py` in Nano editor:
+1.  Open the file `lab9d_script.py` in Nano editor:
     ```shell
-    nano task9_labpyats.py
+    nano lab9d_script.py
     ```
 1.  Review the content of the `PingTestcase` test case, look at the `def setup(self)` function. Code in this function follows the logic used in the previous step:
 
@@ -1814,7 +1855,7 @@ High-level logic of the test will be as follows:
 
     try:
         result = nx.ping(dest_ip)
-    <...>
+    ...
     else:
         m = re.search(r"(?P<rate>\d+)\.\d+% packet loss", result)
         loss_rate = m.group('rate')
@@ -1830,7 +1871,7 @@ High-level logic of the test will be as follows:
 
 1. Execute the created test script and check the `results` section; all pings should succeed:
     ```shell
-    python task9_labpyats.py --testbed testbed.yaml
+    python lab9d_script.py --testbed ~/pyats-lab/testbed-withTopology.yaml
     ```
     ![Passed Tests Output](./Lab_Guide-images/media/image39.png)
 
@@ -1850,9 +1891,9 @@ To use `pyats run job`, a special file "job file" (written in Python) should be 
 
 **A job file looks as shown below:**
 
-`<test_name1>` - specifies the path in the system to the Python file with the first list of tests (for example `task8_labpyats.py`).
+`<test_name1>` - specifies the path in the system to the Python file with the first list of tests (for example `lab9c_script.py`).
 
-`<test_name2>` - specifies the path to the Python file with the second list of tests (for example `task9_labpyats.py`).
+`<test_name2>` - specifies the path to the Python file with the second list of tests (for example `lab9d_script.py`).
 
 The method `run` from the imported library `ats.easypy` instructs the system to run tests in sequence.
 ```python
