@@ -54,10 +54,7 @@ def main():
     output_filename = 'inventory_outputs.txt'
     open(output_filename, 'w').close()
 
-    dir_name = 'gathered_commands'
-
     collect_device_commands(testbed, 'show inventory' , output_filename)
-
 
 if __name__ == '__main__':
     main()

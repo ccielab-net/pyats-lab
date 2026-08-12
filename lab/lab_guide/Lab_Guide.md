@@ -634,6 +634,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
 
 
+### So far no Python programming is required. If you plan to just send pyATS commands in terminal or in bash scripts, or you just want to create some relatively basic test cases using pyATS Bltiz, then you have learn how to do it. If you don't want to write Python program then that is it. But if you need to do more elaborate automation and tests then using pyATS Python is the best solution. Continue and we will learn how to use pyATS in Python.
 
 
 ## Module 6.  Learn pyATS Python Interactive Shell
@@ -1023,6 +1024,15 @@ The following pyATS methods would be used in this scenario:
     ```shell
     python lab7_script.py
     ```
+
+    ```shell
+    2026-08-12 21:03:23,200 - lab7_script.py - INFO - filename: /home/student/pyats-lab/lab7/inventory_outputs.txt
+    2026-08-12 21:03:23,200 - lab7_script.py - INFO - Starting to collect output of the commands
+    2026-08-12 21:03:27,320 - lab7_script.py - INFO - Connected ok: cat8000v-1
+    2026-08-12 21:03:31,664 - lab7_script.py - INFO - Connected ok: csr1000v-1
+    2026-08-12 21:03:35,231 - lab7_script.py - INFO - Connected ok: nx-osv-1
+    ```
+
 1.  Check that there is a new file created: `inventory_outputs.txt`. Check
     the time when it was created.
     ```shell
@@ -1036,7 +1046,35 @@ The following pyATS methods would be used in this scenario:
     ```shell
     cat inventory_outputs.txt
     ```
+    ```shell
+    NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"
+    PID: C8000V            , VID: V00  , SN: 9AK7JLNQ6YB
 
+    NAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"
+    PID: C8000V            , VID: V00  , SN: JAB1303001C
+
+    NAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"
+    PID: C8000V            , VID:      , SN:
+    ####
+    NAME: "Chassis", DESCR: "Cisco CSR1000V Chassis"
+    PID: CSR1000V          , VID: V00  , SN: 9A7C5KL6QN2
+
+    NAME: "module R0", DESCR: "Cisco CSR1000V Route Processor"
+    PID: CSR1000V          , VID: V00  , SN: JAB1303001C
+
+    NAME: "module F0", DESCR: "Cisco CSR1000V Embedded Services Processor"
+    PID: CSR1000V          , VID:      , SN:
+    ####
+    NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
+    PID: N9K-C9300v          ,  VID:     ,  SN: 9QYQF4KO37D          
+
+    NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-X9364v          ,  VID:     ,  SN: 9UB5A572WMV          
+
+    NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-vSUP            ,  VID:     ,  SN: 9ZWUO6GBKAN
+    ####
+    ```
 
 ## Module 5.  Write Python Test Script using pyATS AETest
 
