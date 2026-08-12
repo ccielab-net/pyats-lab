@@ -1,0 +1,34 @@
+# pyats run genie --testbed-file ../pyats_testbed.yaml --trigger-datafile blitz-trigger_datafile.yaml --trigger-uids "Pre_Snapshots" --devices csr1000v-1 cat8000v-1
+vars:
+  device1: csr1000v-1
+  device2: cat8000v-1
+
+Verify_OSPF_route:
+  source:
+    pkg: genie.libs.sdk
+    class: triggers.blitz.blitz.Blitz
+  test_sections:
+    - verify_ospf_neighborship:
+        - parallel:
+            - parse:
+                device: "%{vars.device1}"
+                command: show ip ospf neighbor
+                include:
+                  - contains_key_value("neighbors", "10.0.0.14")
+            - parse:
+                device: "%{vars.device2}"
+                command: show ip ospf neighbor
+                include:
+                  - contains_key_value("neighbors", "10.0.0.14")
+    - verify_advertised_ospf_routes:
+        - parallel:
+            - parse:
+                device: "%{vars.device1}"
+                command: show ip route
+                include:
+                  - contains_key_value("routes", "192.168.0.3/32").contains_key_value("source_protocol","ospf")
+            - parse:
+                device: "%{vars.device2}"
+                command: show ip route
+                include:
+                  - contains_key_value("routes", "192.168.0.1/32").contains_key_value("source_protocol","ospf")

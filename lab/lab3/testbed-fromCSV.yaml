@@ -1,0 +1,43 @@
+devices:
+  cat8000v-1:
+    connections:
+      cli:
+        ip: 192.168.1.202
+        protocol: ssh
+    credentials:
+      default:
+        password: '%ENV{PYATS_PASSWORD}'
+        username: '%ENV{PYATS_USERNAME}'
+      enable:
+        password: '%ENV{PYATS_PASSWORD}'
+    os: iosxe
+    platform: csr1000v
+    type: iosxe
+  csr1000v-1:
+    connections:
+      cli:
+        ip: 192.168.1.201
+        protocol: ssh
+    credentials:
+      default:
+        password: '%ENV{PYATS_PASSWORD}'
+        username: '%ENV{PYATS_USERNAME}'
+      enable:
+        password: '%ENV{PYATS_PASSWORD}'
+    os: iosxe
+    platform: csr1000v
+    type: iosxe
+  nx-osv-1:
+    connections:
+      cli:
+        ip: 192.168.1.203
+        protocol: ssh
+    credentials:
+      default:
+        password: '%ENV{PYATS_PASSWORD_NX}'
+        username: '%ENV{PYATS_USERNAME_NX}'
+      enable:
+        password: '%ENV{PYATS_PASSWORD_NX}'
+    os: nxos
+    platform: n9k
+    type: nxos

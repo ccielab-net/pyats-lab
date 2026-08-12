@@ -1,0 +1,4 @@
+hostname,ip,protocol,os,platform,username,password,enable_password
+cat8000v-1,192.168.1.202,ssh,iosxe,csr1000v,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+csr1000v-1,192.168.1.201,ssh,iosxe,csr1000v,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+nx-osv-1,192.168.1.203,ssh,nxos,n9k,%ENV{PYATS_USERNAME_NX},%ENV{PYATS_PASSWORD_NX},%ENV{PYATS_PASSWORD_NX}

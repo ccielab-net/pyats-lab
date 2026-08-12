@@ -1,0 +1,51 @@
+# pyats run genie --testbed-file ../testbed.yaml --trigger-datafile blitz-ShutNoShut.yaml --trigger-uids "ShutNoShut" --devices csr1000v-1
+
+ShutNoShut:
+  source:
+    pkg: genie.libs.sdk
+    class: triggers.blitz.blitz.Blitz
+  test_sections:
+    # 1. Establish pre-change baseline for OSPF
+    - check_ospf_baseline:
+        - parse:
+            device: csr1000v-1
+            command: show ip ospf neighbor
+
+    # 2. Administrative shutdown of the interface
+    - shut_interface:
+        - configure:
+            device: csr1000v-1
+            command: |
+              interface GigabitEthernet2
+              shutdown
+
+    # 3. Verify interface dropped and OSPF neighbor went down
+    - verify_down_state:
+        - execute:
+            device: csr1000v-1
+            command: show ip interface brief GigabitEthernet2
+        - parse:
+            device: csr1000v-1
+            command: show ip ospf neighbor
+
+    # 4. Recover the interface 
+    - no_shut_interface:
+        - configure:
+            device: csr1000v-1
+            command: |
+              interface GigabitEthernet2
+              no shutdown
+
+    # 5. Recover the interface 
+    - wait_for_recovery:
+        # Pause the test engine for x seconds here
+        - sleep:
+            sleep_time: 20
+
+    # 6. Verify FULL state
+    - verify_ospf_recovery:
+        - execute:
+            device: csr1000v-1
+            command: show ip ospf neighbor
+            include:
+                - 'FULL.* GigabitEthernet2'
