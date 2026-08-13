@@ -16,18 +16,20 @@ Upon successful completion of this lab, you will be able to:
 
 Throughout this lab you will work with and learn the following features and concepts:
 
-1.  pyATS testbed file
-1.  pyATS shell
-1.  Device.connect() and Device.execute() methods
-1.  pyATS test script structure
-1.  pyATS testcases
-1.  Logging in pyATS
-1.  pyATS Parse
-1.  pyATS Learn
-1.  find_links method to find all the links between devices.
-1. pyATS Run
-1. pyATS job file
-1. pyATS Log Viewer
+Module 1. Exploring the Lab Structure  
+Module 2. pyATS Installation and Setup  
+Module 3. Explore pyATS Testbed File  
+Module 4. Observe pyATS Capabilities using pyATS CLI command  
+Module 5. Using low-code pyATS Blitz  
+Module 6. Learn pyATS Python Interactive Shell  
+Module 7. Using pyATS in Python Script  
+Module 8. Write Python Test Script using pyATS AETest  
+Module 9. pyATS Python script testcases  
+Module 10. Show the Results of Tests in a Browser  
+Module 11. Useful pyATS Libriaries  
+Module 12. pyATS Device Configuration  
+Module 13. pyATS Mock Devices and Simulation  
+Module 14. Integrate with Jinja2 Template  
 
 
 # Get Started
@@ -36,7 +38,7 @@ Throughout this lab you will work with and learn the following features and conc
 
 **Objectives:** Understand the tools used in the lab and the lab's structure.
 
-This lab includes a CML server on which simulation of the lab network will be running.
+This lab includes a Cisco Modeling Labs (CML) server on which simulation of the lab network will be running.
 
 All lab tasks will be done from the jumpbox (a Ubuntu machine).
 
@@ -53,76 +55,26 @@ All lab tasks will be done from the jumpbox (a Ubuntu machine).
 | cat8000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.202       | SSH             |
 | nx-osv-1     | Username: admin<br>Password: admin       | 192.168.1.203       | SSH             |
 
-## Files used in the lab
+## Files and Folders used in the lab
 
 ```
-student@jumpbox:~/pyats-lab$  tree -L 2 ~/pyats-lab/
-/home/student/pyats-lab/
-├── __pycache__
-│   ├── task10_runtestsjob.cpython-312.pyc
-│   ├── task21_labpyats.cpython-312.pyc
-│   ├── task23_labpyats.cpython-312.pyc
-│   ├── task25_labpyats.cpython-312.pyc
-│   └── task9_labpyats.cpython-312.pyc
-├── demo
-│   └── nx-osv-1
-├── devices.csv
+pyats-lab/
+├── lab11b
+├── lab12
+├── lab13
+├── lab14
+├── lab3
+├── lab5
+├── lab7
+├── lab8
+├── lab9a
+├── lab9b
+├── lab9c
+├── lab9d
 ├── lab_guide
-│   ├── Lab_Guide-CiscoLive-images
-│   ├── Lab_Guide-CiscoLive.md
-│   ├── Lab_Guide-images
-│   ├── Lab_Guide.html
-│   └── Lab_Guide.md
-├── mock
-│   └── nx-osv-1
-├── mock-nx-osv-1
-│   └── device.yaml
-├── mock-replay
-│   ├── connection_nx-osv-1.txt
-│   ├── nx-osv-1_show-inventory_console.txt
-│   └── nx-osv-1_show-inventory_parsed.txt
-├── nxos
-│   └── mock_device.yaml
-├── pyats
-│   ├── bin
-│   ├── include
-│   ├── lib
-│   ├── lib64 -> lib
-│   └── pyvenv.cfg
-├── pyats_testbed-byCML.yaml
-├── pyats_testbed.yaml
-├── lab10_runtestsjob.py
-├── task21_labpyats.py
-├── task22_labpyats.py
-├── task23_labpyats.py
-├── task24
-│   ├── blitz-Shut_OSPF_Interface.yaml
-│   └── blitz-verify_OSPF_route.yaml
-├── task25-mock_testbed.yaml
-├── task25_labpyats.py
-├── task26-devices.csv
-├── task27
-│   ├── config_intf.py
-│   ├── interface_config.j2
-│   └── interfaces.yaml
-├── lab7_script.py
-├── task5_labpyats.py
-├── task61_labpyats.py
-├── task62_labpyats.py
-├── task7_labpyats.py
-├── lab9c_script.py
-├── lab9d_script.py
-├── tasktree
-├── testBlitz
-│   ├── testBlitz.py
-│   ├── testBlitz_data.yaml
-│   └── testBlitz_job.py
-├── testbed-devices.yaml
-├── testbed.yaml
-└── working
-    ├── connection_nx-osv-1.txt
-    ├── ospf_nxos_nx-osv-1_console.txt
-    └── ospf_nxos_nx-osv-1_ops.txt
+│   └── Lab_Guide.html
+├── testbed-withTopology.yaml
+└── testbed.yaml
 ```
 
 ## Module 2. pyATS Installation and Setup
@@ -135,6 +87,7 @@ student@jumpbox:~/pyats-lab$  tree -L 2 ~/pyats-lab/
 
     ```shell
     ssh student@10.10.10.27  # jumpbox ext IP
+    student@10.10.10.27's password: <use password in Equipment Details>
     student@jumpbox:~$ 
     ```
 
@@ -164,20 +117,22 @@ student@jumpbox:~/pyats-lab$  tree -L 2 ~/pyats-lab/
     (pyats) student@jumpbox:~/pyats-lab$ 
     ```
 
-1. Install pyATS inside virtual environment.
+1.  Install pyATS inside virtual environment.
 
     ```shell
     (pyats) student@jumpbox:~/pyats-lab$ pip install pyats[full]
     ```
 
-1. Verify pyATS is installed successfully.
+1.  Verify pyATS is installed successfully.
 
     ```shell
     (pyats) student@jumpbox:~/pyats-lab$ pyats version check
     You are currently running pyATS version: 26.6
     ```
 
-## Module 3.  Explore pyATS Testbed File
+1.  Hereafter, we will omit the prompt `(pyats) student@jumpbox:~/pyats-lab$` in the Steps.
+
+## Module 3. Explore pyATS Testbed File
 
 **Objectives:** In this module we will explore pyATS testbed file used in the lab.
 
@@ -189,13 +144,13 @@ This information is stored in pyATS testbed file in YAML format.
 
 The Testbed YAML file for pyATS has been pre-created for this lab and is named `testbed.yaml`.
 
-1.  Change to the directory that contains the lab files:
+1.  Goto the directory that contains the lab files:
     ```shell
     cd ~/pyats-lab/
     ```
-1.  Open the pre-created `testbed.yaml` file in the Nano editor by entering the `nano testbed.yaml` command.
+1.  Examine the pre-created `testbed.yaml` file in the Nano editor by entering the `nano testbed.yaml` command.
     ```
-    nano testbed.yaml
+    cat testbed.yaml
     ```
 1.  The output of the command should contain the following:  
     **NOTE:**  
@@ -250,10 +205,6 @@ The Testbed YAML file for pyATS has been pre-created for this lab and is named `
                     port: 22
     ```
 
-1.  Exit Nano without saving, enter:
-
-    `Ctrl + X`
-
 1.  Create enviroment variables file `.env` for PYATS with credentials to access all devices are preconfigured. 
     ```shell
     cat <<EOF > ~/pyats-lab/.env
@@ -265,7 +216,7 @@ The Testbed YAML file for pyATS has been pre-created for this lab and is named `
     PYATS_AUTH_PASS_NX=admin
     EOF
     ```
-1.  Reads the `.env` file and turns all its listed variables into environment variables for your current terminal session.
+1.  Use the `export` command to read the `.env` file and turns all its listed variables into environment variables for your current terminal session.
     ```shell
     export $(cat ~/pyats-lab/.env | xargs)
     ```
@@ -281,7 +232,7 @@ The Testbed YAML file for pyATS has been pre-created for this lab and is named `
 
 ## Lab 3. Create Testbed from CSV using `pyats create testbed` utility
 
-In practice, for many devices you would not want to create testbed manually. But you may be able to generate a list of devices in CSV format from other inventory software or excel spreadsheet. You can convert CSV devices to pyATS testbed by doing this.
+In practice, for many devices you would not want to create testbed manually. But you may be able to generate a list of devices in CSV format from other inventory software or excel spreadsheet. You can then convert CSV devices to pyATS testbed by doing this.
 
 ### Steps
 
@@ -314,9 +265,11 @@ In practice, for many devices you would not want to create testbed manually. But
     This is for illurastration only and we will NOT be using this `testbed-fromCSV.yaml` for the rest of the course.
 
     ```shell
-
+    cat testbed-fromCSV.yaml
+    ```
+    ```shell
     """
-    This is for illustration only. We will not use this for the rest of the course.
+    This 'testbed-fromCSV.yaml' is for illustration only. We will not use this for the rest of the course.
     """
 
     devices:
@@ -366,7 +319,7 @@ In practice, for many devices you would not want to create testbed manually. But
 
 
 
-## Module 4.  Observe pyATS Capabilities using pyATS CLI command
+## Module 4. Observe pyATS Capabilities using pyATS CLI command
 
 **Objectives:** In this module, we will illustrate the pyATS Capabilities using pyATS CLI commands `parse`, `learn`, and `diff` commands can be run right from Linux Shell. You can start using PyATS CLI command without coding skills.
 
@@ -639,7 +592,7 @@ In practice, for many devices you would not want to create testbed manually. But
 ### So far no Python programming is required. If you plan to just send pyATS commands in terminal or in bash scripts, or you just want to create some relatively basic test cases using pyATS Bltiz, then you have learn how to do it. If you don't want to write Python program then that is it. But if you need to do more elaborate automation and tests then using pyATS Python is the best solution. Continue and we will learn how to use pyATS in Python.
 
 
-## Module 6.  Learn pyATS Python Interactive Shell
+## Module 6. Learn pyATS Python Interactive Shell
 
 **Objectives:** In this module, we will illustrate the pyATS Capabilities using pyATS Python Interactive Shell. This can help understanding how to develop Python script using pyATS libraries.
 
@@ -867,7 +820,7 @@ The following pyATS methods would be used in this scenario:
 
 
 
-## Module 7.  Using pyATS in Python Script
+## Module 7. Using pyATS in Python Script
 
 **Objectives:** In this module, we will use the knowledge we have gained from the previous module to write a script that collects `show inventory` command from each device in the testbed. The output of this command will be saved in the file `inventory_outputs.txt` created by the script `lab7_script.py`.
 
@@ -1080,7 +1033,7 @@ The following pyATS methods would be used in this scenario:
     ####
     ```
 
-## Module 8.  Write Python Test Script using pyATS AETest
+## Module 8. Write Python Test Script using pyATS AETest
 
 **Objectives:** Now let's write our first test script on Python using the pyATS library. Our test script will connect to all the devices in the testbed and print the results of the connection. If the connections to all the devices are successful, then the test will pass, else it will fail. Using this simple test script, we will learn the structure of the pyATS test script file.
 
