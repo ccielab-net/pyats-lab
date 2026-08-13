@@ -2085,7 +2085,7 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
     Dq(out).contains('Chassis').get_values('serial_number')
     ```
 
-## lab 11b. pyATS Pcall (Parallel Call)
+## Lab 11b. pyATS Pcall (Parallel Call)
 
 pyATS Pcall is a multiprocessing utility within the pyATS framework designed to run multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, tracking, and result aggregation behind a clean interface.
 
@@ -2100,6 +2100,8 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
 * `pcall(func, c_list=[...])`: The main execution function that accepts the target function and a list of arguments to distribute.
 * `ikwargs`: A dictionary used to pass unique arguments to each specific parallel worker (e.g., individual device objects).
 * `gkwargs`: A dictionary used to pass global, shared arguments to all workers simultaneously (e.g., the same command to run everywhere).
+
+### Steps
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -2130,7 +2132,72 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     python lab11b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
 
-## Module 23. pyATS device configuration
+## Module 23. pyATS Device Configuration
+**Objectives:** In this module we will demontrate how to make multiple devices configuration changes.
+
+## Lab 23. pyATS device configuration
+
+### Steps
+
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab12
+    ```
+
+1.  Examine the file `lab12_script.py`.
+    ```python
+    cat lab12_script.py 
+
+    import argparse
+    from genie.testbed import load
+    from pyats.async_ import pcall
+
+    # 1. Parse the command line --testbed flag
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--testbed', dest='testbed_file', required=True, help='Path to testbed YAML')
+    args = parser.parse_args()
+
+    # 2. Dynamically load the testbed file from the flag input
+    testbed = load(args.testbed_file)
+
+    # 3. Define the configuration commands
+    config_commands = """
+    interface GigabitEthernet1
+    description configured via pyATS Automation
+    """
+
+    def config_device(device):
+        # Connect to the device
+        device.connect(init=['cli'], log_stdout=False)
+
+        # Push the configuration
+        if device.os == 'iosxe':
+            try:
+                device.configure(config_commands)
+                print(f"Description applied successfully on {device.name}.")
+            except SubCommandFailure as e:
+                print(f"Configuration failed: {e}")
+
+    # 4. Call devices concurrently using pcall
+    devices = list(testbed.devices.values())
+    pcall(config_device, device=devices)
+    ```
+    
+1.  Run the script and observe.
+    ```shell
+    python lab12_script.py --testbed ~/pyats-lab/testbed.yaml
+    ```
+    ```shell
+    Description applied successfully on csr1000v-1.
+    Description applied successfully on cat8000v-1.
+    ```
+
+
+
 
 ## Module 25. pyATS Mock Devices and Simulation
 
