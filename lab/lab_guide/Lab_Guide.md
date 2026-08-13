@@ -205,17 +205,19 @@ The Testbed YAML file for pyATS has been pre-created for this lab and is named `
                     port: 22
     ```
 
-1.  Create enviroment variables file `.env` for PYATS with credentials to access all devices are preconfigured. 
+1.  Examine the pre-created enviroment variables file `.env` for PYATS with credentials to access all devices. 
     ```shell
-    cat <<EOF > ~/pyats-lab/.env
+    cat ~/pyats-lab/.env
+    ```
+    ```shell
     PYATS_USERNAME=cisco
     PYATS_PASSWORD=cisco
     PYATS_AUTH_PASS=cisco
     PYATS_USERNAME_NX=admin
     PYATS_PASSWORD_NX=admin
     PYATS_AUTH_PASS_NX=admin
-    EOF
     ```
+    
 1.  Use the `export` command to read the `.env` file and turns all its listed variables into environment variables for your current terminal session.
     ```shell
     export $(cat ~/pyats-lab/.env | xargs)
