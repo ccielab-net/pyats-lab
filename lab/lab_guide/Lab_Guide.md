@@ -91,7 +91,7 @@ student@jumpbox:~/pyats-lab$  tree -L 2 ~/pyats-lab/
 │   └── pyvenv.cfg
 ├── pyats_testbed-byCML.yaml
 ├── pyats_testbed.yaml
-├── task10_runtestsjob.py
+├── lab10_runtestsjob.py
 ├── task21_labpyats.py
 ├── task22_labpyats.py
 ├── task23_labpyats.py
@@ -1921,31 +1921,40 @@ Schematically, the process of `pyats run job` can be shown as follows:
 
 ### Steps
 
-Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_runtestsjob.py` has been pre-configured for this.
-
-1.  Open `runtestsjob.py` file in Nano and check it (the structure is in accordance with the one shown above).
-    ```shell
-    nano task10_runtestsjob.py
-    ```
-1.  Exit Nano without saving, pressing:
-
-    `Ctrl + X`
+Let's use `pyats job run` to execute tests from Task 9. PyATS job file `lab10_runtestsjob.py` has been pre-configured for this.
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab10
     ```
+
+1.  Open `runtestsjob.py` file in Nano and check it (the structure is in accordance with the one shown above).
+    ```shell
+    nano lab10_runtestsjob.py
+    ```
+1.  Exit Nano without saving, pressing:
+
+    `Ctrl + X`
 
 1.  Execute the pyATS job file with the `pyats run job` command:
     ```shell
-    pyats run job task10_runtestsjob.py
+    pyats run job lab10_runtestsjob.py
     ```
+
 1.  After completion of the job, check the results:
     ```shell
     pyats logs view
     ```
+    -or-  
+    To allow external computer browser to access on specific port
+    ```shell
+    pyats logs view --host 0.0.0.0 --port 8080
+    ```
+
 1.  A browser would be opened to show the last jobs run.
 
     Don't close Linux shell, otherwise, it will stop the local pyATS web server.
@@ -1979,9 +1988,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `task10_r
 
     To test this option, follow the next steps.
 
-1.  Maximize Linux shell.
-
-    Stop running pyATS web server:
+1.  Stop running pyATS web server:
 
     `Ctrl + C`
 
@@ -2003,13 +2010,127 @@ You might also check the official documentation for the details at this site:
 
 <https://pubhub.devnetcloud.com/media/pyats/docs/cli/pyats_run.html#pyats-run-job>
 
-![](./Lab_Guide-images/media/image44.png)
 
-Josh is happy now, since he know how to demonstrate test results.
+## Module 11. Useful pyATS Libriaries
 
-## Module 21. Useful pyATS Libriaries Dq
+**Objectives:** In this moudle we will learn some useful functions provided by pyATS.
 
-## Module 22. Useful pyATS Libriaries Pcall
+## Lab 11a. pyATS Dq (Dictionary Query)
+
+pyATS Dq is a utility within Cisco's Genie library designed to simplify data extraction from deeply nested Python dictionaries or JSON structures. It replaces complex, error-prone manual loops with a fluid, chained query interface.
+
+## Key Capabilities
+
+* **Chained Operations:** Combine multiple filter operations sequentially to drill down into parsed data structure layers.
+* **Declarative Syntax:** Eliminate multi-level `for` loops and `try-except` blocks by declaring exactly what keys or values you need.
+* **Flexible Extraction:** Retrieve targeted keys, absolute values, or entire filtered sub-dictionaries from any depth automatically.
+
+## Quick Syntax Reference
+
+* `Dq(data)`: Initializes the query engine with your dictionary structure.
+* `.contains('key_name')`: Filters the dataset down to paths including the specified key.
+* `.req_to_req('key', 'value')`: Limits results to objects where a key precisely matches a specific requirement.
+* `.get_keys()`: Returns the list of top-level keys matching the criteria.
+* `.get_values('key_name')`: Extracts all values assigned to the target key across the structure.
+
+## Steps
+
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+    ```
+
+1.  Let's connect to pyATS shell and check our idea:
+    ```shell
+    pyats shell --testbed-file ~/pyats-lab/testbed-withTopology.yaml
+    ```
+
+1.  Input the following code into pyATS shell:
+    ```python
+    nx = testbed.devices['nx-osv-1']
+    nx.connect()
+    ```
+
+1.  Get the `show inventory` parsed data.
+    ```python
+    nx.parse('show inventory')
+
+    from pprint import pprint
+    pprint(out)
+    {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
+                            'pid': 'N9K-C9300v',
+                            'serial_number': '9QYQF4KO37D',
+                            'slot': 'None'},
+                'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                            'pid': 'N9K-X9364v',
+                            'serial_number': '9UB5A572WMV',
+                            'slot': '1'},
+                'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                            'pid': 'N9K-vSUP',
+                            'serial_number': '9ZWUO6GBKAN',
+                            'slot': '27'}}}
+    ```
+
+1.  If we were to get the `Chassis` `serial_number`, normally we will do this.  
+    It is tedious and you need to hardcode or know ahead of time the chain of key names to reach the desired value.
+    ```python
+    out['name']['Chassis']['serial_number']
+    ```
+
+1.  But using Dq it can be done easier.
+    ```python
+    from genie.utils import Dq
+    Dq(out).contains('Chassis').get_values('serial_number')
+    ```
+
+## lab 11b. pyATS Pcall (Parallel Call)
+
+pyATS Pcall is a multiprocessing utility within the pyATS framework designed to run multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, tracking, and result aggregation behind a clean interface.
+
+## Key Capabilities
+
+* **True Concurrency:** Executes repetitive automation tasks (like configuration pushes or state verification) across dozens of network devices at the exact same time.
+* **Simplified Multiprocessing:** Eliminates the need to write boilerplate code using Python's native `multiprocess` or `threading` libraries.
+* **Aggregated Results:** Automatically collects, organizes, and returns the execution outputs from all parallel workers back to the main script.
+
+## Quick Syntax Reference
+
+* `pcall(func, c_list=[...])`: The main execution function that accepts the target function and a list of arguments to distribute.
+* `ikwargs`: A dictionary used to pass unique arguments to each specific parallel worker (e.g., individual device objects).
+* `gkwargs`: A dictionary used to pass global, shared arguments to all workers simultaneously (e.g., the same command to run everywhere).
+
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab11b
+    ```
+
+1.  Examine file `lab11b_script.py`. See the code on how to run through all devices in parallel verses running through each sequentially 
+
+    ```python
+    from pyats.async_ import pcall
+
+    # 4a. Run throught each device sequentially
+    #arguments = {'cmd': ['show clock']}
+    #for device in devices:
+    #    run_command(device, **arguments)
+
+    # 4b. Run through all devices in parallel
+    arguments = {'cmd': ['show clock'] * len(devices) }
+    pcall(run_command, device=devices, _max_workers=2, **arguments)
+    ```
+
+1.  Run the script and observe the outputs from each device are in parallel.
+    ```shell
+    python lab11b_script.py --testbed ~/pyats-lab/testbed.yaml
+    ```
+
+## Module 23. pyATS device configuration
 
 ## Module 25. pyATS Mock Devices and Simulation
 
@@ -2107,7 +2228,7 @@ Make configuration change using Jinja2 template
 
 # Conclusion
 
-You and Josh have learned how to build your automated tests using the pyATS framework.
+You have learned how to build your automated tests using the pyATS framework.
 
 These tools provide a wide variety of opportunities, and it's not hard to start using them.
 
@@ -2119,9 +2240,4 @@ The main points we wanted to emphasize in this lab include:
 - It's easy to implement automation in your network, with little to no programming experience.
 - pyATS is a rather simple and extensible framework for automation.
 
-![](./Lab_Guide-images/media/image63.png)
-
-Now Josh feels calmer, more cheerful and tomorrow he would have had time for a cup of coffee.
-
-Hope you have enjoyed our lab and will be happy too! Thank you for your attention.
 
