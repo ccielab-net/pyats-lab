@@ -491,10 +491,12 @@ nodes:
           - LAB_FOLDER=/home/student/pyats-lab
           - git clone https://$GITHUB_TOKEN@github.com/ccielab-net/pyats-lab.git $LAB_FOLDER
           - rm -rf $LAB_FOLDER/tf  # don't need terraform
-          - rm $LAB_FOLDER/README.md  # don't need this
+          - rm $LAB_FOLDER/README.md # don't need this
+          - rm $LAB_FOLDER/lab_guide/Lab_Guide.md # don't need this
+          - rm -rf $LAB_FOLDER/.git* # don't need git
           - mv $LAB_FOLDER/lab/* $LAB_FOLDER; rm -rf $LAB_FOLDER/lab  # mv the lab folder
           - chown -R student:student $LAB_FOLDER
-          - apt install -y python3-venv
+          - apt install -y python3-venv tree
     cpu_limit: null
     cpus: null
     data_volume: null
