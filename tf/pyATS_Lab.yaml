@@ -493,7 +493,8 @@ nodes:
           - rm -rf $LAB_FOLDER/tf  # don't need terraform
           - rm $LAB_FOLDER/README.md # don't need this
           - rm -rf $LAB_FOLDER/.git* # don't need git
-          - mv $LAB_FOLDER/lab/{.,}* $LAB_FOLDER; rm -rf $LAB_FOLDER/lab  # mv the lab folder
+          - mv $LAB_FOLDER/lab/.env $LAB_FOLDER  # mv .env explicitly to lab folder
+          - mv $LAB_FOLDER/lab/* $LAB_FOLDER; rm -rf $LAB_FOLDER/lab  # mv the lab folder
           - rm $LAB_FOLDER/lab_guide/Lab_Guide.md # don't need this
           - rm $LAB_FOLDER/lab4/.git* # don't need git
           - chown -R student:student $LAB_FOLDER
