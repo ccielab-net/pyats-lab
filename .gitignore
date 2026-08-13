@@ -21,6 +21,7 @@ terraform.rc
 
 # Ignore env files
 .env*
+!lab/.env
 
 # Ignore backup files
 *.bk*
