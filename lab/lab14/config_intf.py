@@ -3,7 +3,7 @@ from jinja2 import Environment, FileSystemLoader
 from pyats.topology import loader
 
 # 1. Load the pyATS testbed and connect to the router
-testbed = loader.load('../pyats_testbed.yaml')
+testbed = loader.load('../testbed.yaml')
 device = testbed.devices['csr1000v-1']
 device.connect()
 
