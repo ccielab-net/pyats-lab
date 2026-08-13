@@ -1,0 +1,17 @@
+testbed:
+    name: My Fake Testbed
+
+devices:
+    nx-osv-1:
+        type: switch
+        os: nxos
+        connections:
+            console:
+                command: mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1  --state execute
+                protocol: mock
+                arguments:
+                  init_exec_commands:
+                    - term length 0
+                    - term width 0
+                  init_config_commands:
+                    - line console 0

@@ -2132,7 +2132,7 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     python lab11b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
 
-## Module 23. pyATS Device Configuration
+## Module 12. pyATS Device Configuration
 **Objectives:** In this module we will demontrate how to make multiple devices configuration changes.
 
 ## Lab 23. pyATS device configuration
@@ -2186,7 +2186,7 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     devices = list(testbed.devices.values())
     pcall(config_device, device=devices)
     ```
-    
+
 1.  Run the script and observe.
     ```shell
     python lab12_script.py --testbed ~/pyats-lab/testbed.yaml
@@ -2199,46 +2199,116 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
 
 
 
-## Module 25. pyATS Mock Devices and Simulation
+## Module 13. pyATS Mock Devices and Simulation
 
-Device Record
-```shell
-pyats learn all --devices nx-osv-1 --testbed-file testbed.yaml --record mock
-python -m unicon.playback.mock --recorded-data mock/nx-osv-1 --output mock-nx-osv-1/device.yaml
-```
+##Objectives:## In the module, we will learn about the pyATS Mock tool. The command `mock_device_cli` is a tool in Cisco's pyATS framework. It lets you simulate network device command-line interfaces. You can run tests without real hardware or live network labs.
 
-Device Replay
-```shell
-pyats parse "show inventory" --testbed-file testbed.yaml --output mock-replay --device nx-osv-1 --replay mock
-```
+## Lab 13. pyATS Mock features
 
-```shell
-pyats shell --devices nx-osv-1 --testbed-file testbed.yaml --testbed-file task25-mock_testbed.yaml
-```
+Create a mock device data.
 
-```python
-testbed.devices
-nx = testbed.devices['nx-osv-1']
-nx.connect()
-nx.execute('show inventory')
-```
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
 
-Device Simulation
-```shell
-mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1 --state connect
+    cd ~/pyats-lab/lab13
+    ```
 
-Trying mock_device ...
-Connected to mock_device.
-Escape character is '^]'.
+1.  Have pyats `learn` and `record` everything it can on the device `nx-osv-1`
+    ```shell
+    pyats learn all --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
+    ```
+    ```shell
+    Learning '['acl', 'arp', 'bgp', 'device', 'dot1x', 'eigrp', 'fdb', 'hsrp', 'igmp', 'interface', 'isis', 'lag', 'lisp', 'lldp', 'management', 'mcast', 'mld', 'msdp', 'nd', 'ntp', 'ospf', 'pim', 'platform', 'prefix_list', 'rip', 'route_policy', 'routing', 'static_routing', 'stp', 'terminal', 'utils', 'vlan', 'vrf', 'vxlan', 'config']' on devices '['nx-osv-1']'
+    ```
 
-switch#show running-config
+1.  Create a mock device using `pyats` `record`.
+    ```shell
+    python -m unicon.playback.mock --recorded-data mock/nx-osv-1 --output mock-nx-osv-1/device.yaml
+    ```
 
-```
+1.  Examine the recorded data in the mock device
+    ```shell
+    nano mock-nx-osv-1/device.yaml
+    ```
+
+Now the mock device is ready to use for regular `pyats` purpose.
+
+Use `pyats` cli command
+
+1.  Use `pyats parse` command on a mock device using `pyats replay`.
+    ```shell
+    pyats parse "show inventory" --testbed-file ~/pyats-lab/testbed.yaml --output mock-replay --device nx-osv-1 --replay mock
+    ```
+
+Use `pyats` shell utility
+
+1.  To use `pyats shell` on the mock device. It require the following testbed
+
+    ```yaml
+    cat testbed-mock.yaml
+
+    testbed:
+        name: My Mock Testbed
+
+    devices:
+        nx-osv-1:
+            type: switch
+            os: nxos
+            connections:
+                console:
+                    command: mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1  --state execute
+                    protocol: mock
+                    arguments:
+                    init_exec_commands:
+                        - term length 0
+                        - term width 0
+                    init_config_commands:
+                        - line console 0
+    ```
+
+1.  Use `pyats shell` on the mock device
+    ```shell
+    pyats shell --devices nx-osv-1 --testbed-file testbed-mock.yaml
+    ```
+
+    ```python
+    testbed.devices
+    nx = testbed.devices['nx-osv-1']
+    nx.connect()
+    nx.execute('show inventory')
+    ```
+
+1.  Exit the pyATS shell using the `exit()` command.
+
+    `exit()`
+
+Simulate device console access (with limitation)
+
+1.  Device Simulation using the mock device data  
+    **Note:** There is limitation that you can only issue the commands listed `show ?` 
+    ```shell
+    mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1 --state connect
+    ```
+
+    ```shell
+    Trying mock_device ...
+    Connected to mock_device.
+    Escape character is '^]'.
+
+    switch#show running-config
+
+    ```
+
+1.  Exit with `Ctrl + D`
+
+     `Ctrl + D`
 
 
 
-
-## Module 27. Integrate with Jinja2 Template
+## Module 14. Integrate with Jinja2 Template
 Make configuration change using Jinja2 template
 
 ### Steps
