@@ -2140,6 +2140,10 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
     ['9KM7154WCUD']
     ```
 
+1.  Exit the pyATS shell using the `exit()` command.
+
+    `exit()`
+
 ## Lab 11b. pyATS Pcall (Parallel Call)
 
 pyATS Pcall is a multiprocessing utility within the pyATS framework designed to run multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, tracking, and result aggregation behind a clean interface.
@@ -2161,8 +2165,12 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     cd ~/pyats-lab/lab11b
     ```
 
-1.  Examine file `lab11b_script.py`. See the code on how to run through all devices in parallel verses running through each sequentially 
+1.  Examine file `lab11b_script.py`. 
 
+    ```shell
+    cat lab11b_script.py
+    ```
+    See the code on how to run through each sequentially using `for device in devices:` loop verses running through all devices in parallel using `pcall`.
     ```python
     from pyats.async_ import pcall
 
@@ -2182,7 +2190,13 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     ```
 
 ## Module 12. pyATS Device Configuration
-**Objectives:** In this module we will demontrate how to make multiple devices configuration changes.
+**Objectives:** In this module we will demontrate how to automate interface configuration changes on Cisco IOS-XE network devices using the **pyATS framework**. You will learn how to programmatically establish a CLI connection to a target device, safely verify its operating system, and push configuration commands to update an interface description. The script also includes basic structured error handling to catch and report configuration failures.
+
+### Key Learning Objectives
+* **Device Connectivity**: Initializing non-interactive CLI sessions using pyATS abstraction.
+* **OS Verification**: Executing conditional logic based on the device operating system type.
+* **Configuration Deployment**: Pushing multi-line configuration blocks directly to active interfaces.
+* **Error Handling**: Capturing and diagnosing execution errors using `SubCommandFailure`.
 
 ## Lab 23. pyATS device configuration
 
@@ -2198,9 +2212,10 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     ```
 
 1.  Examine the file `lab12_script.py`.
-    ```python
+    ```shell
     cat lab12_script.py 
-
+    ```
+    ```python
     import argparse
     from genie.testbed import load
     from pyats.async_ import pcall
@@ -2245,12 +2260,43 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     Description applied successfully on cat8000v-1.
     ```
 
+1.  Observe the changes made to the devices.
+    1.  Connect to CSR csr1000v-1:
+        ```
+        ssh cisco@192.168.1.201
+        ```
+        ```
+        show int description
+        Interface                      Status         Protocol Description
+        Gi1                            up             up       configured via pyATS Automation
+        ```
+        ```
+        exit
+        ```
+    1.  Connect to CSR cat8000v-1:
+        ```
+        ssh cisco@192.168.1.202
+        ```
+        ```
+        show int description
+        Interface                      Status         Protocol Description
+        Gi1                            up             up       configured via pyATS Automation
+        ```
+        ```
+        exit
+        ```
 
 
 
 ## Module 13. pyATS Mock Devices and Simulation
 
-##Objectives:## In the module, we will learn about the pyATS Mock tool. The command `mock_device_cli` is a tool in Cisco's pyATS framework. It lets you simulate network device command-line interfaces. You can run tests without real hardware or live network labs.
+**Objectives:** In the module, we will learn how to use the **pyATS Mocking and Playback features** to develop and test network automation scripts without access to live hardware. You will learn how to record real device responses, convert them into offline mockup files, and replay those responses locally using both the CLI parser and an interactive mock shell. This capability allows engineers to safely simulate network environments for training, development, and CI/CD pipelines.
+
+### Key Learning Objectives
+* **Session Recording**: Using `pyats learn` with the `--record` flag to capture real device interactions.
+* **Mock Database Creation**: Compiling recorded live session text into a replayable offline YAML device profile using `unicon.playback.mock`.
+* **Offline Parsing & Replay**: Executing parsing commands like `show inventory` completely offline against recorded data via the `--replay` flag.
+* **Interactive Mock Testing**: Launching standalone sandbox environments using `pyats shell` and `mock_device_cli` to test CLI interactions completely disconnected from the live network.
 
 ## Lab 13. pyATS Mock features
 
@@ -2265,7 +2311,7 @@ Create a mock device data.
     cd ~/pyats-lab/lab13
     ```
 
-1.  Have pyats `learn` and `record` everything it can on the device `nx-osv-1`
+1.  Have pyats `learn` and `record` everything it can on the device `nx-osv-1`, put raw interaction/recording log captured from a live network device in folder `mock`, and put the device outputs to folder `learn_all`.
     ```shell
     pyats learn all --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
     ```
@@ -2273,7 +2319,13 @@ Create a mock device data.
     Learning '['acl', 'arp', 'bgp', 'device', 'dot1x', 'eigrp', 'fdb', 'hsrp', 'igmp', 'interface', 'isis', 'lag', 'lisp', 'lldp', 'management', 'mcast', 'mld', 'msdp', 'nd', 'ntp', 'ospf', 'pim', 'platform', 'prefix_list', 'rip', 'route_policy', 'routing', 'static_routing', 'stp', 'terminal', 'utils', 'vlan', 'vrf', 'vxlan', 'config']' on devices '['nx-osv-1']'
     ```
 
-1.  Create a mock device using `pyats` `record`.
+1.  Observe the `recorded-data` folder `mock` for device `nx-osv-1`.
+    ```shell
+    ls mock
+    nx-osv-1
+    ```
+
+1.  Create a mock device profile using `unicon.playback.mock` from the input `recorded-data mock/nx-osv-1` and output to `mock-nx-osv-1/device.yaml`.
     ```shell
     python -m unicon.playback.mock --recorded-data mock/nx-osv-1 --output mock-nx-osv-1/device.yaml
     ```
@@ -2282,23 +2334,28 @@ Create a mock device data.
     ```shell
     nano mock-nx-osv-1/device.yaml
     ```
+    Exit from nano
+    `Ctrl + X`
 
 Now the mock device is ready to use for regular `pyats` purpose.
 
-Use `pyats` cli command
+Use `pyats` CLI command against the mock device.
 
-1.  Use `pyats parse` command on a mock device using `pyats replay`.
+1.  Use `pyats parse` command on a mock device using `--replay` flag to specify the mock device folder.  
+    Note that we specified `--device nx-osv-1` since we only have this device in the mock folder created.
     ```shell
-    pyats parse "show inventory" --testbed-file ~/pyats-lab/testbed.yaml --output mock-replay --device nx-osv-1 --replay mock
+    pyats parse "show inventory" --device nx-osv-1 --replay mock --testbed-file ~/pyats-lab/testbed.yaml --output mock_inventory 
     ```
 
 Use `pyats` shell utility
 
-1.  To use `pyats shell` on the mock device. It require the following testbed
+1.  To use `pyats shell` on the mock device. It require the following testbed YAML file.  
+    Pay attention to the `connections` section that describes that it is a mock device.
 
-    ```yaml
+    ```shell
     cat testbed-mock.yaml
-
+    ```
+    ```yaml
     testbed:
         name: My Mock Testbed
 
@@ -2318,10 +2375,12 @@ Use `pyats` shell utility
                         - line console 0
     ```
 
-1.  Use `pyats shell` on the mock device
+1.  Now we can use `pyats shell` on the mock device
     ```shell
     pyats shell --devices nx-osv-1 --testbed-file testbed-mock.yaml
     ```
+
+1.  Try these commands, it responses just like a real device.
 
     ```python
     testbed.devices
@@ -2337,7 +2396,7 @@ Use `pyats` shell utility
 Simulate device console access (with limitation)
 
 1.  Device Simulation using the mock device data  
-    **Note:** There is limitation that you can only issue the commands listed `show ?` 
+    **Note:** There is limitation that you can only issue the commands listed in `show ?` 
     ```shell
     mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1 --state connect
     ```
@@ -2346,6 +2405,8 @@ Simulate device console access (with limitation)
     Trying mock_device ...
     Connected to mock_device.
     Escape character is '^]'.
+
+    [Hit Enter again]
 
     switch#show running-config
 
@@ -2358,7 +2419,26 @@ Simulate device console access (with limitation)
 
 
 ## Module 14. Integrate with Jinja2 Template
-Make configuration change using Jinja2 template
+**Objectives:** This lab demonstrates how to decouple your network configurations from your python code by combining the **pyATS framework** with **Jinja2 templating**. You will learn how to inject structured variables from a data file into a reusable configuration blueprint, rendering a tailored multi-line configuration that pyATS pushes to your target device. This design pattern mimics real-world Infrastructure as Code (IaC) deployment methods.
+
+### Key Benefits
+* **Separation of Concerns**: Moves raw configuration syntax into text templates, while data elements reside in neat variables files.
+* **Code Reusability**: Allows the same automation script to configure any device or interface simply by varying the data inputs.
+* **Scalability**: Streamlines configuring dozens of repetitive structural blocks (like bulk interfaces or VLANs) using simple template loops.
+
+
+## Lab 14. Deploy Device Configuration using Jinja2 Template
+
+### Component Architecture & File Breakdown
+
+* **`interface_config.j2` (The Template)**
+  A Jinja2 template file containing structural Cisco CLI layout blocks combined with loop logic. It iterates over a dynamically passed list of interfaces, mapping out names and descriptions cleanly without hardcoding a single variable.
+
+* **`interfaces.yaml` (The Variables)**
+  A human-readable data file containing raw key-value structural inputs. It tracks a clean dictionary list of exact target interface names and intended descriptions, leaving configuration logic out entirely.
+
+* **`config_intf.py` (The Automation Engine)**
+  The python execution script tying the pieces together. It initializes the pyATS testbed mapping, maps and decodes the YAML data, passes those metrics over to the Jinja2 engine environment, and deploys the completely rendered configuration to the router.
 
 ### Steps
 1. Setup task environment
@@ -2367,27 +2447,33 @@ Make configuration change using Jinja2 template
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
 
-    cd ~/pyats-lab/task27
+    cd ~/pyats-lab/lab14
     ```
 
 1. Files needed
     ```shell
-    task27
+    lab14
     ├── config_intf.py
     ├── interface_config.j2
     └── interfaces.yaml
     ```
 
-1. Examine the Jinja2 template file `interface_config.j2`
-    ```jinja2
+1. Examine the Jinja2 template logic file `interface_config.j2`
+    ```shell
+    cat interface_config.j2
+    ```
+    ```python
     {% for intf in interfaces %}
     interface {{ intf.name }}
     description {{ intf.description }}
     {% endfor %}
     ```
 
-1. Modify the YAML data file `interfaces.yaml`
+1. Examine the YAML variable file `interfaces.yaml`
     ```shell
+    cat interfaces.yaml
+    ```
+    ```yaml
     interfaces:
     - name: "GigabitEthernet1"
         description: "Management"
@@ -2397,9 +2483,55 @@ Make configuration change using Jinja2 template
         description: "Server Farm Uplink"
     ```
 
+1.  Examine the python script `config_intf.py`.
+    ```shell
+    cat config_intf.py
+    ```
+    ```python
+    import yaml
+    from jinja2 import Environment, FileSystemLoader
+    from pyats.topology import loader
+
+    # 1. Load the pyATS testbed and connect to the router
+    testbed = loader.load('../testbed.yaml')
+    device = testbed.devices['csr1000v-1']
+    device.connect()
+
+    # 2. Read the interface variables from the YAML file
+    with open('interfaces.yaml', 'r') as file:
+        data = yaml.safe_load(file)
+
+    # 3. Render the Jinja2 template
+    env = Environment(loader=FileSystemLoader('.'))
+    template = env.get_template('interface_config.j2')
+    rendered_config = template.render(data)
+
+    # 4. Push the rendered configuration block directly to the device
+    device.configure(rendered_config)
+    ```
+
 1. Push configuration with pyATS script `config_intf.py`
     ```shell
     python config_intf.py
+    ```
+
+1.  Observe the Python script output
+    ```
+    2026-08-14 18:11:09,492: %UNICON-INFO: +++ csr1000v-1 with via 'console': configure +++
+    config term
+    Enter configuration commands, one per line.  End with CNTL/Z.
+    csr1000v-1(config)#
+    csr1000v-1(config)#interface GigabitEthernet1
+    csr1000v-1(config-if)# description Management
+    csr1000v-1(config-if)#
+    csr1000v-1(config-if)#interface GigabitEthernet2
+    csr1000v-1(config-if)# description Connected to Core switch
+    csr1000v-1(config-if)#
+    csr1000v-1(config-if)#interface GigabitEthernet3
+    csr1000v-1(config-if)# description Server Farm Uplink
+    csr1000v-1(config-if)#
+    csr1000v-1(config-if)#end
+    csr1000v-1#
     ```
 
 ## Reference
