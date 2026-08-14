@@ -81,6 +81,14 @@ pyats-lab/
 
 **Objectives:** Install pyATS in a Ubuntu machine.
 
+Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:
+
+**Project Isolation**: Avoids installing Python packages globally which could break system tools or other projects.
+
+**Dependency Management**: Makes the project self-contained and reproducible by capturing all package dependencies in a requirements file.
+
+You should run pyATS scripts from the virtual environment. The keyword `(pyats)` at the beginning of each line indicates that you are working from a virtual environment named `pyats`.
+
 ### Steps
 
 1.  Connect to the jumpbox as user `student`
@@ -88,32 +96,26 @@ pyats-lab/
     ```shell
     ssh student@10.10.10.27  # jumpbox ext IP
     student@10.10.10.27's password: <use password in Equipment Details>
+    
     student@jumpbox:~$ 
     ```
 
 1.  Change to the directory that contains the lab files:
     ```shell
     student@jumpbox:~$ cd ~/pyats-lab
+
     student@jumpbox:~/pyats-lab$ 
     ```
 
-1.  Setup Python virtual environment 
-
-    Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:
-
-    **Project Isolation**: Avoids installing Python packages globally which could break system tools or other projects.
-
-    **Dependency Management**: Makes the project self-contained and reproducible by capturing all package dependencies in a requirements file.
-
-    You should run pyATS scripts from the virtual environment. The keyword `(pyats)` at the beginning of each line indicates that you are working from a virtual environment named `pyats`.
-
-    Create the `pyats` virtual environment
+1.  Create the `pyats` virtual environment
     ```shell
     student@jumpbox:~/pyats-lab$ python3 -m venv pyats
     ```
-    Activate the `pyats` virtual environment and verify that the prompt `(pyats) student@jumpbox:` indicates that you are now inside the `pyats` virtual environment.
+
+1.  Activate the `pyats` virtual environment and verify that the prompt `(pyats) student@jumpbox:` indicates that you are now inside the `pyats` virtual environment.
     ```shell
     student@jumpbox:~/pyats-lab$ source pyats/bin/activate
+
     (pyats) student@jumpbox:~/pyats-lab$ 
     ```
 
@@ -127,6 +129,7 @@ pyats-lab/
 
     ```shell
     (pyats) student@jumpbox:~/pyats-lab$ pyats version check
+
     You are currently running pyATS version: 26.6
     ```
 
