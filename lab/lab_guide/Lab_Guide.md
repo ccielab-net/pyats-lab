@@ -343,6 +343,8 @@ In practice, for many devices you would not want to create testbed manually. But
 - Highlights text that was added, modified, or deleted.
 - Typically used for verifying network health before and after a change.
 
+## Lab 4. pyATS CLI
+
 ### Steps
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
@@ -643,6 +645,7 @@ The following pyATS methods would be used in this scenario:
 - pyATS parse
 - pyATS learn
 - pyATS diff
+
 
 ### Steps
 1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
@@ -1957,6 +1960,8 @@ Schematically, the process of `pyats run job` can be shown as follows:
 
 ![PyATS Run Job Process](./Lab_Guide-images/media/image40.png)
 
+## Lab 10. Running pyATS Job
+
 ### Steps
 
 Let's use `pyats job run` to execute tests from Task 9. PyATS job file `lab10_runtestsjob.py` has been pre-configured for this.
@@ -1970,13 +1975,10 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `lab10_ru
     cd ~/pyats-lab/lab10
     ```
 
-1.  Open `runtestsjob.py` file in Nano and check it (the structure is in accordance with the one shown above).
+1.  Examine `runtestsjob.py` file.
     ```shell
-    nano lab10_runtestsjob.py
+    cat lab10_runtestsjob.py
     ```
-1.  Exit Nano without saving, pressing:
-
-    `Ctrl + X`
 
 1.  Execute the pyATS job file with the `pyats run job` command:
     ```shell
@@ -1985,15 +1987,26 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `lab10_ru
 
 1.  After completion of the job, check the results:
     ```shell
+    # If you access the Jumpbox via Remote Desktop 
+
     pyats logs view
     ```
+    ```http
+    # Open a browser from the Jumpbox desktop, goto
+    http://127.0.0.1
+    ```
     -or-  
-    To allow external computer browser to access on specific port
     ```shell
+    # If you access the Jumpbox via SSH session
+
     pyats logs view --host 0.0.0.0 --port 8080
     ```
+    ```http
+    # Open a browser from you own computer, goto
+    http://10.10.10.27:8080
+    ```
 
-1.  A browser would be opened to show the last jobs run.
+1.  In the browser see the last jobs run.
 
     Don't close Linux shell, otherwise, it will stop the local pyATS web server.
 
@@ -2067,8 +2080,6 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
 
 * `Dq(data)`: Initializes the query engine with your dictionary structure.
 * `.contains('key_name')`: Filters the dataset down to paths including the specified key.
-* `.req_to_req('key', 'value')`: Limits results to objects where a key precisely matches a specific requirement.
-* `.get_keys()`: Returns the list of top-level keys matching the criteria.
 * `.get_values('key_name')`: Extracts all values assigned to the target key across the structure.
 
 ## Steps
@@ -2082,7 +2093,7 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
 
 1.  Let's connect to pyATS shell and check our idea:
     ```shell
-    pyats shell --testbed-file ~/pyats-lab/testbed-withTopology.yaml
+    pyats shell --testbed-file ~/pyats-lab/testbed.yaml
     ```
 
 1.  Input the following code into pyATS shell:
@@ -2091,12 +2102,14 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
     nx.connect()
     ```
 
-1.  Get the `show inventory` parsed data.
+1.  Get the `show inventory` parsed data and use `pprint` to display the data.
     ```python
-    nx.parse('show inventory')
+    out = nx.parse('show inventory')
 
     from pprint import pprint
     pprint(out)
+    ```
+    ```python
     {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
                             'pid': 'N9K-C9300v',
                             'serial_number': '9QYQF4KO37D',
@@ -2117,10 +2130,14 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
     out['name']['Chassis']['serial_number']
     ```
 
-1.  But using Dq it can be done easier.
+1.  But using Dq it can be done easier. Import `Dq` from the `genie.utils` library.  
+    Then use the `Dq` `contains` and `get_values` methods to get the `serial_number`.  
+    There is no hardcoding the chain of keys or knowing ahead of time what those key names are.
     ```python
     from genie.utils import Dq
+
     Dq(out).contains('Chassis').get_values('serial_number')
+    ['9KM7154WCUD']
     ```
 
 ## Lab 11b. pyATS Pcall (Parallel Call)
@@ -2132,12 +2149,6 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
 * **True Concurrency:** Executes repetitive automation tasks (like configuration pushes or state verification) across dozens of network devices at the exact same time.
 * **Simplified Multiprocessing:** Eliminates the need to write boilerplate code using Python's native `multiprocess` or `threading` libraries.
 * **Aggregated Results:** Automatically collects, organizes, and returns the execution outputs from all parallel workers back to the main script.
-
-## Quick Syntax Reference
-
-* `pcall(func, c_list=[...])`: The main execution function that accepts the target function and a list of arguments to distribute.
-* `ikwargs`: A dictionary used to pass unique arguments to each specific parallel worker (e.g., individual device objects).
-* `gkwargs`: A dictionary used to pass global, shared arguments to all workers simultaneously (e.g., the same command to run everywhere).
 
 ### Steps
 
