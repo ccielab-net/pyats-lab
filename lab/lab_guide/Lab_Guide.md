@@ -217,7 +217,7 @@ The Testbed YAML file for pyATS has been pre-created for this lab and is named `
     PYATS_PASSWORD_NX=admin
     PYATS_AUTH_PASS_NX=admin
     ```
-    
+
 1.  Use the `export` command to read the `.env` file and turns all its listed variables into environment variables for your current terminal session.
     ```shell
     export $(cat ~/pyats-lab/.env | xargs)
@@ -250,7 +250,8 @@ In practice, for many devices you would not want to create testbed manually. But
 1.  Examine the `devices.csv` file.
     ```shell
     cat devices.csv
-
+    ```
+    ```shell
     hostname,ip,protocol,os,platform,username,password,enable_password
     csr1000v-1,192.168.1.201,ssh,iosxe,csr1000v,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     cat8000v-1,192.168.1.202,ssh,iosxe,csr1000v,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
@@ -360,6 +361,8 @@ In practice, for many devices you would not want to create testbed manually. But
     1.  Note the newly created folder `parse-work` and its files.
         ```shell
         ls -1 parse-work
+        ```
+        ```shell
         connection_nx-osv-1.txt
         nx-osv-1_show-interface_console.txt
         nx-osv-1_show-interface_parsed.txt
@@ -373,6 +376,8 @@ In practice, for many devices you would not want to create testbed manually. But
     1.  Note the newly created folder `learn-work` and its files.
         ```shell
         ls -1 learn-work
+        ```
+        ```shell
         connection_nx-osv-1.txt
         ospf_nxos_nx-osv-1_console.txt
         ospf_nxos_nx-osv-1_ops.txt
@@ -406,6 +411,8 @@ In practice, for many devices you would not want to create testbed manually. But
     1.  Note the newly created folder `parse-failed` and its files.
         ```shell
         ls -1 parse-failed
+        ```
+        ```shell
         connection_nx-osv-1.txt
         nx-osv-1_show-interface_console.txt
         nx-osv-1_show-interface_parsed.txt
@@ -419,12 +426,37 @@ In practice, for many devices you would not want to create testbed manually. But
     1.  Note the newly created folder `learn-failed` and its files.
         ```shell
         ls -1 learn-failed
+        ```
+        ```shell
         connection_nx-osv-1.txt
         ospf_nxos_nx-osv-1_console.txt
         ospf_nxos_nx-osv-1_ops.txt
         ```
 
-1. Have pyATS find the differences:
+1.  Observe the folders and the files created.
+    ```shell
+    tree
+    ```
+    ```shell
+    ├── learn-failed
+    │   ├── connection_nx-osv-1.txt
+    │   ├── ospf_nxos_nx-osv-1_console.txt
+    │   └── ospf_nxos_nx-osv-1_ops.txt
+    ├── learn-work
+    │   ├── connection_nx-osv-1.txt
+    │   ├── ospf_nxos_nx-osv-1_console.txt
+    │   └── ospf_nxos_nx-osv-1_ops.txt
+    ├── parse-failed
+    │   ├── connection_nx-osv-1.txt
+    │   ├── nx-osv-1_show-interface_console.txt
+    │   └── nx-osv-1_show-interface_parsed.txt
+    └── parse-work
+        ├── connection_nx-osv-1.txt
+        ├── nx-osv-1_show-interface_console.txt
+        └── nx-osv-1_show-interface_parsed.txt
+    ```
+
+1.  Have pyATS find the differences:
 
     1.  Now we can have pyATS compare the difference between `work` and `failed`  
         Run `pyATS diff` for parsed commands:
@@ -434,7 +466,8 @@ In practice, for many devices you would not want to create testbed manually. But
 
         ```shell
         cat diff_nx-osv-1_show-interface_parsed.txt
-
+        ```
+        ```shell
         --- parse-work/nx-osv-1_show-interface_parsed.txt
         +++ parse-failed/nx-osv-1_show-interface_parsed.txt
         Ethernet1/1:
@@ -461,7 +494,8 @@ In practice, for many devices you would not want to create testbed manually. But
 
         ```shell
         cat diff_ospf_nxos_nx-osv-1_ops.txt
-
+        ```
+        ```shell
         --- learn-work/ospf_nxos_nx-osv-1_ops.txt
         +++ learn-failed/ospf_nxos_nx-osv-1_ops.txt
         info:
@@ -488,11 +522,7 @@ In practice, for many devices you would not want to create testbed manually. But
         -              nbr_event_count: 6
         ```
 
-1.  Exit the pyATS shell using the `exit()` command.
-
-    `exit()`
-
-1.  Don't forget to enable interface
+1.  Don't forget to enable the device `nx-osv-1` interface.
 
     1.  In the other terminal still inside config mode:
         ```shell
@@ -522,8 +552,6 @@ In practice, for many devices you would not want to create testbed manually. But
 *   **Repeatable testcases**
     *   Non-programmers can easily copy, modify, and share test templates.
 
-**pyATS Blitz reference:** https://developer.cisco.com/docs/genie-docs/
-
 ## Lab 5. Blitz ShutNoShut testcase
 
 ### Steps
@@ -537,10 +565,13 @@ In practice, for many devices you would not want to create testbed manually. But
     cd ~/pyats-lab/lab5
     ```
 
-1.  Examine the sample Blitz testcase in the trigger-datafile `blitz-ShutNoShut.yaml`.
+1.  Examine the sample Blitz testcase in the trigger datafile `blitz-ShutNoShut.yaml`.  
+    This testcase perform a `shut` and `no shut` on an interface and check if the OSPF recovered successfully.  
     ```shell
     cat blitz-ShutNoShut.yaml
     ```
+    Note that using Blitz testcase, no Python programming is required.  
+    For more information on how to build Blitz trigger datafile, see **pyATS Blitz reference:** https://developer.cisco.com/docs/genie-docs/ goto section **"pyATS Blitz"**
 
 1.  Run Blitz testcase `blitz-ShutNoShut.yaml`.
     ```shell
@@ -550,48 +581,44 @@ In practice, for many devices you would not want to create testbed manually. But
 1.  Observe the testcase output.
 
     ```shell
-    2026-08-11T23:23:56: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-11T23:23:56: %EASYPY-INFO: |                             Task Result Details                              |
-    2026-08-11T23:23:56: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-11T23:23:56: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |-- common_setup                                                          PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- connect                                                           PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |-- ShutNoShut.csr1000v-1                                                 PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- check_ospf_baseline                                               PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- shut_interface                                                    PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- verify_down_state                                                 PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   |-- STEP 1.1: Executing 'show ip interface brief GigabitEth...    PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   |-- STEP 2: Starting action parse on device 'csr1000v-1'          PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   `-- STEP 2.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- no_shut_interface                                                 PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |-- wait_for_recovery                                                 PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   |   `-- STEP 1: Starting action sleep                                 PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |   `-- verify_ospf_recovery                                              PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |       |-- STEP 1.1: Executing 'show ip ospf neighbor' on 'csr1000...    PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that 'FULL.* GigabitEthernet2' is in...    PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
-    2026-08-11T23:23:56: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
-    2026-08-11T23:23:56: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-13T22:08:42: %EASYPY-INFO: |                             Task Result Details                              |
+    2026-08-13T22:08:42: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-13T22:08:42: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |-- common_setup                                                          PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- connect                                                           PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |-- ShutNoShut.csr1000v-1                                                 PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- check_ospf_baseline                                               PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- shut_interface                                                    PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- no_shut_interface                                                 PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- wait_for_recovery                                                 PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1: Starting action sleep                                 PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |   `-- verify_ospf_recovery                                              PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |       |-- STEP 1.1: Executing 'show ip ospf neighbor' on 'csr1000...    PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that 'FULL.* GigabitEthernet2' is in...    PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+    2026-08-13T22:08:42: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+    2026-08-13T22:08:42: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
     ```
 
 
 
-### So far no Python programming is required. If you plan to just send pyATS commands in terminal or in bash scripts, or you just want to create some relatively basic test cases using pyATS Bltiz, then you have learn how to do it. If you don't want to write Python program then that is it. But if you need to do more elaborate automation and tests then using pyATS Python is the best solution. Continue and we will learn how to use pyATS in Python.
+### So far no Python programming is required using pyATS to get device information and to run test cases. If you plan to just getting network information using pyATS CLI, or you just want to create some relatively basic test cases using pyATS Bltiz, then you have learn how to do it. If you don't want to write Python program then that is it.  
+### But if you need to do more elaborate automation and tests then using pyATS Python is the best solution. Continue and we will learn how to use pyATS in Python.
 
 
 ## Module 6. Learn pyATS Python Interactive Shell
@@ -644,11 +671,10 @@ The following pyATS methods would be used in this scenario:
     ```shell
     testbed.devices
     ```
-1.  The output of the command should contain the following:
-
     ```shell
     TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x7066d775c380>, 'csr1000v-1': <Device csr1000v-1 at 0x7066d5be49b0>, 'nx-osv-1': <Device nx-osv-1 at 0x7066d57a7bc0>})
     ```
+
 1.  Create variables (Python objects) to call devices easily:
 
     ```
@@ -720,7 +746,8 @@ The following pyATS methods would be used in this scenario:
 
         ```python
         print(out)
-
+        ```
+        ```python
         {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis', 'slot': 'None', 'pid': 'N9K-C9300v', 'serial_number': '9QYQF4KO37D'}, 'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '1', 'pid': 'N9K-X9364v', 'serial_number': '9UB5A572WMV'}, 'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '27', 'pid': 'N9K-vSUP', 'serial_number': '9ZWUO6GBKAN'}}}
         ```
 
@@ -733,7 +760,8 @@ The following pyATS methods would be used in this scenario:
 
         ```python
         pprint(out)
-
+        ```
+        ```python
         {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
                             'pid': 'N9K-C9300v',
                             'serial_number': '9QYQF4KO37D',
@@ -756,7 +784,7 @@ The following pyATS methods would be used in this scenario:
 
 1.  Collect features state using `parse` method and compare the state's before and after using the `findDiff` method in `Diff` utility.
 
-    1.  Run `learn` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
+    1.  Run `parse` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
         ```python
         int_before = nx.parse('show interface')
         ```
@@ -784,14 +812,17 @@ The following pyATS methods would be used in this scenario:
 
         1.  Return to pyATS terminal and collect outputs after failure
 
-    1.  In pyATS shell run `learn` method to get the state of the feature after the interface failure.
+    1.  In pyATS shell run `parse` method to get the state of the feature after the interface failure.
         ```python
         int_after = nx.parse('show interface')
         ```
 
-    1. Import PyATS Diff package and compare the before (working) and after state (failed) to understand what have changed and further troubleshoot the problem.
+    1.  Import PyATS Diff package.
         ```python
         from genie.utils.diff import Diff
+
+    1.  Compare the before (working) and after state (failed) to understand what have changed and further troubleshoot the problem.
+        ```python
         diff = Diff(int_before, int_after)
         diff.findDiff()
         ```
@@ -805,20 +836,21 @@ The following pyATS methods would be used in this scenario:
         ...
         ```
 
-    1.  Don't forget to enable interface
-
-        1.  In the other terminal still inside config mode:
-            ```shell
-            nx-osv-1(config-if)# no shut
-            nx-osv-1(config-if)# exit
-            nx-osv-1(config)# exit
-            nx-osv-1# exit
-            Connection to 192.168.1.203 closed.
-            ```
-
 1.  Exit the pyATS shell using the `exit()` command.
 
     `exit()`
+
+1.  Don't forget to enable the `nx-osv-1` interface
+
+    1.  In the other terminal still inside config mode:
+        ```shell
+        nx-osv-1(config-if)# no shut
+        nx-osv-1(config-if)# exit
+        nx-osv-1(config)# exit
+        nx-osv-1# exit
+        Connection to 192.168.1.203 closed.
+        ```
+
 
 
 
@@ -826,7 +858,7 @@ The following pyATS methods would be used in this scenario:
 
 **Objectives:** In this module, we will use the knowledge we have gained from the previous module to write a script that collects `show inventory` command from each device in the testbed. The output of this command will be saved in the file `inventory_outputs.txt` created by the script `lab7_script.py`.
 
-## Lab 7. Get devices inentory with pyATS Python script
+## Lab 7. Get devices inventory with pyATS Python script
 
 ### Steps
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
@@ -897,37 +929,51 @@ The following pyATS methods would be used in this scenario:
 
         `Enter`
 
+    1.  For error handling, if a device connection is closed or terminated unexpectedly after it has already connected to a device, there will be multiple errors generated (for example, the Python **EOF** exception would be invoked) at the time of command execution.
 
-1.  Check the result of this code. Now each device should return the output of `show inventory` command.
+        To handle this situation, the following code will reconnect to a device in case a broken connection to a device has been detected:
+        ```python
+        from unicon.core.errors import EOF, SubCommandFailure
+        ...
+            try:
+                device.execute('show inventory')
+            except SubCommandFailure as e:
+                if isinstance(e.__cause__, EOF):
+                    print('Connection closed, try reconnect')
+                    device.disconnect()
+                    device.connect()
+        ```
+        Refer to the "unicon.core.errors module" chapter in the following document:
 
-    **NOTE:** If a device connection is closed or terminated unexpectedly after it has already connected to a device, there will be multiple errors generated (for example, the Python **EOF** exception would be invoked) at the time of command execution.
+        <https://pubhub.devnetcloud.com/media/unicon/docs/api/unicon.core.html#module-unicon.core.errors>
 
-    To handle this situation, it's required to add the following code to reconnect to a device in case a broken connection to a device has been detected:
-    ```python
-    from unicon.core.errors import EOF, SubCommandFailure
-    ...
-        try:
-            device.execute('show inventory')
-        except SubCommandFailure as e:
-            if isinstance(e.__cause__, EOF):
-                print('Connection closed, try reconnect')
-                device.disconnect()
-                device.connect()
-    ```
-    Refer to the "unicon.core.errors module" chapter in the following document:
 
-    <https://pubhub.devnetcloud.com/media/unicon/docs/api/unicon.core.html#module-unicon.core.errors>
+    1.  Check the result of this code. Now each device should return the output of `show inventory` command.  
+        For example:
+        ```python
+        ...
+        
+        #####Output:
+        NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
+        PID: N9K-C9300v          ,  VID:     ,  SN: 9MA0GRI0XDC          
 
-1.  Exit the pyATS shell by using the `exit()` command.  
+        NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+        PID: N9K-X9364v          ,  VID:     ,  SN: 9X1I33ZNWLY          
 
-    `exit()`
+        NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+        PID: N9K-vSUP            ,  VID:     ,  SN: 9VO6Y4DRLTY
+        ```
 
-1.  Open the prepared script `lab7_script.py` in Nano editor.
+    1.  Exit the pyATS shell by using the `exit()` command.  
+
+        `exit()`
+
+1.  Examine the prepared script `lab7_script.py`.
     ```shell
-    nano lab7_script.py
+    cat lab7_script.py
     ```
-1.  Before diving into the details of the code, study the explanation of
-    the code given below.
+
+1.  Before diving into the details of the code, study the explanation of the code given below.
 
     The script `lab7_script.py` has the following Python functions:
     ```
@@ -974,10 +1020,6 @@ The following pyATS methods would be used in this scenario:
     It will disable all logging to a screen for the whole connection session to this device (until disconnection takes place or until log_stdout is set to `True`).
 
     For the script collecting many commands, it would be preferred to prune the output of the commands to the console using this method.
-
-1.  Exit Nano without saving, pressing:
-
-    `Ctrl + X`
 
 1.  Now run the script:
     ```shell
@@ -1066,10 +1108,11 @@ Each of these sections is further broken down into smaller subsections (Python m
     cd ~/pyats-lab/lab8
     ```
 
-1.  Let's verify our first test script. Open the file `lab8_script.py` and observe its structure:
+1.  Let's verify our first test script. Display the file `lab8_script.py` and observe its structure:
     ```
-    nano lab8_script.py
+    cat lab8_script.py
     ```
+
 1.  Pay special attention to the following part of the code. Whereas it's not related to only this task, it will help you understand the logging capabilities of pyATS that would be used in other tasks in this lab:
     ```python
     # Import of pyATS logging banner
@@ -1131,9 +1174,6 @@ Each of these sections is further broken down into smaller subsections (Python m
         args, unknown = parser.parse_known_args()
         aetest.main(**vars(args))
     ```
-1.  Exit Nano without saving, pressing:
-
-    `Ctrl + X`
 
 1.  Let's run our first test script. This test script will try to connect to all the devices in the testbed and print the results of these attempts:
     ```shell
@@ -1160,12 +1200,29 @@ The high-level logic of the test case will be as follows:
 - If the output contains more than 0 strings, then ERROR messages were found and the test should fail for this device. Otherwise, the test should succeed.
 
 ### Steps
-1.  Before creating our testcase, connect to `cat8000v-1` and clear the logging messages.
-    ```
-    ssh cisco@192.168.1.202
+1.  Before creating our testcase, induce and ERROR log message in `csr1000v-1` 
 
-    cat8000v-1# clear logging
-    ```
+    1.  Connect to CSR csr1000v-1:
+        ```
+        ssh cisco@192.168.1.201
+        ```
+    1.  Generate a test ERROR message:
+        ```
+        csr1000v-1# send log 'Test ERROR message for pyATS'
+        ```
+
+1.  Then, ensure `cat8000v-1` has no logging messages.
+
+    1.  Connect to CSR csr1000v-1:
+        ```
+        ssh cisco@192.168.1.202
+        ```
+
+    1.  Clear any log messages.
+        ```
+        cat8000v-1# clear logging
+        ```
+
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -1188,34 +1245,30 @@ The high-level logic of the test case will be as follows:
     cat.connect()
     ```
 1.  Let's verify whether there are any errors or warning messages in the logs:
-    ```
+    ```python
     out1 = csr.execute('show logging | i ERROR|WARN')
+    ```
+    ```python
+    >>> out1 = csr.execute('show logging | i ERROR|WARN')
+
+    2026-08-13 22:53:31,947: %UNICON-INFO: +++ csr1000v-1 with via 'console': executing command 'show logging | i ERROR|WARN' +++
+    show logging | i ERROR|WARN
+    *Aug 13 22:52:51.133: %SYS-7-USERLOG_DEBUG: Message from tty2(user id: cisco): 'Test ERROR message for pyATS'
+    csr1000v-1#
+    ```
+    ```python
     out2 = cat.execute('show logging | i ERROR|WARN')
+    ```
+    ```python
+    >>> out2 = cat.execute('show logging | i ERROR|WARN')
+
+    2026-08-13 22:53:32,350: %UNICON-INFO: +++ cat8000v-1 with via 'console': executing command 'show logging | i ERROR|WARN' +++
+    show logging | i ERROR|WARN
+    cat8000v-1#
     ```
     **NOTE:** The output for cat8000v-1 should be empty.
 
-    If you don't see any ERROR logs on the `csr1000v-1` device, then:
-
-    1.  Connect to CSR csr1000v-1:
-        ```
-        ssh cisco@192.168.1.201
-        ```
-    1.  Generate a test ERROR message:
-        ```
-        csr1000v-1# send log 'Test ERROR message for pyATS'
-        ```
-    1.  Repeat step 3 above for CSR in the pyATS shell:
-        ```python
-        out1 = csr.execute('show logging | i ERROR|WARN')
-        ```
 1.  To check whether there is an empty or non-empty output, we will use the Python `len()` built-in function, which returns the length of the given string. If the collected output is empty, then `len()` of the output will be 0, otherwise, the result will be greater than 0.
-
-    Input into pyATS shell:
-    ```python
-    len(out2)
-    0
-    ```
-    The resulting length is 0, means output from cat8000v-1 is empty:
 
     Input into pyATS shell:
     ```python
@@ -1225,16 +1278,23 @@ The high-level logic of the test case will be as follows:
     The resulting length is greater than 0, which means the output from CSR
     is not empty:
 
+    Input into pyATS shell:
+    ```python
+    len(out2)
+    0
+    ```
+    The resulting length is 0, means output from cat8000v-1 is empty:
+
 1.  Exit pyATS shell using the `exit()` command.
 
     `exit()`
 
-1.  Open the file `lab9a1_script.py` in Nano editor:
+1.  Examine the file `lab9a1_script.py` in Nano editor:
     ```shell
-    nano lab9a1_script.py
+    cat lab9a1_script.py
     ```
 
-    This file reuses the `establish_connections(self, testbed)` method from `task5_labpyats.py` (used in previous scenarios), which make connections to all devices in the testbed.
+    This file reuses the `establish_connections(self, testbed)` method to make connections to all devices in the testbed.
 
     ![](./Lab_Guide-images/media/image21.png)
     
@@ -1283,9 +1343,6 @@ The high-level logic of the test case will be as follows:
     def setup(self):
         pass
     ```
-1. Exit Nano without saving, pressing:
-
-    `Ctrl + X`
 
 1. Execute the test script `lab9a1_script.py` and check the results section.
     ```shell
@@ -1298,11 +1355,11 @@ The high-level logic of the test case will be as follows:
 
     We have learned how to run a testcase for only one device, now we need to get familiar with the **aetest.loop** method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.
 
-1. Open the file `lab9a2_script.py`.
+1. Examine the file `lab9a2_script.py`.
     ```shell
-    nano lab9a2_script.py
+    cat lab9a2_script.py
     ```
-    In this module we will learn dynamic loops, which will create loops based on information that is only available during a script run.
+    Here we will learn dynamic loops, which will create loops based on information that is only available during a script run.
 
     This approach is helpful if we don't want to hardcode device names inside our testcase, but want to dynamically load devices from testbed file and run testcases across them.
 
@@ -1315,10 +1372,6 @@ The high-level logic of the test case will be as follows:
     ![](./Lab_Guide-images/media/image24.png)
 
     **NOTE:** `aetest.loop.mark()` instructs method `self.error_logs` to take an argument for input variable `device`, one-by-one from the devices list and run a testcase for each device separately.
-
-1. Exit Nano without saving, pressing:
-
-    `Ctrl + X`
 
 1. Execute the test script; testcase `error_logs` will run for all the devices in the testbed:
     ```shell
@@ -1375,10 +1428,13 @@ High-level logic of the test will be as follows:
 
     **NOTE:** The Python library `pprint` will be imported In this module. This is used to break the output (Python dictionary) onto multiple lines, which is easier to check, instead of having it all on one line.
     ```python
-    import pprint
-    pprint.pprint(out1)
+    from pprint import pprint
     ```
-1.  Observe the output:
+
+1.  Obtain the parsed output for `csr1000v-1`.
+    ```python
+    pprint(out1)
+    ```
     ```python
     {['main']: {['chassis']: {['CSR1000V']: {'descr': 'Cisco CSR1000V Chassis',
                                             'name': 'Chassis',
@@ -1390,16 +1446,13 @@ High-level logic of the test will be as follows:
     ```python
     out1['main']['chassis']['CSR1000V']['sn']
     ```
-1.  The result of the code should contain a serial number collected in
-    the previous step:
     ```python
     '9317C3CB6EE'
     ```
 1.  Obtain the parsed output for `cat8000v-1`.
     ```python
-    pprint.pprint(out2)
+    pprint(out2)
     ```
-1.  Observe the output:
     ```python
     {'main': {'chassis': {'C8000V': {'descr': 'Cisco Catalyst 8000V Edge Chassis',
                                     'name': 'Chassis',
@@ -1407,44 +1460,44 @@ High-level logic of the test will be as follows:
                                     'sn': '9R93K6PAVJ4',
                                     'vid': 'V00'}}}}
     ```
-1. Get the serial number of `cat8000v-1`:
+1.  Get the serial number of `cat8000v-1`:
     ```python
     out2['main']['chassis']['C8000V']['sn']
     ```
-1. The result of the code should contain a serial number collected in the previous step:
     ```python
     '9R93K6PAVJ4'
     ```
-1. Obtain the parsed output for `nx-osv-1`.
+1.  Obtain the parsed output for `nx-osv-1`.
     ```python
-    pprint.pprint(out3)
+    pprint(out3)
     ```
-1. Observe the output:
     ```python
     {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
                         'pid': 'N9K-C9300v',
                         'serial_number': '9PG64ESO0IB',
                         'slot': 'None'},
     ```
-1. Get the serial number of `nx-osv-`1:
+1.  Get the serial number of `nx-osv-`1:
     ```python
     out3['name']['Chassis']['serial_number']
     ```
-1. The result of the code should contain a serial number collected in the previous step^2^:
     ```python
     '9PG64ESO0IB'
     ```
     Now we have all the needed information to write the next test script.
 
-1. Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell using the `exit()` command.
 
     `exit()`
 
-1. Open the file `lab9b_script.py` in Nano editor:
+1.  Open the file `lab9b_script.py` in Nano editor:
     ```shell
     nano lab9b_script.py
     ```
-1. Review the content of the `Inventory` test case, note that we use the data structure learned from pyATS shell in the previous step, to extract a serial number from the output of `show inventory`:
+1.  Review the content of the file `lab9b_script.py1`, note that we use the data structure learned from pyATS shell in the previous step, to extract a serial number from the output of `show inventory`:
+    ```shell
+    cat lab9b_script.py
+    ```
     ```python
     @aetest.test
     def inventory(self,device):
@@ -1454,17 +1507,16 @@ High-level logic of the test will be as follows:
                 chassis_sn = out['main']['chassis']['CSR1000V']['sn']
             elif 'C8000V' in out['main']['chassis']:
                 chassis_sn = out['main']['chassis']['C8000V']['sn']
-    ```
-    **NOTE:** The path to fetch the serial number from the structures has been explored in the previous step with pyATS shell:
-    ```python
+
+        ...
+
         elif device.os == 'nxos':
             out = device.parse('show inventory')
             chassis_sn = out['name']['Chassis']['serial_number']
     ```
-1. Exit Nano without saving, pressing:
-    `Ctrl + X`
+    **NOTE:** The path to fetch the serial number from the structures has been explored in the previous step with pyATS shell:
 
-1. Execute the test script and check the `Detailed Results` section.
+1.  Execute the test script and check the `Detailed Results` section.
     ```shell
     python lab9b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
@@ -1474,15 +1526,30 @@ High-level logic of the test will be as follows:
 
     All the tests have failed, since we have serial numbers from a different network in our contract SNs list at the beginning of `lab9b_script.py` file.
     ```python
+    # In our script, these are the wrong SN from different network, they need to be updated
+
     contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
     ```
-1. Open the file `lab9b_script.py` in Nano editor.
+
+1.  The correct serial numbers can be found in the Failed logs
+    ```shell
+    2026-08-13T23:18:19: %AETEST-ERROR: Failed reason: 9O5DLPHKST1 is not covered by contract
+    ...
+    2026-08-13T23:18:19: %AETEST-ERROR: Failed reason: 92SXWW9E25F is not covered by contract
+    ...
+    2026-08-13T23:18:20: %AETEST-ERROR: Failed reason: 9MA0GRI0XDC is not covered by contract
+    ```
+
+1.  Open the file `lab9b_script.py` in Nano editor.
     ```shell
     nano lab9b_script.py
     ```
-1. Replace the serial numbers in the list `contract_sn` with SNs from our testbed's equipment.
-
-1. When you finish, save changes to file `lab9b_script.py`. By pressing:
+1.  Replace the serial numbers in the list `contract_sn` with SNs from our testbed's equipment.
+    ```python
+    # Find and correct this line in the script
+    contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
+    ```
+1.  When you finish, save changes to file `lab9b_script.py`. By pressing:
 
     `Ctrl + O`
 
@@ -1490,15 +1557,7 @@ High-level logic of the test will be as follows:
 
     Hit `[Enter]`
 
-    **NOTE:** Correct SNs from testbed can obtained also from previous script's output:
-    ```shell
-    2020-01-23T13:20:24: %AETEST-ERROR:Failed reason: 9R93K6PAVJ4 is not covered by contract
-    ...
-    2020-01-23T13:20:25: %AETEST-ERROR:Failed reason: 9317C3CB6EE is not covered by contract
-    ...
-    2020-01-23T13:20:26: %AETEST-ERROR:Failed reason: 9PG64ESO0IB is not covered by contract
-    ```
-1. Еxecute the changed test script once again:
+1.  Еxecute the changed test script once again:
     ```shell
     python lab9b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
@@ -1510,7 +1569,7 @@ High-level logic of the test will be as follows:
 
 ## Lab 9c.  Verify the Routing Information using Parsers and pyATS Learn
 
-**Objectives:** In this test case, we have the list of critical routes (usually this is a device's loopback interface) and we must check that these loopbacks are installed in the routing information base (RIB) of all the devices in the testbed.
+**Objectives:** In this test case, we have the list of critical routes (the device's loopback interface) and we must check that these loopbacks are installed in the routing information base (RIB) of all the devices in the testbed.
 
 High-level logic of the test will be as follows:
 
@@ -1548,13 +1607,15 @@ High-level logic of the test will be as follows:
     ```
     Now we can observe the structure of the parsed outputs. We are starting with the parsed output for `csr1000v-1`.
 
-1.  Input the following code into pyATS shell:
+1.  Import `pprint` library in pyATS shell:
     ```python
-    import pprint
-    pprint.pprint(csr_routes.info)
+    from pprint import pprint
     ```
-1.  Observe the output in pyATS shell:
 
+1.  Observe the `csr1000v-1` routes output in pyATS shell:
+    ```python
+    pprint(csr_routes.info)
+    ```
     ```python
     {'vrf': {'default': {'address_family': {'ipv4': {'routes': {'10.0.0.12/30': {'active': True,
                                                                              'next_hop': {'outgoing_interface': {'GigabitEthernet2': {'outgoing_interface': 'GigabitEthernet2'}}},
@@ -1570,34 +1631,58 @@ High-level logic of the test will be as follows:
     ```
     Now we understand that RIB routes for `csr1000v-1` are stored under the following path:
     ```python
-    pprint.pprint(csr_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
+    pprint(csr_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
     ```
-    For `nx-osv-1`, RIB routes are stored under the same path as for `csr1000v-1`:
+
+1.  Observe the `nx-osv-1` routes output in pyATS shell:
     ```python
-    pprint.pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
+    pprint(nx_routes.info)
     ```
+
+    ```python
+    {'vrf': {'default': {'address_family': {'ipv4': {'routes': {'10.0.0.10/32': {'active': True,
+                                                                             'metric': 0,
+                                                                             'next_hop': {'next_hop_list': {1: {'index': 1,
+                                                                                                                'next_hop': '10.0.0.10',
+                                                                                                                'outgoing_interface': 'Ethernet1/4',
+                                                                                                                'updated': '01:29:56'}}},
+                                                                             'route': '10.0.0.10/32',
+                                                                             'route_preference': 0,
+                                                                             'source_protocol': 'local'},
+    ```
+
+    Now we understand that RIB routes for `nx-osv-1` are stored under the following path:
+    ```python
+    pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
+    ```
+    **Note:** In this case the dict path are the same, but it is not gurantee to be always the case for different type or version of devices, so you should always check.
+
 1.  Exit the pyATS shell using the `exit()` command.
 
     `exit()`
 
-1.  Open the file `lab9c_script.py` in Nano editor.
+1.  Examine the file `lab9c_script.py` in Nano editor.
     ```shell
     nano lab9c_script.py
     ```
+
 1.  Review the content of `routes` testcase, note that we use the path to routes in RIB from the previous step to get the routing information. First we'll get a snapshot of the `routing` feature.
 
     ![](./Lab_Guide-images/media/image28.png)
 
-1.  Then we compare the loopback routes stored in `golden_routes list`, with the content of `rib`. If the loopback route is not found, then we force the test case to fail.
+1.  Then we compare the loopback routes stored in `golden_routes list`, with the content of `rib`.
 
     > ![](./Lab_Guide-images/media/image29.png)
+
+    If the loopback route is not found, then we force the test case to fail.
+
     > ![](./Lab_Guide-images/media/image30.png)
 
     Golden routes are /32 networks of loopback interfaces on `csr1000v-1` and `nx-osv-1`.
 
     Loopback0 on `csr1000v-1`:
     ```shell
-    csr1000v-1#sh ip int br
+    csr1000v-1#show ip interface brief
     Interface              IP-Address      OK? Method Status                Protocol
     GigabitEthernet1       192.168.1.201   YES NVRAM  up                    up      
     GigabitEthernet2       10.0.0.13       YES NVRAM  up                    up      
@@ -1607,18 +1692,16 @@ High-level logic of the test will be as follows:
     ```
     Loopback0 on `NX-OS`:
     ```shell
-    nx-osv-1# sh ip interface brief vrf all
+    nx-osv-1# show ip interface brief vrf default
     IP Interface Status for VRF "default"(1)
     Interface            IP Address      Interface Status
+    Lo0                  192.168.0.3     protocol-up/link-up/admin-up       
     Eth1/1               10.0.0.14       protocol-up/link-up/admin-up       
     Eth1/2               10.0.0.18       protocol-up/link-up/admin-up       
     Eth1/3               10.0.0.6        protocol-up/link-up/admin-up       
     Eth1/4               10.0.0.10       protocol-up/link-up/admin-up       
-
-    IP Interface Status for VRF "management"(2)
-    Interface            IP Address      Interface Status
-    mgmt0                192.168.1.203   protocol-up/link-up/admin-up       
     ```
+
 1.  Complete this test case by replacing the `<replace me>` statement with a rib variable. To accomplish this, you must paste the path to the rib routes, which was explored in the previous step:
     ```python
     output.info['vrf']['default']['address_family']['ipv4']['routes']
