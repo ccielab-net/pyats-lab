@@ -1,46 +1,45 @@
-# pyATS Introduction - Automated Testing for Your Network
+# pyATS Introduction: Automated Testing for Your Network
 
 # Learning Objectives
 
-During this lab, you will get hands-on experience with pyATS which is a vendor-agnostic suite of libraries for Python. You will learn how to build your automated tests, using those frameworks.
+During this lab, you will gain hands-on experience with pyATS, a vendor-agnostic Python framework for network automation and testing. You will learn how to build automated tests and apply pyATS concepts to real network workflows.
 
-pyATS opens a wide variety of opportunities and soon you will see it's not hard to start using them.
+pyATS opens many opportunities for network automation, and you will quickly see that it is not difficult to begin using it effectively.
 
-During this lab, we will show you real-world examples that you can use to start implementing the automation of tests in your network.
+This lab introduces realistic, practical examples that you can use to start automating tests in your network environment.
 
-Upon successful completion of this lab, you will be able to:
+By the end of this lab, you will be able to:
 
-1.  Create a testbed file.
-1.  Understand the main capabilities of pyATS suites.
-1.  Start writing automated tests for your network.
+1. Create a testbed file.
+1. Understand the main capabilities of the pyATS ecosystem.
+1. Start writing automated tests for a network.
 
-Throughout this lab you will work with and learn the following features and concepts:
+Throughout this lab, you will work with and learn the following features and concepts:
 
 Module 1. Exploring the Lab Structure  
-Module 2. pyATS Installation and Setup  
-Module 3. Explore pyATS Testbed File  
-Module 4. Observe pyATS Capabilities using pyATS CLI command  
-Module 5. Using low-code pyATS Blitz  
-Module 6. Learn pyATS Python Interactive Shell  
-Module 7. Using pyATS in Python Script  
-Module 8. Write Python Test Script using pyATS AETest  
-Module 9. pyATS Python script testcases  
-Module 10. Show the Results of Tests in a Browser  
-Module 11. Useful pyATS Libriaries  
-Module 12. pyATS Device Configuration  
-Module 13. pyATS Mock Devices and Simulation  
-Module 14. Integrate with Jinja2 Template  
-
+Module 2. Installing and Configuring pyATS  
+Module 3. Exploring the pyATS Testbed File  
+Module 4. Observing pyATS Capabilities with the CLI  
+Module 5. Using Low-Code pyATS Blitz  
+Module 6. Working with the pyATS Python Interactive Shell  
+Module 7. Using pyATS in Python Scripts  
+Module 8. Writing Python Test Scripts with pyATS AETest  
+Module 9. Building pyATS Testcase Scripts  
+Module 10. Viewing Test Results in a Browser  
+Module 11. Useful pyATS Libraries  
+Module 12. Configuring Network Devices with pyATS  
+Module 13. Mock Devices and Simulations with pyATS  
+Module 14. Integrating with Jinja2 Templates  
 
 # Get Started
 
 ## Module 1. Exploring the Lab Structure
 
-**Objectives:** Understand the tools used in the lab and the lab's structure.
+**Objectives:** Understand the tools used in the lab and the overall lab structure.
 
-This lab includes a Cisco Modeling Labs (CML) server on which simulation of the lab network will be running.
+This lab includes a Cisco Modeling Labs (CML) server that hosts the simulated lab network.
 
-All lab tasks will be done from the jumpbox (a Ubuntu machine).
+All lab tasks are performed from the jumpbox, which is an Ubuntu-based system.
 
 ## Network Diagram
 
@@ -59,11 +58,8 @@ All lab tasks will be done from the jumpbox (a Ubuntu machine).
 
 ```
 pyats-lab/
-├── lab11b
-├── lab12
-├── lab13
-├── lab14
 ├── lab3
+├── lab4
 ├── lab5
 ├── lab7
 ├── lab8
@@ -71,31 +67,38 @@ pyats-lab/
 ├── lab9b
 ├── lab9c
 ├── lab9d
+├── lab10
+├── lab11b
+├── lab12
+├── lab13
+├── lab14
 ├── lab_guide
 │   └── Lab_Guide.html
 ├── testbed-withTopology.yaml
 └── testbed.yaml
 ```
 
-## Module 2. pyATS Installation and Setup
+## Module 2. Installing and Configuring pyATS
 
-**Objectives:** Install pyATS in a Ubuntu machine.
+**Objectives:** Install pyATS on an Ubuntu machine and prepare the lab environment for script execution.
 
-Throughout the lab, you will be working from a virtual environment. The virtual environment provides the following major advantages over running Python scripts globally:
+Throughout the lab, you will work inside a Python virtual environment. This approach provides several advantages over installing packages globally:
 
-**Project Isolation**: Avoids installing Python packages globally which could break system tools or other projects.
+**Project Isolation**: Prevents Python packages from being installed system-wide and potentially affecting other tools or projects.
 
-**Dependency Management**: Makes the project self-contained and reproducible by capturing all package dependencies in a requirements file.
+**Dependency Management**: Keeps the project self-contained and easier to reproduce by tracking package dependencies in a controlled environment.
 
-You should run pyATS scripts from the virtual environment. The keyword `(pyats)` at the beginning of each line indicates that you are working from a virtual environment named `pyats`.
+You should run pyATS scripts from this virtual environment. The prompt prefix `(pyats)` indicates that you are currently inside the `pyats` virtual environment.
 
 ### Steps
+
+In this section, you will connect to the jumpbox, create the Python environment, install pyATS, and confirm that the toolchain is working correctly.
 
 1.  Connect to the jumpbox as user `student`
 
     ```shell
-    ssh student@10.10.10.27  # jumpbox ext IP
-    student@10.10.10.27's password: <use password in Equipment Details>
+    ssh student@<jumpbox IP>  # jumpbox ext IP
+    student@<jumpbox IP>'s password: <use password in Equipment Details>
 
     student@jumpbox:~$ 
     ```
@@ -135,17 +138,17 @@ You should run pyATS scripts from the virtual environment. The keyword `(pyats)`
 
 1.  Hereafter, we will omit the prompt `(pyats) student@jumpbox:~/pyats-lab$` in the Steps.
 
-## Module 3. Explore pyATS Testbed File
+## Module 3. Exploring the pyATS Testbed File
 
-**Objectives:** In this module we will explore pyATS testbed file used in the lab.
+**Objectives:** Explore the pyATS testbed file used in this lab and understand how device inventory and connection details are defined.
 
-For pyATS to be able to work with network, it must know the following basic information: management interfaces, IP addresses, connection protocol.
+For pyATS to interact with a network, it must know basic information such as management interfaces, IP addresses, and the connection protocol.
 
-This information is stored in pyATS testbed file in YAML format.
+This information is stored in a YAML-formatted testbed file.
 
 ### Steps
 
-The Testbed YAML file for pyATS has been pre-created for this lab and is named `testbed.yaml`.
+The testbed YAML file for this lab has already been created and is named `testbed.yaml`. In this section, you will review the file structure, inspect the environment variables it relies on, and confirm how the lab devices are defined.
 
 1.  Goto the directory that contains the lab files:
     ```shell
@@ -325,27 +328,29 @@ In practice, for many devices you would not want to create testbed manually. But
 
 
 
-## Module 4. Observe pyATS Capabilities using pyATS CLI command
+## Module 4. Observing pyATS Capabilities with the CLI
 
-**Objectives:** In this module, we will illustrate the pyATS Capabilities using pyATS CLI commands `parse`, `learn`, and `diff` commands can be run right from Linux Shell. You can start using PyATS CLI command without coding skills.
+**Objectives:** Use pyATS CLI commands such as `parse`, `learn`, and `diff` directly from the Linux shell to inspect, compare, and validate network state without writing Python code.
 
 **pyats parse**
-- Converts raw text output (like show version) into structured JSON data.
-- Makes raw CLI data easy for scripts to read.
+- Converts raw text output, such as `show version`, into structured JSON data.
+- Makes CLI output easier to read and process in scripts.
 
 **pyats learn**
-- Gathers operational features (like OSPF, BGP, or Interface states) across multiple devices.
-- Automatically runs all required show commands behind the scenes.
-- Saves the entire network state snapshot into a structured file.
+- Gathers operational state for features such as OSPF, BGP, and interfaces across devices.
+- Runs the required show commands automatically in the background.
+- Saves a structured snapshot of the network state to a file.
 
 **pyats diff**
-- Compares two structured data files to find exact state changes.
-- Highlights text that was added, modified, or deleted.
-- Typically used for verifying network health before and after a change.
+- Compares two structured data files to identify exact state changes.
+- Highlights additions, modifications, and deletions.
+- Helps verify network health before and after a change.
 
-## Lab 4. pyATS CLI
+## Lab 4. pyATS CLI Basics
 
 ### Steps
+
+In this lab, you will use the pyATS CLI to parse device output, learn network features, and compare operational states before and after an interface failure.
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
     ```shell
@@ -391,7 +396,7 @@ In practice, for many devices you would not want to create testbed manually. But
 1.  Simulate an interface failure on `nx-osv-1`:
     1.  Open another terminal and SSH into jumpbox and then SSH into device `nx-osv-1`.
         ```shell
-        ssh student@10.10.10.27  # jumpbox ext IP
+        ssh student@<jumpbox IP>  # jumpbox ext IP
         student@jumpbox:~$ ssh cisco@192.168.1.203
         ```
 
@@ -540,11 +545,11 @@ In practice, for many devices you would not want to create testbed manually. But
 
 
 
-## Module 5. Using low-code pyATS Blitz
+## Module 5. Using Low-Code pyATS Blitz
 
-**Objectives:** In the module we will learn how to build low-code, sequential YAML automation using pyATS Blitz to execute network state changes and verify device recovery behaviors.
+**Objectives:** Learn how to create low-code, YAML-based automation with pyATS Blitz to execute state changes and verify recovery behavior on network devices.
 
-**pyATS Blitz** is a YAML-based execution engine that lets you run end-to-end network test automation without writing Python code. 
+**pyATS Blitz** is a YAML-based execution engine that enables end-to-end network test automation without requiring Python development skills.
 
 ### Core Benefits
 
@@ -557,9 +562,11 @@ In practice, for many devices you would not want to create testbed manually. But
 *   **Repeatable testcases**
     *   Non-programmers can easily copy, modify, and share test templates.
 
-## Lab 5. Blitz ShutNoShut testcase
+## Lab 5. Blitz ShutNoShut Testcase
 
 ### Steps
+
+In this lab, you will review a sample Blitz trigger file, run a recovery scenario on a network interface, and observe how pyATS validates the expected behavior.
 
 1.  Setup lab environment
     ```shell
@@ -620,25 +627,29 @@ In practice, for many devices you would not want to create testbed manually. But
     2026-08-13T22:08:42: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
     ```
 
+---
 
+### So far, no Python programming is required to use pyATS for retrieving device information or running basic test cases. If your goal is to gather network information with the pyATS CLI or create relatively simple tests with pyATS Blitz, you have already learned the essentials. If you do not want to write Python code, this is enough to get started.
 
-### So far no Python programming is required using pyATS to get device information and to run test cases. If you plan to just getting network information using pyATS CLI, or you just want to create some relatively basic test cases using pyATS Bltiz, then you have learn how to do it. If you don't want to write Python program then that is it.  
-### But if you need to do more elaborate automation and tests then using pyATS Python is the best solution. Continue and we will learn how to use pyATS in Python.
+### However, for more advanced automation and testing, using pyATS with Python is the best option.
 
+### Continue to learn how to use pyATS in Python.
 
-## Module 6. Learn pyATS Python Interactive Shell
+---
 
-**Objectives:** In this module, we will illustrate the pyATS Capabilities using pyATS Python Interactive Shell. This can help understanding how to develop Python script using pyATS libraries.
+## Module 6. Working with the pyATS Python Interactive Shell
 
-pyATS has an interactive shell for developing tests. It's run from Bash shell in the following way:
+**Objectives:** Explore pyATS capabilities through the Python interactive shell and learn how to prototype commands and data structures before writing automation scripts.
+
+pyATS includes an interactive shell for developing tests. It is launched from the Bash shell as follows:
 ```shell
 pyats shell --testbed-file <testbed_file_name>
 ```
-We will call the pyATS interactive shell "pyATS shell" throughout this guide.
+We will refer to this environment as the "pyATS shell" throughout this guide.
 
-Let's begin with the pyATS shell, using it with `testbed.yaml`, which we've seen in the previous scenario.
+Let's begin by using the pyATS shell with `testbed.yaml`, which we reviewed in the previous scenario.
 
-The following pyATS methods would be used in this scenario:
+The following pyATS methods will be used in this scenario:
 
 - pyATS connect
 - pyATS execute
@@ -648,19 +659,22 @@ The following pyATS methods would be used in this scenario:
 
 
 ### Steps
-1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
+
+In this section, you will launch the pyATS shell, inspect the available devices, and begin interacting with the testbed object directly from Python.
+
+1.  Go to the lab folder, activate the `pyats` virtual environment, and export the environment variables:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
     export $(cat ~/pyats-lab/.env | xargs)
     ```
 
-1.  Enter the following command to run the pyATS shell command from the Bash shell and specify the YAML testbed file as the parameter. After about 10 seconds, the interactive shell opens. This is where you can input the Python code.
+1.  Enter the following command to launch the pyATS shell and point it to the YAML testbed file. After about 10 seconds, the interactive shell opens and you can begin entering Python code.
     ```shell
     pyats shell --testbed-file ~/pyats-lab/testbed.yaml
     ```
 
-1.  The output of the command should contain the following (version of Python might be different):
+1.  The output should look similar to the following example (the Python version may differ):
     ```shell
     Welcome to pyATS Interactive Shell
     ==================================
@@ -672,7 +686,7 @@ The following pyATS methods would be used in this scenario:
     >>> 
     ```
 
-1.  Check the devices included in the lab's testbed.
+1.  Check the devices included in the lab testbed.
 
     ```shell
     testbed.devices
@@ -681,29 +695,28 @@ The following pyATS methods would be used in this scenario:
     TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x7066d775c380>, 'csr1000v-1': <Device csr1000v-1 at 0x7066d5be49b0>, 'nx-osv-1': <Device nx-osv-1 at 0x7066d57a7bc0>})
     ```
 
-1.  Create variables (Python objects) to call devices easily:
+1.  Create variables to reference the devices more easily:
 
     ```
     nx = testbed.devices['nx-osv-1']
     cat = testbed.devices['cat8000v-1']
     ```
 
-1. Connect to devices from the pyATS shell:
+1. Connect to the devices from the pyATS shell:
     ```
     nx.connect()
     cat.connect()
     ```
 
-1.  Collect raw output from devices.
+1.  Collect raw output from the devices.
 
-    1. Collect `show inventory` command output from the devices.
+    1. Collect the output of `show inventory` from the devices.
         ```
         nx.execute('show inventory')
         cat.execute('show inventory')
         ```
 
-    1.  Verify the collected information in the output of each command.  
-        Pay attention to the output of both execute methods returned as plain text (string type in Python):
+    1.  Review the returned output from each command. Note that the output is returned as plain text, which is a Python string object:
         ```shell
         nx.execute('show inventory')
 
@@ -741,14 +754,14 @@ The following pyATS methods would be used in this scenario:
         'NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"\r\nPID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4\r\n\r\nNAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"\r\nPID: C8000V            , VID: V00  , SN: JAB1303001C\r\n\r\nNAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"\r\nPID: C8000V            , VID:      , SN:'
         ```
 
-1.  Collect structured data output using `parse` method.
+1.  Collect structured data using the `parse` method.
 
-    1.  Run `parse` command to convert device output into a Python dictionary, which stores the device data as a set of key-value pairs.
+    1.  Run the `parse` command to convert the device output into a Python dictionary that stores the device data as key-value pairs.
         ```python
         out = nx.parse('show inventory')
         ```
 
-    1.  The variable `out` contain the parsed output in a Python dictionary. It is not easy to read if you just print it out.
+    1.  The variable `out` contains the parsed output as a Python dictionary. It is not very readable when printed directly.
 
         ```python
         print(out)
@@ -757,12 +770,12 @@ The following pyATS methods would be used in this scenario:
         {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis', 'slot': 'None', 'pid': 'N9K-C9300v', 'serial_number': '9QYQF4KO37D'}, 'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '1', 'pid': 'N9K-X9364v', 'serial_number': '9UB5A572WMV'}, 'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '27', 'pid': 'N9K-vSUP', 'serial_number': '9ZWUO6GBKAN'}}}
         ```
 
-    1.  We can use the `pprint` python module to represent collected output in pretty format.
+    1.  We can use the Python `pprint` module to display the collected output in a cleaner, more readable format.
         ```python
         from pprint import pprint
         ```
 
-    1.  Verify collected information using the easy to read `pprint` method.
+    1.  Review the parsed data using the `pprint` method for easier readability.
 
         ```python
         pprint(out)
@@ -782,52 +795,51 @@ The following pyATS methods would be used in this scenario:
                             'slot': '27'}}}
         ```
 
-    1.  The benefit of structured data is that the information is collected in Python dictionary, we can call any value, using its key. Collect serial number of chassis using its key.
+    1.  The benefit of structured data is that values can be accessed directly by key. You can retrieve the chassis serial number using its key path.
         ```python
         print(out['name']['Chassis']['serial_number'])
         9QYQF4KO37D
         ```
 
-1.  Collect features state using `parse` method and compare the state's before and after using the `findDiff` method in `Diff` utility.
+1.  Collect feature state using the `parse` method and compare the state before and after a change using the `findDiff` method from the Diff utility.
 
-    1.  Run `parse` command to get the state of the feature (`ospf` in our case) into a Python dictionary, which stores the device data as a set of key-value pairs.
+    1.  Run the `parse` command to capture the state of a feature such as OSPF into a Python dictionary.
         ```python
         int_before = nx.parse('show interface')
         ```
 
-    1.  Observe the collected output to observe structure of Python dictionary.
+    1.  Inspect the collected output to understand the structure of the Python dictionary.
         ```python
         pprint(int_before)
         ```
 
     1.  Simulate an interface failure on `nx-osv-1`:
-        1.  Open another terminal and SSH into jumpbox and then SSH into device `nx-osv-1`.
+        1.  Open a second terminal, SSH to the jumpbox, and then SSH to `nx-osv-1`.
             ```shell
-            ssh student@10.10.10.27  # jumpbox ext IP
+            ssh student@<jumpbox IP>  # jumpbox ext IP
             student@jumpbox:~$ ssh cisco@192.168.1.203
             ```
 
-        1.  In `nx-osv-1`, disable interface `Ethernet1/1` 
+        1.  On `nx-osv-1`, disable interface `Ethernet1/1`.
             ```shell
             nx-osv-1# configure terminal
             nx-osv-1(config)# interface Ethernet1/1
             nx-osv-1(config-if)# shutdown
             ```
-            Keep this terminal in the device config mode for later access.
+            Leave this terminal open in configuration mode so that you can restore the interface later.
 
+        1.  Return to the pyATS terminal and collect the state after the failure.
 
-        1.  Return to pyATS terminal and collect outputs after failure
-
-    1.  In pyATS shell run `parse` method to get the state of the feature after the interface failure.
+    1.  In the pyATS shell, run the `parse` method again to capture the state after the interface failure.
         ```python
         int_after = nx.parse('show interface')
         ```
 
-    1.  Import PyATS Diff package.
+    1.  Import the PyATS Diff package.
         ```python
         from genie.utils.diff import Diff
 
-    1.  Compare the before (working) and after state (failed) to understand what have changed and further troubleshoot the problem.
+    1.  Compare the before-and-after state to identify the changes and troubleshoot the issue.
         ```python
         diff = Diff(int_before, int_after)
         diff.findDiff()
@@ -846,9 +858,9 @@ The following pyATS methods would be used in this scenario:
 
     `exit()`
 
-1.  Don't forget to enable the `nx-osv-1` interface
+1.  Remember to re-enable the `nx-osv-1` interface after the exercise.
 
-    1.  In the other terminal still inside config mode:
+    1.  In the second terminal, which is still in configuration mode, re-enable the interface:
         ```shell
         nx-osv-1(config-if)# no shut
         nx-osv-1(config-if)# exit
@@ -857,17 +869,17 @@ The following pyATS methods would be used in this scenario:
         Connection to 192.168.1.203 closed.
         ```
 
+## Module 7. Using pyATS in Python Scripts
 
+**Objectives:** Use the knowledge gained from the previous module to write a script that collects the output of `show inventory` from each device in the testbed. The script saves the results to the file `inventory_outputs.txt` created by `lab7_script.py`.
 
-
-## Module 7. Using pyATS in Python Script
-
-**Objectives:** In this module, we will use the knowledge we have gained from the previous module to write a script that collects `show inventory` command from each device in the testbed. The output of this command will be saved in the file `inventory_outputs.txt` created by the script `lab7_script.py`.
-
-## Lab 7. Get devices inventory with pyATS Python script
+## Lab 7. Collecting Device Inventory with a pyATS Python Script
 
 ### Steps
-1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+
+In this lab, you will use the pyATS shell to inspect the testbed object and then build a simple Python script that connects to all devices and stores the output of `show inventory` in a file.
+
+1.  Go to the lab folder, activate the `pyats` virtual environment, and load the environment variables:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
@@ -876,12 +888,12 @@ The following pyATS methods would be used in this scenario:
     cd ~/pyats-lab/lab7
     ```
 
-1.  Let's connect to pyATS and check parts of the code before running the final script. In the beginning, we will check the structure of `testbed.devices` object.
+1.  Open the pyATS shell and inspect the testbed before running the final script.
     ```shell
     pyats shell --testbed-file ~/pyats-lab/testbed.yaml
     ```
     
-1.  See the testbed devices.
+1.  Print the testbed devices.
     ```python
     print(testbed.devices)
     ```
@@ -890,9 +902,9 @@ The following pyATS methods would be used in this scenario:
     TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x78ae42b54350>, 'csr1000v-1': <Device csr1000v-1 at 0x78ae4278e3f0>, 'nx-osv-1': <Device nx-osv-1 at 0x78ae42f36f60>})
     ```
 
-    **NOTE:** As you can see from the output in the previous step, `Device <device_name>` objects are contained as dictionary values in the object of `TopologyDict` class. The device names are used as dictionary keys.
+    **NOTE:** As shown in the previous output, `Device` objects are stored as dictionary values in a `TopologyDict` object, and the device names are used as dictionary keys.
 
-1.  In this module we will apply standard dictionary method: `items()` to get `keys` (device names) and `values` (respective device objects). For iteration, the `for` loop will be used:
+1.  In this module, we will use the standard dictionary method `items()` to retrieve both the device names and their corresponding device objects. We will iterate through them with a `for` loop:
 
     ```
     +-----------------------------------------------------+--------------------------------------------+
@@ -911,7 +923,7 @@ The following pyATS methods would be used in this scenario:
     ![](./Lab_Guide-images/media/image15.png)
 
 
-1.  Paste the following snippet to pyATS shell:
+1.  Paste the following snippet into the pyATS shell:
     1.  Copy and paste the code into the pyATS shell:
         ```python
         from unicon.core.errors import EOF, SubCommandFailure
@@ -931,13 +943,13 @@ The following pyATS methods would be used in this scenario:
                     device.connect()
         ```
 
-    1.  Hit the `Enter` key again to execute the code block.
+    1.  Press the `Enter` key again to execute the code block.
 
         `Enter`
 
-    1.  For error handling, if a device connection is closed or terminated unexpectedly after it has already connected to a device, there will be multiple errors generated (for example, the Python **EOF** exception would be invoked) at the time of command execution.
+    1.  For error handling, if a device connection closes unexpectedly after a device is already connected, multiple errors may occur. For example, Python may raise an **EOF** exception during command execution.
 
-        To handle this situation, the following code will reconnect to a device in case a broken connection to a device has been detected:
+        To handle this situation, the following code reconnects to the device if the connection has been lost:
         ```python
         from unicon.core.errors import EOF, SubCommandFailure
         ...
@@ -954,8 +966,7 @@ The following pyATS methods would be used in this scenario:
         <https://pubhub.devnetcloud.com/media/unicon/docs/api/unicon.core.html#module-unicon.core.errors>
 
 
-    1.  Check the result of this code. Now each device should return the output of `show inventory` command.  
-        For example:
+    1.  Check the result of this code. Each device should return output from the `show inventory` command. For example:
         ```python
         ...
         
@@ -979,9 +990,9 @@ The following pyATS methods would be used in this scenario:
     cat lab7_script.py
     ```
 
-1.  Before diving into the details of the code, study the explanation of the code given below.
+1.  Before diving into the details of the code, review the function summary below.
 
-    The script `lab7_script.py` has the following Python functions:
+    The script `lab7_script.py` contains the following Python functions:
     ```
     +-----------------------------------------------------------------+-------------------------------+
     | def main()                                                      | The main function calls the   |
@@ -1011,21 +1022,21 @@ The following pyATS methods would be used in this scenario:
     |                                                                 | to a file.                    |
     +-----------------------------------------------------------------+-------------------------------+
     ```
-    **NOTE:** To simplify the script, the name of the testbed is hard-coded into the `main():`
+    **NOTE:** To keep the script simple, the testbed filename is hard-coded in `main()`:
     ```python
     testbed_filename = '/home/student/pyats-lab/testbed.yaml'
     ```
-    In further scripts, the name of a testbed file will be input as a parameter of the script.
+    In later scripts, the testbed filename will be passed as a script parameter.
 
     **NOTE:**
 
-    `log_stdout=False` option in `device.connect` call:
+    The `log_stdout=False` option in the `device.connect` call:
     ```python
     device.connect(log_stdout=False)
     ```
-    It will disable all logging to a screen for the whole connection session to this device (until disconnection takes place or until log_stdout is set to `True`).
+    disables console logging for the entire connection session to that device until the device is disconnected or `log_stdout` is set back to `True`.
 
-    For the script collecting many commands, it would be preferred to prune the output of the commands to the console using this method.
+    For scripts that collect many command outputs, this is usually preferred because it reduces noisy console output.
 
 1.  Now run the script:
     ```shell
@@ -1040,8 +1051,7 @@ The following pyATS methods would be used in this scenario:
     2026-08-12 21:03:35,231 - lab7_script.py - INFO - Connected ok: nx-osv-1
     ```
 
-1.  Check that there is a new file created: `inventory_outputs.txt`. Check
-    the time when it was created.
+1.  Confirm that a new file, `inventory_outputs.txt`, has been created and check the timestamp.
     ```shell
     ls -l inventory_outputs.txt
     ```
@@ -1083,25 +1093,25 @@ The following pyATS methods would be used in this scenario:
     ####
     ```
 
-## Module 8. Write Python Test Script using pyATS AETest
+## Module 8. Writing Python Test Scripts with pyATS AETest
 
-**Objectives:** Now let's write our first test script on Python using the pyATS library. Our test script will connect to all the devices in the testbed and print the results of the connection. If the connections to all the devices are successful, then the test will pass, else it will fail. Using this simple test script, we will learn the structure of the pyATS test script file.
+**Objectives:** Write your first Python-based pyATS test script. This script connects to all devices in the testbed and prints the connection results. If all connections are successful, the test passes; otherwise, it fails. This lab also introduces the structure of a pyATS test script.
 
-The pyATS test script is a file with the Python code which uses the pyATS library.
+A pyATS test script is a Python file that uses the pyATS library.
 
-The structure of the pyATS test script is modular and straightforward.
+The structure of a pyATS test script is modular and straightforward.
 
-Each test script is written in a Python file and split into three major sections (Python classes) -- see the illustration below for a graphical representation:
+Each script is organized into three major sections, represented as Python classes:
 
-- **Common Setup:** The first section in the test script, run at the beginning. It performs all the "common" setups required for the script.
-- **Testcase(s):** A self-contained individual unit of testing. Each testcase is independent of the other testcases.
-- **Common Cleanup:** The last section in the test script, performs all the "common" cleanups at the end of execution.
+- **Common Setup:** The first section of the test script. It runs at the beginning and performs setup tasks required by the script.
+- **Testcase(s):** Individual units of testing. Each testcase is independent of the others.
+- **Common Cleanup:** The final section. It runs at the end and performs cleanup tasks.
 
-Each of these sections is further broken down into smaller subsections (Python methods of the class).
+Each of these sections is further divided into smaller subsections, which are Python methods of the class.
 
-**NOTE:** Both Common Setup and Common Cleanup could be only one in a script, whereas there might be multiple test cases in one test script.
+**NOTE:** A script may include one Common Setup section and one Common Cleanup section, while also containing multiple testcases.
 
-## Lab 8. Simple pyATS script
+## Lab 8. A Simple pyATS Script
 
 ### Steps
 
@@ -1191,46 +1201,49 @@ Each of these sections is further broken down into smaller subsections (Python m
     ![](./Lab_Guide-images/media/image20.png)
 
 
-## Module 9. pyATS Python script testcases
+## Module 9. Building pyATS Testcase Scripts
 
-**Objectives:** In this module, we will go through a few pyATS Python script testcase labs.
+**Objectives:** Explore several pyATS Python testcase labs and learn how to validate device state and behavior using structured automation.
 
-## Lab 9a. Verify Log Messages
+## Lab 9a. Verifying Log Messages
 
-**Objectives:** In this test case, we will verify that the logging messages with ERROR or WARN are not present on the devices in the testbed.
+**Objectives:** Verify that no ERROR or WARN messages are present in the logs on devices in the testbed.
 
-The high-level logic of the test case will be as follows:
+The high-level logic of this testcase is as follows:
 
 - Connect to each device in the testbed.
 - Collect the output of `show logging | i ERROR|WARN`.
-- If the output contains more than 0 strings, then ERROR messages were found and the test should fail for this device. Otherwise, the test should succeed.
+- If the output contains any text, the device has ERROR or WARN messages and the test should fail. Otherwise, the test should pass.
 
 ### Steps
-1.  Before creating our testcase, induce and ERROR log message in `csr1000v-1` 
 
-    1.  Connect to CSR csr1000v-1:
+Before creating the testcase, generate an ERROR log message on `csr1000v-1` and ensure that `cat8000v-1` has no logging entries.
+
+1.  Generate an ERROR log message on `csr1000v-1`.
+
+    1.  Connect to the device:
         ```
         ssh cisco@192.168.1.201
         ```
-    1.  Generate a test ERROR message:
+    1.  Create a test ERROR message:
         ```
         csr1000v-1# send log 'Test ERROR message for pyATS'
         ```
 
-1.  Then, ensure `cat8000v-1` has no logging messages.
+1.  Ensure `cat8000v-1` has no logging messages.
 
-    1.  Connect to CSR csr1000v-1:
+    1.  Connect to `cat8000v-1`:
         ```
         ssh cisco@192.168.1.202
         ```
 
-    1.  Clear any log messages.
+    1.  Clear any existing log entries.
         ```
         cat8000v-1# clear logging
         ```
 
 
-1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
+1.  Go to the lab folder, activate the `pyats` virtual environment, and load the environment variables:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
@@ -1239,7 +1252,7 @@ The high-level logic of the test case will be as follows:
     cd ~/pyats-lab/lab9a
     ```
 
-1.  Let's open the pyATS shell and check it out.
+1.  Open the pyATS shell to experiment with the log-checking logic.
     ```shell
     pyats shell --testbed-file ~/pyats-lab/testbed.yaml
     ```
@@ -1389,15 +1402,15 @@ The high-level logic of the test case will be as follows:
 
 
 
-## Lab 9b.  Verify the Service Contracts Coverage
+## Lab 9b. Verifying Service Contract Coverage
 
-**Objectives:** In this test case, we have the list of devices' serial numbers, covered by the service contracts, and we must verify that all the devices in the testbed are covered by the service contracts. This ensures you will be able to open a TAC case if something goes wrong when the network is in production.
+**Objectives:** Validate that each device serial number in the testbed is included in the list of serial numbers covered by the service contract. This ensures that a TAC case can be opened if a production issue occurs.
 
-High-level logic of the test will be as follows:
+The high-level logic of this testcase is as follows:
 
 - Connect to each device in the testbed.
-- Parse the output of **show inventory** to find the device's serial number (SN).
-- Verify whether SN is in the list, covered by the service contracts.
+- Parse the output of **show inventory** to find each device serial number (SN).
+- Verify that each SN appears in the service contract list.
 
 ### Steps
 
@@ -1573,15 +1586,15 @@ High-level logic of the test will be as follows:
 
 
 
-## Lab 9c.  Verify the Routing Information using Parsers and pyATS Learn
+## Lab 9c. Verifying Routing Information with Parsers and pyATS Learn
 
-**Objectives:** In this test case, we have the list of critical routes (the device's loopback interface) and we must check that these loopbacks are installed in the routing information base (RIB) of all the devices in the testbed.
+**Objectives:** Check that critical loopback routes are installed in the routing information base (RIB) of each device in the testbed.
 
-High-level logic of the test will be as follows:
+The high-level logic of this testcase is as follows:
 
 - Connect to each device in the testbed.
-- Learn routing information from RIB of the devices.
-- Verify whether all the critical routes are presented in the device's RIB.
+- Learn the routing information from each device RIB.
+- Verify that all required critical routes are present in the device RIB.
 
 ### Steps
 
@@ -1733,16 +1746,16 @@ High-level logic of the test will be as follows:
 
 
 
-## Lab 9d.  Run PING to Verify Reachability
+## Lab 9d. Running Ping to Verify Reachability
 
-**Objectives:** In this testcase we must test reachability between devices (`nx-osv-1` and `csr1000v-1`), using the ping command.
+**Objectives:** Test reachability between `nx-osv-1` and `csr1000v-1` by using the ping command.
 
-High-level logic of the test will be as follows:
+The high-level logic of this testcase is as follows:
 
 - Connect to each device in the testbed.
-- Find links between nx-osv-1 and csr1000v-1.
-- Collect IP addresses from both ends of these links.
-- Run the ping commands from nx-osv-1 for IP addresses, discovered in the previous step.
+- Identify the links between `nx-osv-1` and `csr1000v-1`.
+- Collect the IP addresses from both ends of these links.
+- Run ping tests from `nx-osv-1` to the discovered destination IP addresses.
 
 For this lab pyATS requires the knowledge of network topology in the testbed YAML file. The Testbed YAML file for this lab is named `testbed-withTopology.yaml` and has been pre-created.  
 The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the addition of the `topology` section.
@@ -1918,15 +1931,15 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
 
 
-## Module 10. Show the Results of Tests in a Browser
+## Module 10. Viewing Test Results in a Browser
 
-**Objectives:** In this last task, we will see how to show the results of the tests in a more user-friendly way in a browser. For this, the pyats run job command will be used in a Bash shell.
+**Objectives:** Learn how to present pyATS test results in a browser using the `pyats run job` command, which is easier to review than raw terminal output.
 
-When a test is run using `pyats run job` it adds the following advantages:
+When a test is executed with `pyats run job`, the following advantages are provided:
 
-- Logs of test runs are saved into the archive
-- Graphical representation of test results in a browser
-- Ability to run tests in different Python scripts
+- Test logs are archived for later review.
+- Test results are displayed in a graphical browser view.
+- Multiple Python test scripts can be executed as part of one job.
 
 To use `pyats run job`, a special file "job file" (written in Python) should be created.
 
@@ -1960,11 +1973,11 @@ Schematically, the process of `pyats run job` can be shown as follows:
 
 ![PyATS Run Job Process](./Lab_Guide-images/media/image40.png)
 
-## Lab 10. Running pyATS Job
+## Lab 10. Running a pyATS Job
 
 ### Steps
 
-Let's use `pyats job run` to execute tests from Task 9. PyATS job file `lab10_runtestsjob.py` has been pre-configured for this.
+In this lab, you will use `pyats run job` to execute the tests from Task 9. A sample job file, `lab10_runtestsjob.py`, has already been prepared for you.
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -2003,7 +2016,7 @@ Let's use `pyats job run` to execute tests from Task 9. PyATS job file `lab10_ru
     ```
     ```http
     # Open a browser from you own computer, goto
-    http://10.10.10.27:8080
+    http://<jumpbox IP>:8080
     ```
 
 1.  In the browser see the last jobs run.
@@ -2062,13 +2075,13 @@ You might also check the official documentation for the details at this site:
 <https://pubhub.devnetcloud.com/media/pyats/docs/cli/pyats_run.html#pyats-run-job>
 
 
-## Module 11. Useful pyATS Libriaries
+## Module 11. Useful pyATS Libraries
 
-**Objectives:** In this moudle we will learn some useful functions provided by pyATS.
+**Objectives:** Learn some of the most useful utility functions provided by pyATS and Genie for data extraction and parallel execution.
 
 ## Lab 11a. pyATS Dq (Dictionary Query)
 
-pyATS Dq is a utility within Cisco's Genie library designed to simplify data extraction from deeply nested Python dictionaries or JSON structures. It replaces complex, error-prone manual loops with a fluid, chained query interface.
+pyATS Dq is a utility in Cisco's Genie library designed to simplify data extraction from deeply nested Python dictionaries or JSON objects. It replaces verbose, error-prone manual loops with a clean, chained query interface.
 
 ## Key Capabilities
 
@@ -2146,7 +2159,7 @@ pyATS Dq is a utility within Cisco's Genie library designed to simplify data ext
 
 ## Lab 11b. pyATS Pcall (Parallel Call)
 
-pyATS Pcall is a multiprocessing utility within the pyATS framework designed to run multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, tracking, and result aggregation behind a clean interface.
+pyATS Pcall is a multiprocessing utility within the pyATS framework that runs multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, result collection, and tracking behind a clean interface.
 
 ## Key Capabilities
 
@@ -2189,16 +2202,16 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
     python lab11b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
 
-## Module 12. pyATS Device Configuration
-**Objectives:** In this module we will demontrate how to automate interface configuration changes on Cisco IOS-XE network devices using the **pyATS framework**. You will learn how to programmatically establish a CLI connection to a target device, safely verify its operating system, and push configuration commands to update an interface description. The script also includes basic structured error handling to catch and report configuration failures.
+## Module 12. Configuring Network Devices with pyATS
+**Objectives:** Demonstrate how to automate interface configuration changes on Cisco IOS-XE devices using the **pyATS framework**. You will learn how to establish a CLI connection to a target device, verify its operating system, and push configuration commands to update an interface description. The script also includes basic structured error handling to capture and report configuration failures.
 
 ### Key Learning Objectives
-* **Device Connectivity**: Initializing non-interactive CLI sessions using pyATS abstraction.
-* **OS Verification**: Executing conditional logic based on the device operating system type.
-* **Configuration Deployment**: Pushing multi-line configuration blocks directly to active interfaces.
-* **Error Handling**: Capturing and diagnosing execution errors using `SubCommandFailure`.
+* **Device Connectivity**: Initialize non-interactive CLI sessions using pyATS abstractions.
+* **OS Verification**: Apply conditional logic based on the device operating system.
+* **Configuration Deployment**: Push multi-line configuration blocks directly to active interfaces.
+* **Error Handling**: Capture and diagnose command failures using `SubCommandFailure`.
 
-## Lab 23. pyATS device configuration
+## Lab 12. Configuring Devices with pyATS
 
 ### Steps
 
@@ -2288,19 +2301,19 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework designed to 
 
 
 
-## Module 13. pyATS Mock Devices and Simulation
+## Module 13. Mock Devices and Simulations with pyATS
 
-**Objectives:** In the module, we will learn how to use the **pyATS Mocking and Playback features** to develop and test network automation scripts without access to live hardware. You will learn how to record real device responses, convert them into offline mockup files, and replay those responses locally using both the CLI parser and an interactive mock shell. This capability allows engineers to safely simulate network environments for training, development, and CI/CD pipelines.
+**Objectives:** Learn how to use the **pyATS Mocking and Playback features** to develop and test network automation scripts without access to live hardware. You will learn how to record real device responses, convert them into offline mockup files, and replay those responses locally using both the CLI parser and an interactive mock shell. This capability allows engineers to safely simulate network environments for training, development, and CI/CD pipelines.
 
 ### Key Learning Objectives
-* **Session Recording**: Using `pyats learn` with the `--record` flag to capture real device interactions.
-* **Mock Database Creation**: Compiling recorded live session text into a replayable offline YAML device profile using `unicon.playback.mock`.
-* **Offline Parsing & Replay**: Executing parsing commands like `show inventory` completely offline against recorded data via the `--replay` flag.
-* **Interactive Mock Testing**: Launching standalone sandbox environments using `pyats shell` and `mock_device_cli` to test CLI interactions completely disconnected from the live network.
+* **Session Recording**: Use `pyats learn` with the `--record` flag to capture real device interactions.
+* **Mock Database Creation**: Compile recorded live session text into a replayable offline YAML device profile using `unicon.playback.mock`.
+* **Offline Parsing and Replay**: Execute parsing commands such as `show inventory` entirely offline against recorded data by using the `--replay` flag.
+* **Interactive Mock Testing**: Launch standalone sandbox environments using `pyats shell` and `mock_device_cli` to test CLI interactions without access to the live network.
 
-## Lab 13. pyATS Mock features
+## Lab 13. Working with pyATS Mock Devices and Simulation
 
-Create a mock device data.
+Create mock device data.
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -2418,30 +2431,29 @@ Simulate device console access (with limitation)
 
 
 
-## Module 14. Integrate with Jinja2 Template
-**Objectives:** This lab demonstrates how to decouple your network configurations from your python code by combining the **pyATS framework** with **Jinja2 templating**. You will learn how to inject structured variables from a data file into a reusable configuration blueprint, rendering a tailored multi-line configuration that pyATS pushes to your target device. This design pattern mimics real-world Infrastructure as Code (IaC) deployment methods.
+## Module 14. Integrating with Jinja2 Templates
+**Objectives:** This lab demonstrates how to decouple network configuration from Python code by combining the **pyATS framework** with **Jinja2 templating**. You will learn how to inject structured variables from a data file into a reusable configuration blueprint, render a tailored multi-line configuration, and push it to a target device with pyATS. This approach mirrors real-world Infrastructure as Code (IaC) deployment practices.
 
 ### Key Benefits
-* **Separation of Concerns**: Moves raw configuration syntax into text templates, while data elements reside in neat variables files.
-* **Code Reusability**: Allows the same automation script to configure any device or interface simply by varying the data inputs.
-* **Scalability**: Streamlines configuring dozens of repetitive structural blocks (like bulk interfaces or VLANs) using simple template loops.
+* **Separation of Concerns**: Move raw configuration syntax into text templates while keeping data elements in separate variable files.
+* **Code Reusability**: Use the same automation script to configure any device or interface by changing the input data.
+* **Scalability**: Simplify the configuration of many repetitive structural elements, such as interfaces or VLANs, using template loops.
 
+## Lab 14. Deploying Device Configuration with Jinja2 Templates
 
-## Lab 14. Deploy Device Configuration using Jinja2 Template
-
-### Component Architecture & File Breakdown
+### Component Architecture and File Breakdown
 
 * **`interface_config.j2` (The Template)**
-  A Jinja2 template file containing structural Cisco CLI layout blocks combined with loop logic. It iterates over a dynamically passed list of interfaces, mapping out names and descriptions cleanly without hardcoding a single variable.
+  A Jinja2 template file containing Cisco CLI layout blocks and loop logic. It iterates over a dynamically passed list of interfaces and renders clear interface names and descriptions without hardcoding each value.
 
 * **`interfaces.yaml` (The Variables)**
-  A human-readable data file containing raw key-value structural inputs. It tracks a clean dictionary list of exact target interface names and intended descriptions, leaving configuration logic out entirely.
+  A human-readable data file containing the structured inputs for the configuration. It stores the exact target interface names and intended descriptions while keeping configuration logic separate.
 
 * **`config_intf.py` (The Automation Engine)**
-  The python execution script tying the pieces together. It initializes the pyATS testbed mapping, maps and decodes the YAML data, passes those metrics over to the Jinja2 engine environment, and deploys the completely rendered configuration to the router.
+  The Python execution script that ties everything together. It initializes the pyATS testbed mapping, loads the YAML data, passes it to the Jinja2 template engine, and deploys the rendered configuration to the target device.
 
 ### Steps
-1. Setup task environment
+1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
