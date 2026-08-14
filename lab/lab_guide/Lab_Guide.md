@@ -96,7 +96,7 @@ You should run pyATS scripts from the virtual environment. The keyword `(pyats)`
     ```shell
     ssh student@10.10.10.27  # jumpbox ext IP
     student@10.10.10.27's password: <use password in Equipment Details>
-    
+
     student@jumpbox:~$ 
     ```
 
@@ -1741,7 +1741,7 @@ High-level logic of the test will be as follows:
 - Collect IP addresses from both ends of these links.
 - Run the ping commands from nx-osv-1 for IP addresses, discovered in the previous step.
 
-For this lab pyATS requires the knowledge of network topology in the testbed YAML file. The Testbed YAML file for pyATS has been pre-created for this lab and is named `testbed-withTopology.yaml`.  
+For this lab pyATS requires the knowledge of network topology in the testbed YAML file. The Testbed YAML file for this lab is named `testbed-withTopology.yaml` and has been pre-created.  
 The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the addition of the `topology` section.
 
 ### Steps
@@ -1851,14 +1851,14 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
     `exit()`
 
-1.  Open the file `lab9d_script.py` in Nano editor:
+1.  Examine the file `lab9d_script.py` in Nano editor:
     ```shell
-    nano lab9d_script.py
+    cat lab9d_script.py
     ```
 1.  Review the content of the `PingTestcase` test case, look at the `def setup(self)` function. Code in this function follows the logic used in the previous step:
 
     - Get all the links between `nx-osv-1` and `csr1000v-1` `nx.find_links(csr)`.
-    - Get interfaces for each link (`for iface in links.interfaces`) and append its IPv4 address (`iface.ipv4.ip`) into list `dest_ips`, to use them further in `ping` commands.
+    - Get interfaces for each link `for iface in links.interfaces` and append its IPv4 address `iface.ipv4.ip` into list `dest_ips`, to use them further in `ping` commands.
 
     To exclude management IP addressing space, there is a check whether an IP address on a link is from a management address space (if dest_ip not in mgmt_net). If an IP address is from a management IP address, it's not appended to the list dest_ips.
 
@@ -1906,9 +1906,6 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
         else:
             self.failed(f'Ping loss rate {loss_rate}%')
     ```
-1.  Exit Nano without saving, pressing:
-
-    `Ctrl + X`
 
 1. Execute the created test script and check the `results` section; all pings should succeed:
     ```shell
