@@ -35,6 +35,35 @@ class common_setup(aetest.CommonSetup):
         # Pass list of devices to testcases
         self.parent.parameters.update(dev=device_list)
 
+class MyTestcase(aetest.Testcase):
+    """Validates interface operational states across network devices."""
+
+    @aetest.setup
+    def prepare_testcase(self):
+        """Optional: Setup tasks unique to this specific Testcase."""
+        log.info("Preparing environment specifically for MyTestcase")
+
+    @aetest.test
+    def verify_something(self, pyats_testbed):
+        """The actual test method. You can have multiple test methods per class."""
+        for device_name, device in pyats_testbed.devices.items():
+            log.info(f"Checking something on {device_name}")
+
+    @aetest.cleanup
+    def clean_testcase(self):
+        """Optional: Cleanup tasks unique to this specific Testcase."""
+        log.info("Cleaning up environment for MyTestcase")
+
+class CommonCleanup(aetest.CommonCleanup):
+    @aetest.subsection
+    def disconnect_from_devices(self, pyats_testbed):
+        """Gracefully tears down all device connections regardless of test results."""
+        log.info("Disconnecting from all testbed devices...")
+        for device in pyats_testbed.devices.values():
+            if device.is_connected():
+                #device.settings.GRACEFUL_DISCONNECT_WAIT_SEC = 0
+                #device.settings.POST_DISCONNECT_WAIT_SEC = 0
+                device.disconnect()
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()

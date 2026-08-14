@@ -1198,8 +1198,35 @@ Each of these sections is further divided into smaller subsections, which are Py
 
 1.  Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the `common_setup` section is also treated as the testcase with subsection `establish_connections`. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.
 
-    ![](./Lab_Guide-images/media/image20.png)
-
+    ```shell
+    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-14T20:33:08: %AETEST-INFO: |                               Detailed Results                               |
+    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-14T20:33:08: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+    2026-08-14T20:33:08: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-08-14T20:33:08: %AETEST-INFO: .
+    2026-08-14T20:33:08: %AETEST-INFO: |-- common_setup                                                          PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: |-- MyTestcase                                                            PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: |   |-- prepare_testcase                                                  PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: |   |-- verify_something                                                  PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: |   `-- clean_testcase                                                    PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-14T20:33:08: %AETEST-INFO:     `-- disconnect_from_devices                                           PASSED
+    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-14T20:33:08: %AETEST-INFO: |                                   Summary                                    |
+    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of ABORTED                                                            0 
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of BLOCKED                                                            0 
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of ERRORED                                                            0 
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of FAILED                                                             0 
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of PASSED                                                             3 
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of PASSX                                                              0 
+    2026-08-14T20:33:08: %AETEST-INFO:  Number of SKIPPED                                                            0 
+    2026-08-14T20:33:08: %AETEST-INFO:  Total Number                                                                 3 
+    2026-08-14T20:33:08: %AETEST-INFO:  Success Rate                                                            100.0% 
+    2026-08-14T20:33:08: %AETEST-INFO: --------------------------------------------------------------------------------
+    ```
 
 ## Module 9. Building pyATS Testcase Scripts
 
