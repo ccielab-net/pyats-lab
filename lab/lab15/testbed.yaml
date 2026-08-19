@@ -1,0 +1,23 @@
+testbed:
+  name: pyATS Lab
+  credentials:
+    default:
+      username: "%ENV{PYATS_USERNAME}"
+      password: "%ENV{PYATS_PASSWORD}"
+    enable:
+      password: "%ENV{PYATS_AUTH_PASS}"
+    line:
+      password: "%ENV{PYATS_AUTH_PASS}"
+
+devices:
+  csr1000v-1:
+    os: iosxe
+    platform: csr1000v
+    type: router
+    connections:
+      rest:
+        protocol: https
+        ip: 192.168.1.201
+        port: 443
+        class: rest.connector.Rest
+        verify: False

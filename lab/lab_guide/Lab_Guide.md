@@ -2607,6 +2607,105 @@ Simulate device console access (with limitation)
     csr1000v-1#
     ```
 
+## Module 15. Retrieving Interface State with pyATS and RESTCONF
+
+**Objectives:** In this lab, you will use pyATS with a RESTCONF connection to retrieve structured interface information from a Cisco device, review the IETF interfaces YANG model data, and learn how to query operational state from a network device using an API-based approach.
+
+This module introduces a modern, API-driven method for collecting network data. Instead of using CLI-only commands, pyATS can connect to a device through the RESTCONF interface and fetch structured JSON data representing interfaces, IP addresses, and other attributes. This approach is especially useful when you want to automate data collection in a format that is easier to parse and integrate into scripts.
+
+## Lab 15. Retrieve Device Interface Information with pyATS and RESTCONF
+
+### Steps
+1.  Go to the lab folder, activate the `pyats` virtual environment, and export the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab15
+    ```
+
+1.  Examine the `testbed.yaml` file and pay attention to the `rest` connection definition.  
+    This connection tells pyATS how to reach the device over HTTPS using the RESTCONF interface.
+    ```shell
+    cat testbed.yaml
+    ```
+    ```yaml
+    devices:
+        csr1000v-1:
+            os: iosxe
+            platform: csr1000v
+            type: router
+            connections:
+                rest:
+                    protocol: https
+                    ip: 192.168.1.201
+                    port: 443
+                    class: rest.connector.Rest
+                    verify: False
+    ```
+
+1.  Review the Python script `get_intf_restconf.py`.  
+    This script loads the testbed, connects to the device, sends a RESTCONF GET request to the IETF interfaces data model, and prints the returned JSON payload.
+    ```shell
+    cat get_intf_restconf.py
+    ```
+    ```python
+    from genie.testbed import load
+    import urllib3
+
+    # Suppress self-signed certificate warnings if applicable
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+    # Load the testbed topology file
+    testbed = load("testbed.yaml")
+    device = testbed.devices["csr1000v-1"]
+
+    # Connect to the device
+    device.connect()
+
+    # Define RESTCONF headers for JSON output
+    headers = {
+        "Accept": "application/yang-data+json",
+        "Content-Type": "application/yang-data+json",
+    }
+
+    # Perform a GET request for interface details using IETF YANG model
+    response = device.get(
+        "/restconf/data/ietf-interfaces:interfaces",
+        headers=headers,
+    )
+
+    # Parse and display the returned JSON data
+    if response.status_code == 200:
+        interface_data = response.json()
+        print("Successfully retrieved interface information:")
+        import pprint
+
+        pprint.pprint(interface_data)
+    else:
+        print(f"Failed to fetch data. Status Code: {response.status_code}")
+    ```
+
+1.  Run the Python script `get_intf_restconf.py`.
+    ```shell
+    python get_intf_restconf.py
+    ```
+
+1.  Observe the Python script output.  
+    The output returns a structured JSON response containing interface information such as interface name, type, admin status, and IPv4 details. This confirms that pyATS can query a device through RESTCONF and return data in a machine-readable format.
+    ```
+    Successfully retrieved interface information:
+    {'ietf-interfaces:interfaces': {'interface': [{'enabled': True,
+                                                'ietf-ip:ipv4': {'address': [{'ip': '192.168.1.201',
+                                                                                'netmask': '255.255.255.0'}]},
+                                                'ietf-ip:ipv6': {},
+                                                'name': 'GigabitEthernet1',
+                                                'type': 'iana-if-type:ethernetCsmacd'},
+    ...
+    ```
+
+
 ## Reference
 
 * pyATS documentation: https://pubhub.devnetcloud.com/media/pyats/docs/

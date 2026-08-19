@@ -88,6 +88,11 @@ nodes:
           aaa authorization exec default local
           username cisco privilege 15 secret cisco
           ip ssh version 2
+          ip http server
+          ip http secure-server
+          ip http authentication local
+          restconf
+          ip http authentication local
           interface Loopback0
            ip address 192.168.0.1 255.255.255.255
            ip ospf 1 area 0
