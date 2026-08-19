@@ -340,7 +340,7 @@ In practice, for many devices you would not want to create testbed manually. But
             type: nxos
     ```
 
-1.  Whenever you created, modified a testbed file, it is good to verify it.
+1.  Whenever you create or modify a testbed file, it is a good idea to verify it."
     ```shell
     pyats validate testbed testbed-fromCSV.yaml
     ```
