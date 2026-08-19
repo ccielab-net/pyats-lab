@@ -326,6 +326,32 @@ In practice, for many devices you would not want to create testbed manually. But
             type: nxos
     ```
 
+1.  Whenever you created, modified a testbed file, it is good to verify it.
+    ```shell
+    pyats validate testbed testbed-fromCSV.yaml
+    ```
+    ```shell
+    Loading testbed file: testbed-fromCSV.yaml
+    --------------------------------------------------------------------------------
+
+    Testbed Name:
+        testbed-fromCSV
+
+    Testbed Devices:
+    .
+    |-- cat8000v-1 [iosxe/csr1000v]
+    |-- csr1000v-1 [iosxe/csr1000v]
+    `-- nx-osv-1 [nxos/n9k]
+
+    YAML Lint Messages
+    ------------------
+
+    Warning Messages
+    ----------------
+    - Device 'cat8000v-1' has no interface definitions
+    - Device 'csr1000v-1' has no interface definitions
+    - Device 'nx-osv-1' has no interface definitions
+    ```
 
 
 ## Module 4. Observing pyATS Capabilities with the CLI
