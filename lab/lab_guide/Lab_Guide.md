@@ -30,6 +30,7 @@ Module 11. Useful pyATS Libraries
 Module 12. Configuring Network Devices with pyATS  
 Module 13. Mock Devices and Simulations with pyATS  
 Module 14. Integrating with Jinja2 Templates  
+Module 15. pyATS with RESTCONF  
 
 # Pre-requisites
 
@@ -2647,7 +2648,7 @@ Simulate device console access (with limitation)
     csr1000v-1#
     ```
 
-## Module 15. Retrieving Interface State with pyATS and RESTCONF
+## Module 15. pyATS with RESTCONF
 
 **Objectives:** In this lab, you will use pyATS with a RESTCONF connection to retrieve structured interface information from a Cisco device, review the IETF interfaces YANG model data, and learn how to query operational state from a network device using an API-based approach.
 
