@@ -1,0 +1,15 @@
+# pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids "PingTest" --devices csr1000v-1
+
+PingTest:
+  source:
+    pkg: genie.libs.sdk
+    class: triggers.blitz.blitz.Blitz
+
+  test_sections:
+    # 1. Simply ping an IP
+    - verify_ping:
+      - execute:
+          device: csr1000v-1
+          command: ping 192.168.0.3
+          include:
+            - 'Success rate is 100 percent'

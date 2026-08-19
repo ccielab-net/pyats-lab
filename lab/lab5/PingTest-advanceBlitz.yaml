@@ -1,0 +1,51 @@
+#pyats run genie --testbed-file ~/pyats-lab/testbed.yaml --trigger-datafile PingTest-advanceBlitz.yaml --trigger-uids "PingTracerouteTest" --devices cat8000v-1 csr1000v-1
+
+# Define reusable variables for the test suite
+vars:
+  from_devices:
+    - csr1000v-1
+    - cat8000v-1
+  ping_target: 192.168.0.3
+
+# Test Case Name
+PingTracerouteTest:
+  source:
+    # Specifies the pyATS/Genie Blitz engine package and class to execute this test
+    pkg: genie.libs.sdk
+    class: triggers.blitz.blitz.Blitz
+
+  test_sections:
+    # SECTION 1: Verify connectivity using Ping
+    - verify_ping:
+        - loop:
+            # Iterates through each item in the 'from_devices' list variable
+            loop_variable_name: from_device
+            value: "%{vars.from_devices}"
+            # Executes the loop iterations concurrently to save time
+            parallel: True
+            actions:
+              - execute:
+                  # Logs into the current device dynamically selected by the loop
+                  device: "%VARIABLES{from_device}"
+                  # Fires the ping command using the target IP address variable
+                  command: "ping %{vars.ping_target}"
+                  # Test criteria: The action passes ONLY if this exact string is found in the CLI output
+                  include:
+                    - 'Success rate is 100 percent'
+
+    # SECTION 2: Run Traceroute if Ping was successful
+    - send_traceroute:
+        - run_condition:
+            # Conditional Check: This whole section only runs if 'verify_ping' returned a 'passed' status
+            if: "%VARIABLES{verify_ping} == passed"
+            actions:
+              - loop:
+                  # Loops through the same device list concurrently 
+                  loop_variable_name: from_device
+                  value: "%{vars.from_devices}"
+                  parallel: True
+                  actions:
+                    - execute:
+                        device: "%VARIABLES{from_device}"
+                        # Runs traceroute to map the path to the target IP address
+                        command: "traceroute %{vars.ping_target}"

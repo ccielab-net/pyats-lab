@@ -547,28 +547,31 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
 
 ## Module 5. Using Low-Code pyATS Blitz
 
-**Objectives:** Learn how to create low-code, YAML-based automation with pyATS Blitz to execute state changes and verify recovery behavior on network devices.
+**Objectives:** Learn how to create low-code, YAML-based automation with pyATS Blitz to perform state validation, trigger network actions, and verify recovery behavior on devices without writing Python code.
 
-**pyATS Blitz** is a YAML-based execution engine that enables end-to-end network test automation without requiring Python development skills.
+**pyATS Blitz** is a YAML-driven execution framework that allows you to automate end-to-end network validation workflows using simple trigger files. It is designed for engineers who want to test connectivity, device behavior, and recovery logic quickly and consistently without building a full Python script.
 
 ### Core Benefits
 
 *   **Zero Python required**
-    *   Write tests completely in simple, readable YAML files.
+    *   Write test logic in simple, readable YAML files that are easy to review and maintain.
 *   **Rapid test creation**
-    *   Chain actions like `connect`, `configure`, `parse`, and `learn` into one file.
+    *   Chain actions such as `connect`, `configure`, `parse`, `learn`, and `execute` into a single workflow definition.
 *   **Built-in validation**
-    *   Automatically verifies if configurations were applied or if states changed.
+    *   Automatically check whether the configuration was applied correctly and whether the expected network state has been reached.
 *   **Repeatable testcases**
-    *   Non-programmers can easily copy, modify, and share test templates.
+    *   Share and reuse test templates across teams and environments with minimal modification.
 
-## Lab 5. Blitz ShutNoShut Testcase
+## Lab 5. Blitz Testcases
+
+In this lab, you will review example Blitz trigger files, run simple and advanced reachability checks, and observe how pyATS uses loops, variables, conditions, device targeting, and parallel execution to validate expected behavior.
+
+### Simple Ping Testcase
+This testcase performs a basic ping test from a device to a target IP address to verify reachability.
 
 ### Steps
 
-In this lab, you will review a sample Blitz trigger file, run a recovery scenario on a network interface, and observe how pyATS validates the expected behavior.
-
-1.  Setup lab environment
+1.  Set up the lab environment.
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
@@ -577,63 +580,94 @@ In this lab, you will review a sample Blitz trigger file, run a recovery scenari
     cd ~/pyats-lab/lab5
     ```
 
-1.  Examine the sample Blitz testcase in the trigger datafile `blitz-ShutNoShut.yaml`.  
-    This testcase perform a `shut` and `no shut` on an interface and check if the OSPF recovered successfully.  
+1.  Examine the sample Blitz testcase in the trigger datafile `PingTest-simpleBlitz.yaml`.
+    This testcase performs a straightforward ping validation to a target IP address.
     ```shell
-    cat blitz-ShutNoShut.yaml
+    cat PingTest-simpleBlitz.yaml
     ```
-    Note that using Blitz testcase, no Python programming is required.  
-    For more information on how to build Blitz trigger datafile, see **pyATS Blitz reference:** https://developer.cisco.com/docs/genie-docs/ goto section **"pyATS Blitz"**
+    Note that this Blitz workflow does not require Python programming. For more details on building trigger datafiles, refer to the **pyATS Blitz reference** in the Genie documentation: https://developer.cisco.com/docs/genie-docs/ (see the section **"pyATS Blitz"**).
 
-1.  Run Blitz testcase `blitz-ShutNoShut.yaml`.
+1.  Run the Blitz testcase `PingTest-simpleBlitz.yaml`.
     ```shell
-    pyats run genie --testbed-file ~/pyats-lab/testbed.yaml --trigger-datafile blitz-ShutNoShut.yaml --trigger-uids "ShutNoShut" --devices csr1000v-1
+    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids "PingTest" --devices csr1000v-1
     ```
 
 1.  Observe the testcase output.
 
     ```shell
-    2026-08-13T22:08:42: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-13T22:08:42: %EASYPY-INFO: |                             Task Result Details                              |
-    2026-08-13T22:08:42: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-13T22:08:42: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |-- common_setup                                                          PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- connect                                                           PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |-- ShutNoShut.csr1000v-1                                                 PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- check_ospf_baseline                                               PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action parse on device 'csr1000v-1'          PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Parsing 'show ip ospf neighbor' on 'csr1000v-1'     PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- shut_interface                                                    PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- no_shut_interface                                                 PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device 'csr1000v-1'      PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring 'csr1000v-1'                            PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |-- wait_for_recovery                                                 PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1: Starting action sleep                                 PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |   `-- verify_ospf_recovery                                              PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |       |-- STEP 1.1: Executing 'show ip ospf neighbor' on 'csr1000...    PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that 'FULL.* GigabitEthernet2' is in...    PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
-    2026-08-13T22:08:42: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
-    2026-08-13T22:08:42: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-19T03:58:59: %EASYPY-INFO: |                             Task Result Details                              |
+    2026-08-19T03:58:59: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-19T03:58:59: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |-- common_setup                                                          PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- connect                                                           PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |-- PingTest.csr1000v-1                                                   PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |   `-- verify_ping                                                       PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |       |-- STEP 1.1: Executing 'ping 192.168.0.3' on 'csr1000v-1'        PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that 'Success rate is 100 percent' i...    PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+    2026-08-19T03:58:59: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+    2026-08-19T03:58:59: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+    ```
+
+### Advanced Ping and Traceroute Testcase
+This testcase performs a more advanced validation that combines ping checks and conditional traceroute logic across multiple devices to a target IP address.
+
+1.  Examine the advanced Blitz testcase in the trigger datafile `PingTest-advanceBlitz.yaml`.
+    ```shell
+    cat PingTest-advanceBlitz.yaml
+    ```
+
+1.  Run the Blitz testcase `PingTest-advanceBlitz.yaml`.
+    ```shell
+    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-advanceBlitz.yaml --trigger-uids "PingTracerouteTest" --devices csr1000v-1 cat8000v-1
+    ```
+
+1.  Observe the testcase output.
+
+    ```shell
+    2026-08-19T04:09:00: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-19T04:09:00: %EASYPY-INFO: |                             Task Result Details                              |
+    2026-08-19T04:09:00: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-19T04:09:00: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |-- common_setup                                                          PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- connect                                                           PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |-- PingTracerouteTest.cat8000v-1                                         PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- verify_ping                                                       PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |   |-- STEP 1: Executing actions in the loop concurrently            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |   |-- STEP 1.1: STEP 1.1                                            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   |   `-- STEP 1.2: STEP 1.2                                            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |   `-- send_traceroute                                                   PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |       |-- STEP 1: Executing actions in the loop concurrently            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |       |-- STEP 1.1: STEP 1.1                                            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: |       `-- STEP 1.2: STEP 1.2                                            PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+    2026-08-19T04:09:00: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+    2026-08-19T04:09:00: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
     ```
 
 ---
 
-### So far, no Python programming is required to use pyATS for retrieving device information or running basic test cases. If your goal is to gather network information with the pyATS CLI or create relatively simple tests with pyATS Blitz, you have already learned the essentials. If you do not want to write Python code, this is enough to get started.
+### At this point, you have used pyATS to gather device information and run automated test cases without writing Python code. If your goal is to collect operational data from the network or build simple validation workflows with pyATS Blitz, you have already covered the essentials. If you do not want to write Python code, this is enough to get started.
 
-### However, for more advanced automation and testing, using pyATS with Python is the best option.
+### However, if you need more advanced automation and deeper validation, using pyATS with Python is the best option.
 
-### Continue to learn how to use pyATS in Python.
+### Continue to the next section to learn how to use pyATS in Python.
 
 ---
 
