@@ -31,6 +31,20 @@ Module 12. Configuring Network Devices with pyATS
 Module 13. Mock Devices and Simulations with pyATS  
 Module 14. Integrating with Jinja2 Templates  
 
+# Pre-requisites
+
+This lab is designed for learners who already have a basic understanding of networking and scripting fundamentals. To get the most value from the exercises, you should be comfortable with the following:
+
+- Basic Python concepts, including variables, functions, loops, and simple script structure
+- Simple scripting logic and command-line usage
+- Linux command-line operations such as navigating directories, reading files, and running commands
+- IP networking fundamentals, including addressing, routing, and common protocols
+- Basic device and lab troubleshooting concepts
+
+No advanced Python experience is required. The lab provides command examples and step-by-step guidance throughout the exercises. Most tasks are designed to be approachable for beginners who are willing to practice and follow the provided instructions.
+
+All commands used in this lab are included in the guide, so you can complete the exercises by copying and running the provided examples.
+
 # Get Started
 
 ## Module 1. Exploring the Lab Structure
