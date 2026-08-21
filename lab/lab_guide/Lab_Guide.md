@@ -31,6 +31,7 @@ Module 12. Configuring Network Devices with pyATS
 Module 13. Mock Devices and Simulations with pyATS  
 Module 14. Integrating with Jinja2 Templates  
 Module 15. pyATS with RESTCONF  
+Module 16. Triggering pyATS Automation from a Webhook Alert  
 
 # Pre-requisites
 
@@ -2745,6 +2746,161 @@ This module introduces a modern, API-driven method for collecting network data. 
                                                 'type': 'iana-if-type:ethernetCsmacd'},
     ...
     ```
+
+
+## Module 16. Triggering pyATS Automation from a Webhook Alert
+
+**Objectives:** In this lab, you will learn how to connect an external alerting system to a lightweight webhook listener and trigger a pyATS automation workflow when a device interface goes down. You will simulate an alert event, pass the device and interface details to a FastAPI listener, and use pyATS to investigate the issue and remediate it automatically.
+
+pyATS itself does not provide a native listener or webhook endpoint. Instead, it can be integrated with an API service such as FastAPI, which receives alert data from monitoring tools and starts a pyATS job in response. This pattern is useful for real-world incident response workflows, where monitoring systems detect a fault and automation takes immediate action.
+
+The overall flow is as follows: when an interface goes down, an alerting system such as Prometheus with Alertmanager detects the issue and sends an HTTP webhook with a JSON payload to a listener. The listener then invokes a pyATS job and passes along the relevant device and interface information so that the automation can investigate and remediate the problem.
+
+```text
+[Alert System detects a down interface]
+                |
+                |  Sends HTTP webhook (JSON payload)
+                V
+     [Listener API (FastAPI)]  (listener_app.py)
+                |
+                V
+     [pyATS Automation Workflow]  (interface_remediation_job.py, interface_script.py)
+```
+
+## Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface
+
+In this lab, we do not have a full monitoring system, so we will simulate the alert source by sending a webhook with `curl`. This allows us to demonstrate how an alert payload can trigger automated remediation without requiring a production monitoring stack.
+
+### Steps
+1.  Go to the lab folder, activate the `pyats` virtual environment, and export the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab16
+    ```
+
+1.  Review the `listener_app.py` file, which is a simple FastAPI listener that invokes the pyATS job when it receives a webhook.
+    ```shell
+    cat listener_app.py
+    ```
+
+1.  Review the `interface_remediation_job.py` file, which acts as the pyATS job runner and calls the remediation script.
+    ```shell
+    cat interface_remediation_job.py
+    ```
+    ```python
+    import os
+    from ats.easypy import run
+    from genie.testbed import load
+
+    def main():
+        # Find the location of the script in relation to the job file
+        testscript = 'interface_script.py'
+        testbed = load('~/pyats-lab/testbed-withTopology.yaml')
+
+        # Execute the testscript
+        run(testscript=testscript, pyats_testbed = testbed)
+    ```
+
+1.  Review the `interface_script.py` file, which contains the actual investigation and remediation logic.
+    ```shell
+    cat interface_script.py
+    ```
+
+1.  Set up the FastAPI app as the webhook listener.
+    1.  Open another terminal.
+        ```shell
+        ssh student@<jumpbox IP>  # jumpbox ext IP
+        ```
+        ```shell
+        cd ~/pyats-lab
+        source pyats/bin/activate
+        export $(cat ~/pyats-lab/.env | xargs)
+
+        cd ~/pyats-lab/lab16
+        ```
+
+    1.  Install the required Python modules.
+        ```shell
+        pip install -r requirements.txt
+        ```
+
+    1.  Start the webhook listener in the foreground.
+        ```shell
+        python listener_app.py
+        ```
+        ```
+        Starting Webhook Server...
+        INFO:     Will watch for changes in these directories: ['/home/student/pyats-lab/lab16']
+        INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+        INFO:     Started reloader process [99458] using WatchFiles
+        INFO:     Started server process [99460]
+        INFO:     Waiting for application startup.
+        INFO:     Application startup complete.
+        ```
+        Keep this terminal open.
+
+1.  In the original terminal, simulate an alert webhook by sending the following `curl` command. This payload includes the device name, interface name, alert severity, and summary text needed by the downstream pyATS automation.
+    ```shell
+    curl -X POST http://localhost:8000/webhook   -H "Content-Type: application/json"   -d '{
+        "status": "firing",
+        "receiver": "webhook_receiver",
+        "alerts": [
+        {
+            "status": "firing",
+            "labels": {
+            "alertname": "NetworkInterfaceDown",
+            "instance": "csr1000v-1",
+            "ifName": "GigabitEthernet2",
+            "severity": "critical"
+            },
+            "annotations": {
+            "summary": "Interface GigabitEthernet2 is DOWN",
+            "description": "Device csr1000v-1 reports interface GigabitEthernet2 has changed status to down."
+            }
+        }
+        ]
+    }'
+    ```
+
+1.  Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.
+    ```shell
+    INFO:     127.0.0.1:35262 - "POST /webhook HTTP/1.1" 202 Accepted
+    🚀 Launching pyATS remediation job for csr1000v-1 on GigabitEthernet2...
+
+    ...
+
+    2026-08-21T00:30:38: %SCRIPT-INFO: 🩺 Investigating GigabitEthernet2 on csr1000v-1...
+
+    ...
+
+    2026-08-21T00:30:39: %SCRIPT-INFO: ⚠️  Interface GigabitEthernet2 is currently down. Sending 'no shutdown'...
+    2026-08-21T00:30:40: %SCRIPT-INFO: 🔧 Configuration applied successfully:
+    2026-08-21T00:30:40: %SCRIPT-INFO: interface GigabitEthernet2
+    2026-08-21T00:30:40: %SCRIPT-INFO: no shutdown
+
+    ...
+
+    2026-08-21T00:30:41: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-21T00:30:41: %EASYPY-INFO: |                             Task Result Details                              |
+    2026-08-21T00:30:41: %EASYPY-INFO: Task-1: interface_script                                                  PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |-- common_setup                                                          PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |   `-- setup_device_parameters                                           PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |-- GatherFacts                                                           PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |   |-- connect                                                           PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |   `-- gather_interface_logs                                             PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |-- Remediation                                                           PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: |   `-- remediate_interface                                               PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-21T00:30:41: %EASYPY-INFO:     `-- disconnect_from_devices                                           PASSED
+
+    ```
+
+1.  Stop the FastAPI webhook listener by pressing:
+
+    `Ctrl + C`
 
 
 ## Reference

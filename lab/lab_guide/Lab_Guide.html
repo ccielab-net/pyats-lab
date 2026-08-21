@@ -390,7 +390,20 @@ Module 10. Viewing Test Results in a Browser<br>
 Module 11. Useful pyATS Libraries<br>
 Module 12. Configuring Network Devices with pyATS<br>
 Module 13. Mock Devices and Simulations with pyATS<br>
-Module 14. Integrating with Jinja2 Templates</p>
+Module 14. Integrating with Jinja2 Templates<br>
+Module 15. pyATS with RESTCONF<br>
+Module 16. Triggering pyATS Automation from a Webhook Alert</p>
+<h1 id="pre-requisites">Pre-requisites</h1>
+<p>This lab is designed for learners who already have a basic understanding of networking and scripting fundamentals. To get the most value from the exercises, you should be comfortable with the following:</p>
+<ul>
+<li>Basic Python concepts, including variables, functions, loops, and simple script structure</li>
+<li>Simple scripting logic and command-line usage</li>
+<li>Linux command-line operations such as navigating directories, reading files, and running commands</li>
+<li>IP networking fundamentals, including addressing, routing, and common protocols</li>
+<li>Basic device and lab troubleshooting concepts</li>
+</ul>
+<p>No advanced Python experience is required. The lab provides command examples and step-by-step guidance throughout the exercises. Most tasks are designed to be approachable for beginners who are willing to practice and follow the provided instructions.</p>
+<p>All commands used in this lab are included in the guide, so you can complete the exercises by copying and running the provided examples.</p>
 <h1 id="get-started">Get Started</h1>
 <h2 id="module-1-exploring-the-lab-structure">Module 1. Exploring the Lab Structure</h2>
 <p><strong>Objectives:</strong> Understand the tools used in the lab and the overall lab structure.</p>
@@ -685,6 +698,32 @@ devices:
         type: nxos
 </div></code></pre>
 </li>
+<li>
+<p>Whenever you create or modify a testbed file, it is a good idea to verify it.&quot;</p>
+<pre class="hljs"><code><div>pyats validate testbed testbed-fromCSV.yaml
+</div></code></pre>
+<pre class="hljs"><code><div>Loading testbed file: testbed-fromCSV.yaml
+--------------------------------------------------------------------------------
+
+Testbed Name:
+    testbed-fromCSV
+
+Testbed Devices:
+.
+|-- cat8000v-1 [iosxe/csr1000v]
+|-- csr1000v-1 [iosxe/csr1000v]
+`-- nx-osv-1 [nxos/n9k]
+
+YAML Lint Messages
+------------------
+
+Warning Messages
+----------------
+- Device &#x27;cat8000v-1&#x27; has no interface definitions
+- Device &#x27;csr1000v-1&#x27; has no interface definitions
+- Device &#x27;nx-osv-1&#x27; has no interface definitions
+</div></code></pre>
+</li>
 </ol>
 <h2 id="module-4-observing-pyats-capabilities-with-the-cli">Module 4. Observing pyATS Capabilities with the CLI</h2>
 <p><strong>Objectives:</strong> Use pyATS CLI commands such as <code>parse</code>, <code>learn</code>, and <code>diff</code> directly from the Linux shell to inspect, compare, and validate network state without writing Python code.</p>
@@ -905,37 +944,39 @@ Connection to 192.168.1.203 closed.
 </li>
 </ol>
 <h2 id="module-5-using-low-code-pyats-blitz">Module 5. Using Low-Code pyATS Blitz</h2>
-<p><strong>Objectives:</strong> Learn how to create low-code, YAML-based automation with pyATS Blitz to execute state changes and verify recovery behavior on network devices.</p>
-<p><strong>pyATS Blitz</strong> is a YAML-based execution engine that enables end-to-end network test automation without requiring Python development skills.</p>
+<p><strong>Objectives:</strong> Learn how to create low-code, YAML-based automation with pyATS Blitz to perform state validation, trigger network actions, and verify recovery behavior on devices without writing Python code.</p>
+<p><strong>pyATS Blitz</strong> is a YAML-driven execution framework that allows you to automate end-to-end network validation workflows using simple trigger files. It is designed for engineers who want to test connectivity, device behavior, and recovery logic quickly and consistently without building a full Python script.</p>
 <h3 id="core-benefits">Core Benefits</h3>
 <ul>
 <li><strong>Zero Python required</strong>
 <ul>
-<li>Write tests completely in simple, readable YAML files.</li>
+<li>Write test logic in simple, readable YAML files that are easy to review and maintain.</li>
 </ul>
 </li>
 <li><strong>Rapid test creation</strong>
 <ul>
-<li>Chain actions like <code>connect</code>, <code>configure</code>, <code>parse</code>, and <code>learn</code> into one file.</li>
+<li>Chain actions such as <code>connect</code>, <code>configure</code>, <code>parse</code>, <code>learn</code>, and <code>execute</code> into a single workflow definition.</li>
 </ul>
 </li>
 <li><strong>Built-in validation</strong>
 <ul>
-<li>Automatically verifies if configurations were applied or if states changed.</li>
+<li>Automatically check whether the configuration was applied correctly and whether the expected network state has been reached.</li>
 </ul>
 </li>
 <li><strong>Repeatable testcases</strong>
 <ul>
-<li>Non-programmers can easily copy, modify, and share test templates.</li>
+<li>Share and reuse test templates across teams and environments with minimal modification.</li>
 </ul>
 </li>
 </ul>
-<h2 id="lab-5-blitz-shutnoshut-testcase">Lab 5. Blitz ShutNoShut Testcase</h2>
+<h2 id="lab-5-blitz-testcases">Lab 5. Blitz Testcases</h2>
+<p>In this lab, you will review example Blitz trigger files, run simple and advanced reachability checks, and observe how pyATS uses loops, variables, conditions, device targeting, and parallel execution to validate expected behavior.</p>
+<h3 id="simple-ping-testcase">Simple Ping Testcase</h3>
+<p>This testcase performs a basic ping test from a device to a target IP address to verify reachability.</p>
 <h3 id="steps-4">Steps</h3>
-<p>In this lab, you will review a sample Blitz trigger file, run a recovery scenario on a network interface, and observe how pyATS validates the expected behavior.</p>
 <ol>
 <li>
-<p>Setup lab environment</p>
+<p>Set up the lab environment.</p>
 <pre class="hljs"><code><div>cd ~/pyats-lab
 source pyats/bin/activate
 export $(cat ~/pyats-lab/.env | xargs)
@@ -944,59 +985,90 @@ cd ~/pyats-lab/lab5
 </div></code></pre>
 </li>
 <li>
-<p>Examine the sample Blitz testcase in the trigger datafile <code>blitz-ShutNoShut.yaml</code>.<br>
-This testcase perform a <code>shut</code> and <code>no shut</code> on an interface and check if the OSPF recovered successfully.</p>
-<pre class="hljs"><code><div>cat blitz-ShutNoShut.yaml
+<p>Examine the sample Blitz testcase in the trigger datafile <code>PingTest-simpleBlitz.yaml</code>.
+This testcase performs a straightforward ping validation to a target IP address.</p>
+<pre class="hljs"><code><div>cat PingTest-simpleBlitz.yaml
 </div></code></pre>
-<p>Note that using Blitz testcase, no Python programming is required.<br>
-For more information on how to build Blitz trigger datafile, see <strong>pyATS Blitz reference:</strong> https://developer.cisco.com/docs/genie-docs/ goto section <strong>&quot;pyATS Blitz&quot;</strong></p>
+<p>Note that this Blitz workflow does not require Python programming. For more details on building trigger datafiles, refer to the <strong>pyATS Blitz reference</strong> in the Genie documentation: https://developer.cisco.com/docs/genie-docs/ (see the section <strong>&quot;pyATS Blitz&quot;</strong>).</p>
 </li>
 <li>
-<p>Run Blitz testcase <code>blitz-ShutNoShut.yaml</code>.</p>
-<pre class="hljs"><code><div>pyats run genie --testbed-file ~/pyats-lab/testbed.yaml --trigger-datafile blitz-ShutNoShut.yaml --trigger-uids &quot;ShutNoShut&quot; --devices csr1000v-1
+<p>Run the Blitz testcase <code>PingTest-simpleBlitz.yaml</code>.</p>
+<pre class="hljs"><code><div>pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids &quot;PingTest&quot; --devices csr1000v-1
 </div></code></pre>
 </li>
 <li>
 <p>Observe the testcase output.</p>
-<pre class="hljs"><code><div>2026-08-13T22:08:42: %EASYPY-INFO: +------------------------------------------------------------------------------+
-2026-08-13T22:08:42: %EASYPY-INFO: |                             Task Result Details                              |
-2026-08-13T22:08:42: %EASYPY-INFO: +------------------------------------------------------------------------------+
-2026-08-13T22:08:42: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |-- common_setup                                                          PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- connect                                                           PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
-2026-08-13T22:08:42: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |-- ShutNoShut.csr1000v-1                                                 PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- check_ospf_baseline                                               PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action parse on device &#x27;csr1000v-1&#x27;          PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Parsing &#x27;show ip ospf neighbor&#x27; on &#x27;csr1000v-1&#x27;     PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- shut_interface                                                    PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device &#x27;csr1000v-1&#x27;      PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring &#x27;csr1000v-1&#x27;                            PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- no_shut_interface                                                 PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   |-- STEP 1: Starting action configure on device &#x27;csr1000v-1&#x27;      PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1.1: Configuring &#x27;csr1000v-1&#x27;                            PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |-- wait_for_recovery                                                 PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   |   `-- STEP 1: Starting action sleep                                 PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |   `-- verify_ospf_recovery                                              PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device &#x27;csr1000v-1&#x27;        PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |       |-- STEP 1.1: Executing &#x27;show ip ospf neighbor&#x27; on &#x27;csr1000...    PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that &#x27;FULL.* GigabitEthernet2&#x27; is in...    PASSED
-2026-08-13T22:08:42: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
-2026-08-13T22:08:42: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
-2026-08-13T22:08:42: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
-2026-08-13T22:08:42: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+<pre class="hljs"><code><div>2026-08-19T03:58:59: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-19T03:58:59: %EASYPY-INFO: |                             Task Result Details                              |
+2026-08-19T03:58:59: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-19T03:58:59: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |-- common_setup                                                          PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |   |-- connect                                                           PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+2026-08-19T03:58:59: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+2026-08-19T03:58:59: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |-- PingTest.csr1000v-1                                                   PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |   `-- verify_ping                                                       PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device &#x27;csr1000v-1&#x27;        PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |       |-- STEP 1.1: Executing &#x27;ping 192.168.0.3&#x27; on &#x27;csr1000v-1&#x27;        PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that &#x27;Success rate is 100 percent&#x27; i...    PASSED
+2026-08-19T03:58:59: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+2026-08-19T03:58:59: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+2026-08-19T03:58:59: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+2026-08-19T03:58:59: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+</div></code></pre>
+</li>
+</ol>
+<h3 id="advanced-ping-and-traceroute-testcase">Advanced Ping and Traceroute Testcase</h3>
+<p>This testcase performs a more advanced validation that combines ping checks and conditional traceroute logic across multiple devices to a target IP address.</p>
+<ol>
+<li>
+<p>Examine the advanced Blitz testcase in the trigger datafile <code>PingTest-advanceBlitz.yaml</code>.</p>
+<pre class="hljs"><code><div>cat PingTest-advanceBlitz.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Run the Blitz testcase <code>PingTest-advanceBlitz.yaml</code>.</p>
+<pre class="hljs"><code><div>pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-advanceBlitz.yaml --trigger-uids &quot;PingTracerouteTest&quot; --devices csr1000v-1 cat8000v-1
+</div></code></pre>
+</li>
+<li>
+<p>Observe the testcase output.</p>
+<pre class="hljs"><code><div>2026-08-19T04:09:00: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-19T04:09:00: %EASYPY-INFO: |                             Task Result Details                              |
+2026-08-19T04:09:00: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-19T04:09:00: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |-- common_setup                                                          PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- connect                                                           PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+2026-08-19T04:09:00: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |-- PingTracerouteTest.cat8000v-1                                         PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |-- verify_ping                                                       PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |   |-- STEP 1: Executing actions in the loop concurrently            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |   |-- STEP 1.1: STEP 1.1                                            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   |   `-- STEP 1.2: STEP 1.2                                            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |   `-- send_traceroute                                                   PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |       |-- STEP 1: Executing actions in the loop concurrently            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |       |-- STEP 1.1: STEP 1.1                                            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: |       `-- STEP 1.2: STEP 1.2                                            PASSED
+2026-08-19T04:09:00: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+2026-08-19T04:09:00: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+2026-08-19T04:09:00: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+2026-08-19T04:09:00: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
 </div></code></pre>
 </li>
 </ol>
 <hr>
-<h3 id="so-far-no-python-programming-is-required-to-use-pyats-for-retrieving-device-information-or-running-basic-test-cases-if-your-goal-is-to-gather-network-information-with-the-pyats-cli-or-create-relatively-simple-tests-with-pyats-blitz-you-have-already-learned-the-essentials-if-you-do-not-want-to-write-python-code-this-is-enough-to-get-started">So far, no Python programming is required to use pyATS for retrieving device information or running basic test cases. If your goal is to gather network information with the pyATS CLI or create relatively simple tests with pyATS Blitz, you have already learned the essentials. If you do not want to write Python code, this is enough to get started.</h3>
-<h3 id="however-for-more-advanced-automation-and-testing-using-pyats-with-python-is-the-best-option">However, for more advanced automation and testing, using pyATS with Python is the best option.</h3>
-<h3 id="continue-to-learn-how-to-use-pyats-in-python">Continue to learn how to use pyATS in Python.</h3>
+<h3 id="at-this-point-you-have-used-pyats-to-gather-device-information-and-run-automated-test-cases-without-writing-python-code-if-your-goal-is-to-collect-operational-data-from-the-network-or-build-simple-validation-workflows-with-pyats-blitz-you-have-already-covered-the-essentials-if-you-do-not-want-to-write-python-code-this-is-enough-to-get-started">At this point, you have used pyATS to gather device information and run automated test cases without writing Python code. If your goal is to collect operational data from the network or build simple validation workflows with pyATS Blitz, you have already covered the essentials. If you do not want to write Python code, this is enough to get started.</h3>
+<h3 id="however-if-you-need-more-advanced-automation-and-deeper-validation-using-pyats-with-python-is-the-best-option">However, if you need more advanced automation and deeper validation, using pyATS with Python is the best option.</h3>
+<h3 id="continue-to-the-next-section-to-learn-how-to-use-pyats-in-python">Continue to the next section to learn how to use pyATS in Python.</h3>
 <hr>
 <h2 id="module-6-working-with-the-pyats-python-interactive-shell">Module 6. Working with the pyATS Python Interactive Shell</h2>
 <p><strong>Objectives:</strong> Explore pyATS capabilities through the Python interactive shell and learn how to prototype commands and data structures before writing automation scripts.</p>
@@ -2810,6 +2882,249 @@ csr1000v-1(config-if)#
 csr1000v-1(config-if)#end
 csr1000v-1#
 </div></code></pre>
+</li>
+</ol>
+<h2 id="module-15-pyats-with-restconf">Module 15. pyATS with RESTCONF</h2>
+<p><strong>Objectives:</strong> In this lab, you will use pyATS with a RESTCONF connection to retrieve structured interface information from a Cisco device, review the IETF interfaces YANG model data, and learn how to query operational state from a network device using an API-based approach.</p>
+<p>This module introduces a modern, API-driven method for collecting network data. Instead of using CLI-only commands, pyATS can connect to a device through the RESTCONF interface and fetch structured JSON data representing interfaces, IP addresses, and other attributes. This approach is especially useful when you want to automate data collection in a format that is easier to parse and integrate into scripts.</p>
+<h2 id="lab-15-retrieve-device-interface-information-with-pyats-and-restconf">Lab 15. Retrieve Device Interface Information with pyATS and RESTCONF</h2>
+<h3 id="steps-17">Steps</h3>
+<ol>
+<li>
+<p>Go to the lab folder, activate the <code>pyats</code> virtual environment, and export the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat ~/pyats-lab/.env | xargs)
+
+cd ~/pyats-lab/lab15
+</div></code></pre>
+</li>
+<li>
+<p>Examine the <code>testbed.yaml</code> file and pay attention to the <code>rest</code> connection definition.<br>
+This connection tells pyATS how to reach the device over HTTPS using the RESTCONF interface.</p>
+<pre class="hljs"><code><div>cat testbed.yaml
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-attr">devices:</span>
+    <span class="hljs-attr">csr1000v-1:</span>
+        <span class="hljs-attr">os:</span> <span class="hljs-string">iosxe</span>
+        <span class="hljs-attr">platform:</span> <span class="hljs-string">csr1000v</span>
+        <span class="hljs-attr">type:</span> <span class="hljs-string">router</span>
+        <span class="hljs-attr">connections:</span>
+            <span class="hljs-attr">rest:</span>
+                <span class="hljs-attr">protocol:</span> <span class="hljs-string">https</span>
+                <span class="hljs-attr">ip:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.1</span><span class="hljs-number">.201</span>
+                <span class="hljs-attr">port:</span> <span class="hljs-number">443</span>
+                <span class="hljs-attr">class:</span> <span class="hljs-string">rest.connector.Rest</span>
+                <span class="hljs-attr">verify:</span> <span class="hljs-literal">False</span>
+</div></code></pre>
+</li>
+<li>
+<p>Review the Python script <code>get_intf_restconf.py</code>.<br>
+This script loads the testbed, connects to the device, sends a RESTCONF GET request to the IETF interfaces data model, and prints the returned JSON payload.</p>
+<pre class="hljs"><code><div>cat get_intf_restconf.py
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> genie.testbed <span class="hljs-keyword">import</span> load
+<span class="hljs-keyword">import</span> urllib3
+
+<span class="hljs-comment"># Suppress self-signed certificate warnings if applicable</span>
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+<span class="hljs-comment"># Load the testbed topology file</span>
+testbed = load(<span class="hljs-string">&quot;testbed.yaml&quot;</span>)
+device = testbed.devices[<span class="hljs-string">&quot;csr1000v-1&quot;</span>]
+
+<span class="hljs-comment"># Connect to the device</span>
+device.connect()
+
+<span class="hljs-comment"># Define RESTCONF headers for JSON output</span>
+headers = {
+    <span class="hljs-string">&quot;Accept&quot;</span>: <span class="hljs-string">&quot;application/yang-data+json&quot;</span>,
+    <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/yang-data+json&quot;</span>,
+}
+
+<span class="hljs-comment"># Perform a GET request for interface details using IETF YANG model</span>
+response = device.get(
+    <span class="hljs-string">&quot;/restconf/data/ietf-interfaces:interfaces&quot;</span>,
+    headers=headers,
+)
+
+<span class="hljs-comment"># Parse and display the returned JSON data</span>
+<span class="hljs-keyword">if</span> response.status_code == <span class="hljs-number">200</span>:
+    interface_data = response.json()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Successfully retrieved interface information:&quot;</span>)
+    <span class="hljs-keyword">import</span> pprint
+
+    pprint.pprint(interface_data)
+<span class="hljs-keyword">else</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Failed to fetch data. Status Code: <span class="hljs-subst">{response.status_code}</span>&quot;</span>)
+</div></code></pre>
+</li>
+<li>
+<p>Run the Python script <code>get_intf_restconf.py</code>.</p>
+<pre class="hljs"><code><div>python get_intf_restconf.py
+</div></code></pre>
+</li>
+<li>
+<p>Observe the Python script output.<br>
+The output returns a structured JSON response containing interface information such as interface name, type, admin status, and IPv4 details. This confirms that pyATS can query a device through RESTCONF and return data in a machine-readable format.</p>
+<pre class="hljs"><code><div>Successfully retrieved interface information:
+{'ietf-interfaces:interfaces': {'interface': [{'enabled': True,
+                                            'ietf-ip:ipv4': {'address': [{'ip': '192.168.1.201',
+                                                                            'netmask': '255.255.255.0'}]},
+                                            'ietf-ip:ipv6': {},
+                                            'name': 'GigabitEthernet1',
+                                            'type': 'iana-if-type:ethernetCsmacd'},
+...
+</div></code></pre>
+</li>
+</ol>
+<h2 id="module-16-triggering-pyats-automation-from-a-webhook-alert">Module 16. Triggering pyATS Automation from a Webhook Alert</h2>
+<p><strong>Objectives:</strong> In this lab, you will learn how to connect an external alerting system to a lightweight webhook listener and trigger a pyATS automation workflow when a device interface goes down. You will simulate an alert event, pass the device and interface details to a FastAPI listener, and use pyATS to investigate the issue and remediate it automatically.</p>
+<p>pyATS itself does not provide a native listener or webhook endpoint. Instead, it can be integrated with an API service such as FastAPI, which receives alert data from monitoring tools and starts a pyATS job in response. This pattern is useful for real-world incident response workflows, where monitoring systems detect a fault and automation takes immediate action.</p>
+<p>The overall flow is as follows: when an interface goes down, an alerting system such as Prometheus with Alertmanager detects the issue and sends an HTTP webhook with a JSON payload to a listener. The listener then invokes a pyATS job and passes along the relevant device and interface information so that the automation can investigate and remediate the problem.</p>
+<pre class="hljs"><code><div>[Alert System detects a down interface]
+                |
+                |  Sends HTTP webhook (JSON payload)
+                V
+     [Listener API (FastAPI)]  (listener_app.py)
+                |
+                V
+     [pyATS Automation Workflow]  (interface_remediation_job.py, interface_script.py)
+</div></code></pre>
+<h2 id="lab-16-trigger-a-pyats-job-from-an-alert-webhook-and-remediate-a-down-interface">Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface</h2>
+<p>In this lab, we do not have a full monitoring system, so we will simulate the alert source by sending a webhook with <code>curl</code>. This allows us to demonstrate how an alert payload can trigger automated remediation without requiring a production monitoring stack.</p>
+<h3 id="steps-18">Steps</h3>
+<ol>
+<li>
+<p>Go to the lab folder, activate the <code>pyats</code> virtual environment, and export the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat ~/pyats-lab/.env | xargs)
+
+cd ~/pyats-lab/lab16
+</div></code></pre>
+</li>
+<li>
+<p>Review the <code>listener_app.py</code> file, which is a simple FastAPI listener that invokes the pyATS job when it receives a webhook.</p>
+<pre class="hljs"><code><div>cat listener_app.py
+</div></code></pre>
+</li>
+<li>
+<p>Review the <code>interface_remediation_job.py</code> file, which acts as the pyATS job runner and calls the remediation script.</p>
+<pre class="hljs"><code><div>cat interface_remediation_job.py
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">from</span> ats.easypy <span class="hljs-keyword">import</span> run
+<span class="hljs-keyword">from</span> genie.testbed <span class="hljs-keyword">import</span> load
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    <span class="hljs-comment"># Find the location of the script in relation to the job file</span>
+    testscript = <span class="hljs-string">&#x27;interface_script.py&#x27;</span>
+    testbed = load(<span class="hljs-string">&#x27;~/pyats-lab/testbed-withTopology.yaml&#x27;</span>)
+
+    <span class="hljs-comment"># Execute the testscript</span>
+    run(testscript=testscript, pyats_testbed = testbed)
+</div></code></pre>
+</li>
+<li>
+<p>Review the <code>interface_script.py</code> file, which contains the actual investigation and remediation logic.</p>
+<pre class="hljs"><code><div>cat interface_script.py
+</div></code></pre>
+</li>
+<li>
+<p>Set up the FastAPI app as the webhook listener.</p>
+<ol>
+<li>
+<p>Open another terminal.</p>
+<pre class="hljs"><code><div>ssh student@&lt;jumpbox IP&gt;  # jumpbox ext IP
+</div></code></pre>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat ~/pyats-lab/.env | xargs)
+
+cd ~/pyats-lab/lab16
+</div></code></pre>
+</li>
+<li>
+<p>Install the required Python modules.</p>
+<pre class="hljs"><code><div>pip install -r requirements.txt
+</div></code></pre>
+</li>
+<li>
+<p>Start the webhook listener in the foreground.</p>
+<pre class="hljs"><code><div>python listener_app.py
+</div></code></pre>
+<pre class="hljs"><code><div>Starting Webhook Server...
+INFO:     Will watch for changes in these directories: ['/home/student/pyats-lab/lab16']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [99458] using WatchFiles
+INFO:     Started server process [99460]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+</div></code></pre>
+<p>Keep this terminal open.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>In the original terminal, simulate an alert webhook by sending the following <code>curl</code> command. This payload includes the device name, interface name, alert severity, and summary text needed by the downstream pyATS automation.</p>
+<pre class="hljs"><code><div>curl -X POST http://localhost:8000/webhook   -H &quot;Content-Type: application/json&quot;   -d &#x27;{
+    &quot;status&quot;: &quot;firing&quot;,
+    &quot;receiver&quot;: &quot;webhook_receiver&quot;,
+    &quot;alerts&quot;: [
+    {
+        &quot;status&quot;: &quot;firing&quot;,
+        &quot;labels&quot;: {
+        &quot;alertname&quot;: &quot;NetworkInterfaceDown&quot;,
+        &quot;instance&quot;: &quot;csr1000v-1&quot;,
+        &quot;ifName&quot;: &quot;GigabitEthernet2&quot;,
+        &quot;severity&quot;: &quot;critical&quot;
+        },
+        &quot;annotations&quot;: {
+        &quot;summary&quot;: &quot;Interface GigabitEthernet2 is DOWN&quot;,
+        &quot;description&quot;: &quot;Device csr1000v-1 reports interface GigabitEthernet2 has changed status to down.&quot;
+        }
+    }
+    ]
+}&#x27;
+</div></code></pre>
+</li>
+<li>
+<p>Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.</p>
+<pre class="hljs"><code><div>INFO:     127.0.0.1:35262 - &quot;POST /webhook HTTP/1.1&quot; 202 Accepted
+🚀 Launching pyATS remediation job for csr1000v-1 on GigabitEthernet2...
+
+...
+
+2026-08-21T00:30:38: %SCRIPT-INFO: 🩺 Investigating GigabitEthernet2 on csr1000v-1...
+
+...
+
+2026-08-21T00:30:39: %SCRIPT-INFO: ⚠️  Interface GigabitEthernet2 is currently down. Sending &#x27;no shutdown&#x27;...
+2026-08-21T00:30:40: %SCRIPT-INFO: 🔧 Configuration applied successfully:
+2026-08-21T00:30:40: %SCRIPT-INFO: interface GigabitEthernet2
+2026-08-21T00:30:40: %SCRIPT-INFO: no shutdown
+
+...
+
+2026-08-21T00:30:41: %EASYPY-INFO: +------------------------------------------------------------------------------+
+2026-08-21T00:30:41: %EASYPY-INFO: |                             Task Result Details                              |
+2026-08-21T00:30:41: %EASYPY-INFO: Task-1: interface_script                                                  PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |-- common_setup                                                          PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |   `-- setup_device_parameters                                           PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |-- GatherFacts                                                           PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |   |-- connect                                                           PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |   `-- gather_interface_logs                                             PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |-- Remediation                                                           PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: |   `-- remediate_interface                                               PASSED
+2026-08-21T00:30:41: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+2026-08-21T00:30:41: %EASYPY-INFO:     `-- disconnect_from_devices                                           PASSED
+
+</div></code></pre>
+</li>
+<li>
+<p>Stop the FastAPI webhook listener by pressing:</p>
+<p><code>Ctrl + C</code></p>
 </li>
 </ol>
 <h2 id="reference">Reference</h2>
