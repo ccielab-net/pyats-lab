@@ -945,6 +945,8 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         Connection to 192.168.1.203 closed.
         ```
 
+For supported parsers, goto https://developer.cisco.com/docs/genie-docs/ see the section **"Available Parsers"**)
+
 ## Module 7. Using pyATS in Python Scripts
 
 **Objectives:** Use the knowledge gained from the previous module to write a script that collects the output of `show inventory` from each device in the testbed. The script saves the results to the file `inventory_outputs.txt` created by `lab7_script.py`.
