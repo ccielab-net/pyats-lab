@@ -1,0 +1,21 @@
+# Send this curl command to test the Fastapi listener app
+
+curl -X POST http://10.10.202.2:8000/webhook   -H "Content-Type: application/json"   -d '{
+    "status": "firing",
+    "receiver": "webhook_receiver",
+    "alerts": [
+    {
+        "status": "firing",
+        "labels": {
+        "alertname": "NetworkInterfaceDown",
+        "instance": "P1",
+        "ifName": "GigabitEthernet0/0/0/0",
+        "severity": "critical"
+        },
+        "annotations": {
+        "summary": "Interface GigabitEthernet0/0/0/0 is DOWN",
+        "description": "Device P1 reports interface GigabitEthernet0/0/0/0 has changed status to down."
+        }
+    }
+    ]
+}'

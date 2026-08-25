@@ -4,6 +4,11 @@ import uvicorn
 from fastapi import FastAPI, BackgroundTasks, status
 from pydantic import BaseModel
 from typing import List, Dict
+from dotenv import load_dotenv
+
+# Load the .env file
+env_path = os.path.expanduser("~/pyats-lab/.env")
+load_dotenv(env_path)
 
 listener_app = FastAPI()
 

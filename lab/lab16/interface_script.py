@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
 
-"""To run this script:
-export TARGET_DEVICE="csr1000v-1"
-export TARGET_INTERFACE="GigabitEthernet2"
-pyats run job interface_remediation_job.py
-"""
-
 # ==============================================================================
 # 1. IMPORTS & LOGGING CONFIGURATION
 # ==============================================================================

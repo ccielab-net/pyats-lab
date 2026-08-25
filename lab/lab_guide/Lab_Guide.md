@@ -2824,7 +2824,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
         cd ~/pyats-lab/lab16
         ```
 
-    1.  Install the required Python modules.
+    1.  Install the required Python modules needed for FastAPI.
         ```shell
         pip install -r requirements.txt
         ```
@@ -2854,13 +2854,13 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
             "status": "firing",
             "labels": {
             "alertname": "NetworkInterfaceDown",
-            "instance": "csr1000v-1",
-            "ifName": "GigabitEthernet2",
+            "instance": "P1",
+            "ifName": "GigabitEthernet0/0/0/0",
             "severity": "critical"
             },
             "annotations": {
-            "summary": "Interface GigabitEthernet2 is DOWN",
-            "description": "Device csr1000v-1 reports interface GigabitEthernet2 has changed status to down."
+            "summary": "Interface GigabitEthernet0/0/0/0 is DOWN",
+            "description": "Device csr1000v-1 reports interface GigabitEthernet0/0/0/0 has changed status to down."
             }
         }
         ]
