@@ -55,7 +55,7 @@ All commands used in this lab are included in the guide, so you can complete the
 
 This lab includes a Cisco Modeling Labs (CML) server that hosts the simulated lab network.
 
-All lab tasks are performed from the jumpbox, which is an Ubuntu-based system.
+All lab tasks are performed from the pyats, which is an Ubuntu-based system.
 
 ## Network Diagram
 
@@ -65,10 +65,10 @@ All lab tasks are performed from the jumpbox, which is an Ubuntu-based system.
 
 | Hostname | Credentials | IP address | Connection protocol |
 | ---------- | ---------- | ---------- | ---------- |
-| jumpbox   | Username: student<br>Password: netshark@123 | 10.10.10.27 | SSH   |
-| csr1000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.201       | SSH             |
-| cat8000v-1     | Username: cisco<br>Password: cisco       | 192.168.1.202       | SSH             |
-| nx-osv-1     | Username: admin<br>Password: admin       | 192.168.1.203       | SSH             |
+| pyats   | Username: student<br>Password: netshark@123 | 10.10.202.2 | SSH   |
+| P1     | Username: cisco<br>Password: cisco       | 10.10.202.42       | SSH             |
+| P2     | Username: cisco<br>Password: cisco       | 10.10.202.43       | SSH             |
+| P3     | Username: admin<br>Password: cisco       | 10.10.202.44       | SSH             |
 
 ## Files and Folders used in the lab
 
@@ -88,6 +88,8 @@ pyats-lab/
 ├── lab12
 ├── lab13
 ├── lab14
+├── lab15
+├── lab16
 ├── lab_guide
 │   └── Lab_Guide.html
 ├── testbed-withTopology.yaml
@@ -108,51 +110,51 @@ You should run pyATS scripts from this virtual environment. The prompt prefix `(
 
 ### Steps
 
-In this section, you will connect to the jumpbox, create the Python environment, install pyATS, and confirm that the toolchain is working correctly.
+In this section, you will connect to the pyats, create the Python environment, install pyATS, and confirm that the toolchain is working correctly.
 
-1.  Connect to the jumpbox as user `student`
+1.  Connect to the pyats as user `student`
 
     ```shell
-    ssh student@<jumpbox IP>  # jumpbox ext IP
-    student@<jumpbox IP>'s password: <use password in Equipment Details>
+    ssh student@<pyATS IP>  # pyats ext IP
+    student@<pyATS IP>'s password: <use password in Equipment Details>
 
-    student@jumpbox:~$ 
+    student@pyats:~$ 
     ```
 
 1.  Change to the directory that contains the lab files:
     ```shell
-    student@jumpbox:~$ cd ~/pyats-lab
+    student@pyats:~$ cd ~/pyats-lab
 
-    student@jumpbox:~/pyats-lab$ 
+    student@pyats:~/pyats-lab$ 
     ```
 
 1.  Create the `pyats` virtual environment
     ```shell
-    student@jumpbox:~/pyats-lab$ python3 -m venv pyats
+    student@pyats:~/pyats-lab$ python3 -m venv pyats
     ```
 
-1.  Activate the `pyats` virtual environment and verify that the prompt `(pyats) student@jumpbox:` indicates that you are now inside the `pyats` virtual environment.
+1.  Activate the `pyats` virtual environment and verify that the prompt `(pyats) student@pyats:` indicates that you are now inside the `pyats` virtual environment.
     ```shell
-    student@jumpbox:~/pyats-lab$ source pyats/bin/activate
+    student@pyats:~/pyats-lab$ source pyats/bin/activate
 
-    (pyats) student@jumpbox:~/pyats-lab$ 
+    (pyats) student@pyats:~/pyats-lab$ 
     ```
 
 1.  Install pyATS inside virtual environment.
 
     ```shell
-    (pyats) student@jumpbox:~/pyats-lab$ pip install pyats[full]
+    (pyats) student@pyats:~/pyats-lab$ pip install pyats[full]
     ```
 
 1.  Verify pyATS is installed successfully.
 
     ```shell
-    (pyats) student@jumpbox:~/pyats-lab$ pyats version check
+    (pyats) student@pyats:~/pyats-lab$ pyats version check
 
     You are currently running pyATS version: 26.6
     ```
 
-1.  Hereafter, we will omit the prompt `(pyats) student@jumpbox:~/pyats-lab$` in the Steps.
+1.  Hereafter, we will omit the prompt `(pyats) student@pyats:~/pyats-lab$` in the Steps.
 
 ## Module 3. Exploring the pyATS Testbed File
 
@@ -177,54 +179,53 @@ The testbed YAML file for this lab has already been created and is named `testbe
 1.  The output of the command should contain the following:  
     **NOTE:**  
     Note that username and passwords to access devices are not stored in the YAML file.  
-    Also, the top level `testbed` defines the default credentials shared with all devices, except `nx-osv-1` has its own credentials.
+    Also, the top level `testbed` defines the default credentials shared with all devices, except `P3` has its own credentials.
 
     ```yaml
     testbed:
-        name: pyATS Lab
-        credentials:
-            default:
-                username: "%ENV{PYATS_USERNAME}"
-                password: "%ENV{PYATS_PASSWORD}"
-            enable:
-                password: "%ENV{PYATS_AUTH_PASS}"
-            line:
-                password: "%ENV{PYATS_AUTH_PASS}"
+      name: pyATS Lab
+      credentials:
+        default:
+          username: "%ENV{PYATS_USERNAME}"
+          password: "%ENV{PYATS_PASSWORD}"
+        enable:
+          password: "%ENV{PYATS_AUTH_PASS}"
+        line:
+          password: "%ENV{PYATS_AUTH_PASS}"
 
     devices:
-        cat8000v-1:
-            os: iosxe
-            platform: csr1000v
-            type: router
-            connections:
-                console:
-                    protocol: ssh
-                    ip: 192.168.1.202
-                    port: 22
-        csr1000v-1:
-            os: iosxe
-            platform: csr1000v
-            type: router
-            connections:
-                console:
-                    protocol: ssh
-                    ip: 192.168.1.201
-                    port: 22
-        nx-osv-1:
-            credentials:
-                default:
-                    username: "%ENV{PYATS_USERNAME_NX}"
-                    password: "%ENV{PYATS_PASSWORD_NX}"
-                enable:
-                    password: "%ENV{PYATS_AUTH_PASS_NX}"
-            os: nxos
-            platform: n9k
-            type: switch
-            connections:
-                console:
-                    protocol: ssh
-                    ip: 192.168.1.203
-                    port: 22
+      P1:
+        connections:
+          cli:
+            ip: 10.10.202.42
+            protocol: ssh
+        os: iosxr
+        platform: xrv9k
+        type: iosxr
+
+      P2:
+        connections:
+          cli:
+            ip: 10.10.202.43
+            protocol: ssh
+        os: iosxr
+        platform: xrv9k
+        type: iosxr
+
+      P3:
+        connections:
+          cli:
+            ip: 10.10.202.44
+            protocol: ssh
+        credentials:
+          default:
+            username: '%ENV{PYATS_USERNAME_ADMIN}'
+            password: '%ENV{PYATS_PASSWORD_ADMIN}'
+          enable:
+            password: '%ENV{PYATS_PASSWORD_ADMIN}'
+        os: iosxr
+        platform: xrv9k
+        type: iosxr
     ```
 
 1.  Examine the pre-created enviroment variables file `.env` for PYATS with credentials to access all devices. 
@@ -235,9 +236,9 @@ The testbed YAML file for this lab has already been created and is named `testbe
     PYATS_USERNAME=cisco
     PYATS_PASSWORD=cisco
     PYATS_AUTH_PASS=cisco
-    PYATS_USERNAME_NX=admin
-    PYATS_PASSWORD_NX=admin
-    PYATS_AUTH_PASS_NX=admin
+    PYATS_USERNAME_ADMIN=admin
+    PYATS_PASSWORD_ADMIN=cisco
+    PYATS_AUTH_PASS_ADMIN=cisco
     ```
 
 1.  Use the `export` command to read the `.env` file and turns all its listed variables into environment variables for your current terminal session.
@@ -250,8 +251,8 @@ The testbed YAML file for this lab has already been created and is named `testbe
     echo $PYATS_USERNAME $PYATS_PASSWORD $PYATS_AUTH_PASS
     cisco cisco cisco
 
-    echo $PYATS_USERNAME_NX $PYATS_PASSWORD_NX $PYATS_AUTH_PASS_NX
-    admin admin admin
+    echo $PYATS_USERNAME_ADMIN $PYATS_PASSWORD_ADMIN $PYATS_AUTH_PASS_ADMIN
+    admin cisco cisco
     ```
 
 ## Lab 3. Create Testbed from CSV using `pyats create testbed` utility
@@ -275,9 +276,9 @@ In practice, for many devices you would not want to create testbed manually. But
     ```
     ```shell
     hostname,ip,protocol,os,platform,username,password,enable_password
-    csr1000v-1,192.168.1.201,ssh,iosxe,csr1000v,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
-    cat8000v-1,192.168.1.202,ssh,iosxe,csr1000v,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
-    nx-osv-1,192.168.1.203,ssh,nxos,n9k,%ENV{PYATS_USERNAME_NX},%ENV{PYATS_PASSWORD_NX},%ENV{PYATS_PASSWORD_NX}
+    P1,10.10.202.42,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+    P2,10.10.202.43,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+    P3,10.10.202.44,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME_ADMIN},%ENV{PYATS_PASSWORD_ADMIN},%ENV{PYATS_PASSWORD_ADMIN}
     ```
 
 1. Convert from CSV devices file `devices.csv` to `testbed-fromCSV.yaml`.
@@ -298,48 +299,48 @@ In practice, for many devices you would not want to create testbed manually. But
     """
 
     devices:
-        cat8000v-1:
-            connections:
-                cli:
-                    ip: 192.168.1.202
-                    protocol: ssh
-            credentials:
-                default:
-                    password: '%ENV{PYATS_PASSWORD}'
-                    username: '%ENV{PYATS_USERNAME}'
-                enable:
-                    password: '%ENV{PYATS_PASSWORD}'
-            os: iosxe
-            platform: csr1000v
-            type: iosxe
-        csr1000v-1:
-            connections:
-                cli:
-                    ip: 192.168.1.201
-                    protocol: ssh
-            credentials:
-                default:
-                    password: '%ENV{PYATS_PASSWORD}'
-                    username: '%ENV{PYATS_USERNAME}'
-                enable:
-                    password: '%ENV{PYATS_PASSWORD}'
-            os: iosxe
-            platform: csr1000v
-            type: iosxe
-        nx-osv-1:
-            connections:
-                cli:
-                    ip: 192.168.1.203
-                    protocol: ssh
-            credentials:
-                default:
-                    password: '%ENV{PYATS_PASSWORD_NX}'
-                    username: '%ENV{PYATS_USERNAME_NX}'
-                enable:
-                    password: '%ENV{PYATS_PASSWORD_NX}'
-            os: nxos
-            platform: n9k
-            type: nxos
+      P1:
+        connections:
+          cli:
+            ip: 10.10.202.42
+            protocol: ssh
+        credentials:
+          default:
+            password: '%ENV{PYATS_PASSWORD}'
+            username: '%ENV{PYATS_USERNAME}'
+          enable:
+            password: '%ENV{PYATS_PASSWORD}'
+        os: iosxr
+        platform: xrv9k
+        type: iosxr
+      P2:
+        connections:
+          cli:
+            ip: 10.10.202.43
+            protocol: ssh
+        credentials:
+          default:
+            password: '%ENV{PYATS_PASSWORD}'
+            username: '%ENV{PYATS_USERNAME}'
+          enable:
+            password: '%ENV{PYATS_PASSWORD}'
+        os: iosxr
+        platform: xrv9k
+        type: iosxr
+      P3:
+        connections:
+          cli:
+            ip: 10.10.202.44
+            protocol: ssh
+        credentials:
+          default:
+            password: '%ENV{PYATS_PASSWORD_ADMIN}'
+            username: '%ENV{PYATS_USERNAME_ADMIN}'
+          enable:
+            password: '%ENV{PYATS_PASSWORD_ADMIN}'
+        os: iosxr
+        platform: xrv9k
+        type: iosxr
     ```
 
 1.  Whenever you create or modify a testbed file, it is a good idea to verify it."
@@ -355,18 +356,18 @@ In practice, for many devices you would not want to create testbed manually. But
 
     Testbed Devices:
     .
-    |-- cat8000v-1 [iosxe/csr1000v]
-    |-- csr1000v-1 [iosxe/csr1000v]
-    `-- nx-osv-1 [nxos/n9k]
+    |-- P1 [iosxr/xrv9k]
+    |-- P2 [iosxr/xrv9k]
+    `-- P3 [iosxr/xrv9k]
 
     YAML Lint Messages
     ------------------
 
     Warning Messages
     ----------------
-    - Device 'cat8000v-1' has no interface definitions
-    - Device 'csr1000v-1' has no interface definitions
-    - Device 'nx-osv-1' has no interface definitions
+    - Device 'P1' has no interface definitions
+    - Device 'P2' has no interface definitions
+    - Device 'P3' has no interface definitions
     ```
 
 
@@ -407,22 +408,47 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
 
     1.  Run `pyATS parse` CLI command
         ```shell
-        pyats parse "show interface" --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output parse-work
+        pyats parse "show interface" --devices P1 --testbed-file ~/pyats-lab/testbed.yaml --output parse-work
         ```
-
+        ```
+        100%|███████████████████████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.69s/it]
+        +==============================================================================+
+        | Genie Parse Summary for P1                                                   |
+        +==============================================================================+
+        |  Connected to P1                                                             |
+        |  -  Log: parse-work/connection_P1.txt                                        |
+        |------------------------------------------------------------------------------|
+        |  Parsed command 'show interface'                                             |
+        |  -  Parsed structure: parse-work/P1_show-interface_parsed.txt                |
+        |  -  Device Console:   parse-work/P1_show-interface_console.txt               |
+        |------------------------------------------------------------------------------|
+        ```
     1.  Note the newly created folder `parse-work` and its files.
         ```shell
         ls -1 parse-work
         ```
         ```shell
-        connection_nx-osv-1.txt
-        nx-osv-1_show-interface_console.txt
-        nx-osv-1_show-interface_parsed.txt
+        P1_show-interface_console.txt
+        P1_show-interface_parsed.txt
+        connection_P1.txt
         ```
 
     1.  Run `pyATS learn` CLI command for feature OSPF:
         ```shell
-        pyats learn ospf --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output learn-work
+        pyats learn ospf --devices P1 --testbed-file ~/pyats-lab/testbed.yaml --output learn-work
+        ```
+        ```
+        100%|███████████████████████████████████████████████████████████████████████████████| 1/1 [00:14<00:00, 14.06s/it]
+        +==============================================================================+
+        | Genie Learn Summary for device P1                                            |
+        +==============================================================================+
+        |  Connected to P1                                                             |
+        |  -   Log: learn-work/connection_P1.txt                                       |
+        |------------------------------------------------------------------------------|
+        |  Learnt feature 'ospf'                                                       |
+        |  -  Ops structure:  learn-work/ospf_iosxr_P1_ops.txt                         |
+        |  -  Device Console: learn-work/ospf_iosxr_P1_console.txt                     |
+        |==============================================================================|
         ```
 
     1.  Note the newly created folder `learn-work` and its files.
@@ -430,23 +456,17 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         ls -1 learn-work
         ```
         ```shell
-        connection_nx-osv-1.txt
-        ospf_nxos_nx-osv-1_console.txt
-        ospf_nxos_nx-osv-1_ops.txt
+        connection_P1.txt
+        ospf_iosxr_P1_console.txt
+        ospf_iosxr_P1_ops.txt
         ```
 
 1.  Simulate an interface failure on `nx-osv-1`:
-    1.  Open another terminal and SSH into jumpbox and then SSH into device `nx-osv-1`.
+    1.  In `P1` terminal, disable interface `GigabitEthernet0/0/0/0` 
         ```shell
-        ssh student@<jumpbox IP>  # jumpbox ext IP
-        student@jumpbox:~$ ssh cisco@192.168.1.203
-        ```
-
-    1.  In `nx-osv-1`, disable interface `Ethernet1/1` 
-        ```shell
-        nx-osv-1# configure terminal
-        nx-osv-1(config)# interface Ethernet1/1
-        nx-osv-1(config-if)# shutdown
+        RP/0/RP0/CPU0:P1(config)#int GigabitEthernet0/0/0/0
+        RP/0/RP0/CPU0:P1(config-if)#shut
+        RP/0/RP0/CPU0:P1(config-if)#commit
         ```
         Keep this terminal in the device config mode for later access.
 
@@ -457,7 +477,7 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
 
     1.  Run `pyATS parse` CLI command
         ```shell
-        pyats parse "show interface" --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output parse-failed
+        pyats parse "show interface" --devices P1 --testbed-file ~/pyats-lab/testbed.yaml --output parse-failed
         ```
 
     1.  Note the newly created folder `parse-failed` and its files.
@@ -465,14 +485,14 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         ls -1 parse-failed
         ```
         ```shell
-        connection_nx-osv-1.txt
-        nx-osv-1_show-interface_console.txt
-        nx-osv-1_show-interface_parsed.txt
+        P1_show-interface_console.txt
+        P1_show-interface_parsed.txt
+        connection_P1.txt
         ```
 
     1.  Run `pyATS learn` CLI command for feature OSPF:
         ```shell
-        pyats learn ospf --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --output learn-failed
+        pyats learn ospf --devices P1 --testbed-file ~/pyats-lab/testbed.yaml --output learn-failed
         ```
 
     1.  Note the newly created folder `learn-failed` and its files.
@@ -480,9 +500,9 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         ls -1 learn-failed
         ```
         ```shell
-        connection_nx-osv-1.txt
-        ospf_nxos_nx-osv-1_console.txt
-        ospf_nxos_nx-osv-1_ops.txt
+        connection_P1.txt
+        ospf_iosxr_P1_console.txt
+        ospf_iosxr_P1_ops.txt
         ```
 
 1.  Observe the folders and the files created.
@@ -491,21 +511,21 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
     ```
     ```shell
     ├── learn-failed
-    │   ├── connection_nx-osv-1.txt
-    │   ├── ospf_nxos_nx-osv-1_console.txt
-    │   └── ospf_nxos_nx-osv-1_ops.txt
+    │   ├── connection_P1.txt
+    │   ├── ospf_iosxr_P1_console.txt
+    │   └── ospf_iosxr_P1_ops.txt
     ├── learn-work
-    │   ├── connection_nx-osv-1.txt
-    │   ├── ospf_nxos_nx-osv-1_console.txt
-    │   └── ospf_nxos_nx-osv-1_ops.txt
+    │   ├── connection_P1.txt
+    │   ├── ospf_iosxr_P1_console.txt
+    │   └── ospf_iosxr_P1_ops.txt
     ├── parse-failed
-    │   ├── connection_nx-osv-1.txt
-    │   ├── nx-osv-1_show-interface_console.txt
-    │   └── nx-osv-1_show-interface_parsed.txt
+    │   ├── P1_show-interface_console.txt
+    │   ├── P1_show-interface_parsed.txt
+    │   └── connection_P1.txt
     └── parse-work
-        ├── connection_nx-osv-1.txt
-        ├── nx-osv-1_show-interface_console.txt
-        └── nx-osv-1_show-interface_parsed.txt
+        ├── P1_show-interface_console.txt
+        ├── P1_show-interface_parsed.txt
+        └── connection_P1.txt
     ```
 
 1.  Have pyATS find the differences:
@@ -515,74 +535,95 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         ```shell
         pyats diff parse-work parse-failed
         ```
+        ```
+        1it [00:00, 138.56it/s]
+        +==============================================================================+
+        | Genie Diff Summary between directories parse-work/ and parse-failed/         |
+        +==============================================================================+
+        |  File: P1_show-interface_parsed.txt                                          |
+        |   - Diff can be found at ./diff_P1_show-interface_parsed.txt                 |
+        |------------------------------------------------------------------------------|
+        ```
 
+    1.  Review the diff output for `parse`.
         ```shell
-        cat diff_nx-osv-1_show-interface_parsed.txt
+        cat diff_P1_show-interface_parsed.txt
         ```
         ```shell
-        --- parse-work/nx-osv-1_show-interface_parsed.txt
-        +++ parse-failed/nx-osv-1_show-interface_parsed.txt
-        Ethernet1/1:
-        - admin_state: up
-        + admin_state: down
-        - bandwidth: 1000000
-        + bandwidth: 10000000
+        --- parse-work/P1_show-interface_parsed.txt
+        +++ parse-failed/P1_show-interface_parsed.txt
+        GigabitEthernet0/0/0/0:
+
+        ...
+
         - enabled: True
         + enabled: False
-        - link_state: up
-        + link_state: down
+
+        ...
+
+        - line_protocol: up
+        + line_protocol: administratively down
         - oper_status: up
-        + oper_status: down
-        - duplex_mode: full
-        + link_down_reason: Administratively down
-        - port_speed: 1000
-        - port_speed_unit: Mb/s
+        + oper_status: administratively down
         ```
 
-    1.  Run `pyATS diff` for learned states:
+    1.  Next, run `pyATS diff` for learned states:
         ```shell
         pyats diff learn-work learn-failed
         ```
+        ```
+        1it [00:00, 356.33it/s]
+        +==============================================================================+
+        | Genie Diff Summary between directories learn-work/ and learn-failed/         |
+        +==============================================================================+
+        |  File: ospf_iosxr_P1_ops.txt                                                 |
+        |   - Diff can be found at ./diff_ospf_iosxr_P1_ops.txt                        |
+        |------------------------------------------------------------------------------|
+        ```
+
+    1.  Review the diff output for `learn`.
 
         ```shell
-        cat diff_ospf_nxos_nx-osv-1_ops.txt
+        cat diff_ospf_iosxr_P1_ops.txt
         ```
         ```shell
-        --- learn-work/ospf_nxos_nx-osv-1_ops.txt
-        +++ learn-failed/ospf_nxos_nx-osv-1_ops.txt
+        --- learn-work/ospf_iosxr_P1_ops.txt
+        +++ learn-failed/ospf_iosxr_P1_ops.txt
         info:
-        vrf:
-        default:
+          vrf:
+          default:
             address_family:
             ipv4:
-            instance:
-            1:
+              instance:
+              1:
                 areas:
                 0.0.0.0:
-                interfaces:
-                Ethernet1/1:
+                  interfaces:
+                  GigabitEthernet0/0/0/0:
         -           enable: True
         +           enable: False
         -           neighbors:
-        -            192.168.0.1:
-        -             address: 10.0.0.13
-        -             dead_timer: 00:00:39
-        -             last_state_change: 00:06:30
-        -             neighbor_router_id: 192.168.0.1
+        -            1.0.100.4:
+        -             address: 1.100.7.2
+        -             bdr_ip_addr: 0.0.0.0
+        -             dead_timer: 00:00:32
+        -             dr_ip_addr: 0.0.0.0
+        -             neighbor_router_id: 1.0.100.4
         -             state: full
         -             statistics:
         -              nbr_event_count: 6
+        -              nbr_retrans_qlen: 0
+        -           passive: False
         ```
 
-1.  Don't forget to enable the device `nx-osv-1` interface.
+1.  Don't forget to enable the device `P1 interface.
 
     1.  In the other terminal still inside config mode:
         ```shell
-        nx-osv-1(config-if)# no shut
-        nx-osv-1(config-if)# exit
-        nx-osv-1(config)# exit
-        nx-osv-1# exit
-        Connection to 192.168.1.203 closed.
+        RP/0/RP0/CPU0:P1(config-if)#no shut
+        RP/0/RP0/CPU0:P1(config-if)#commit
+        RP/0/RP0/CPU0:P1(config-if)#end
+        RP/0/RP0/CPU0:P1#
         ```
 
 
@@ -631,33 +672,32 @@ This testcase performs a basic ping test from a device to a target IP address to
 
 1.  Run the Blitz testcase `PingTest-simpleBlitz.yaml`.
     ```shell
-    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids "PingTest" --devices csr1000v-1
+    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids "PingTest" --devices P1
     ```
 
 1.  Observe the testcase output.
-
     ```shell
-    2026-08-19T03:58:59: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-19T03:58:59: %EASYPY-INFO: |                             Task Result Details                              |
-    2026-08-19T03:58:59: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-19T03:58:59: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |-- common_setup                                                          PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- connect                                                           PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |-- PingTest.csr1000v-1                                                   PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |   `-- verify_ping                                                       PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device 'csr1000v-1'        PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |       |-- STEP 1.1: Executing 'ping 192.168.0.3' on 'csr1000v-1'        PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that 'Success rate is 100 percent' i...    PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
-    2026-08-19T03:58:59: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
-    2026-08-19T03:58:59: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-25T22:56:03: %EASYPY-INFO: |                             Task Result Details                              |
+    2026-08-25T22:56:03: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-25T22:56:03: %EASYPY-INFO: Task-1: genie_testscript                                                   PASSX
+    2026-08-25T22:56:03: %EASYPY-INFO: |-- common_setup                                                           PASSX
+    2026-08-25T22:56:03: %EASYPY-INFO: |   |-- connect                                                           PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+    2026-08-25T22:56:03: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |   |-- save_bootvar                                                       PASSX
+    2026-08-25T22:56:03: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+    2026-08-25T22:56:03: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |-- PingTest.P1                                                           PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |   `-- verify_ping                                                       PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |       |-- STEP 1: Starting action execute on device 'P1'                PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |       |-- STEP 1.1: Executing 'ping 10.10.202.1' on 'P1'                PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: |       `-- STEP 1.1.1: Verify that 'Success rate is 100 percent' i...    PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+    2026-08-25T22:56:03: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+    2026-08-25T22:56:03: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
     ```
 
 ### Advanced Ping and Traceroute Testcase
@@ -670,37 +710,37 @@ This testcase performs a more advanced validation that combines ping checks and 
 
 1.  Run the Blitz testcase `PingTest-advanceBlitz.yaml`.
     ```shell
-    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-advanceBlitz.yaml --trigger-uids "PingTracerouteTest" --devices csr1000v-1 cat8000v-1
+    pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-advanceBlitz.yaml --trigger-uids "PingTracerouteTest" --devices P1 P2
     ```
 
 1.  Observe the testcase output.
 
     ```shell
-    2026-08-19T04:09:00: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-19T04:09:00: %EASYPY-INFO: |                             Task Result Details                              |
-    2026-08-19T04:09:00: %EASYPY-INFO: +------------------------------------------------------------------------------+
-    2026-08-19T04:09:00: %EASYPY-INFO: Task-1: genie_testscript                                                  PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |-- common_setup                                                          PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- connect                                                           PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- save_bootvar                                                      PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |-- PingTracerouteTest.cat8000v-1                                         PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |-- verify_ping                                                       PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |   |-- STEP 1: Executing actions in the loop concurrently            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |   |-- STEP 1.1: STEP 1.1                                            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   |   `-- STEP 1.2: STEP 1.2                                            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |   `-- send_traceroute                                                   PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |       |-- STEP 1: Executing actions in the loop concurrently            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |       |-- STEP 1.1: STEP 1.1                                            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: |       `-- STEP 1.2: STEP 1.2                                            PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
-    2026-08-19T04:09:00: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
-    2026-08-19T04:09:00: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-25T23:00:40: %EASYPY-INFO: |                             Task Result Details                              |
+    2026-08-25T23:00:40: %EASYPY-INFO: +------------------------------------------------------------------------------+
+    2026-08-25T23:00:40: %EASYPY-INFO: Task-1: genie_testscript                                                   PASSX
+    2026-08-25T23:00:40: %EASYPY-INFO: |-- common_setup                                                           PASSX
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- connect                                                           PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- configure                                                        SKIPPED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- configuration_snapshot                                            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- save_bootvar                                                       PASSX
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- learn_system_defaults                                             PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- initialize_traffic                                               SKIPPED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   `-- PostProcessor-1                                                   PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |-- PingTracerouteTest.P3                                                 PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |-- verify_ping                                                       PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |   |-- STEP 1: Executing actions in the loop concurrently            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |   |-- STEP 1.1: STEP 1.1                                            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   |   `-- STEP 1.2: STEP 1.2                                            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |   `-- send_traceroute                                                   PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |       |-- STEP 1: Executing actions in the loop concurrently            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |       |-- STEP 1.1: STEP 1.1                                            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: |       `-- STEP 1.2: STEP 1.2                                            PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO:     |-- verify_configuration_snapshot                                     PASSED
+    2026-08-25T23:00:40: %EASYPY-INFO:     |-- stop_traffic                                                     SKIPPED
+    2026-08-25T23:00:40: %EASYPY-INFO:     `-- PostProcessor-1                                                   PASSED
     ```
 
 ---
@@ -890,10 +930,10 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         ```
 
     1.  Simulate an interface failure on `nx-osv-1`:
-        1.  Open a second terminal, SSH to the jumpbox, and then SSH to `nx-osv-1`.
+        1.  Open a second terminal, SSH to the pyats, and then SSH to `nx-osv-1`.
             ```shell
-            ssh student@<jumpbox IP>  # jumpbox ext IP
-            student@jumpbox:~$ ssh cisco@192.168.1.203
+            ssh student@<pyATS IP>  # pyats ext IP
+            student@pyats:~$ ssh cisco@192.168.1.203
             ```
 
         1.  On `nx-osv-1`, disable interface `Ethernet1/1`.
@@ -2105,23 +2145,23 @@ In this lab, you will use `pyats run job` to execute the tests from Task 9. A sa
 
 1.  After completion of the job, check the results:
     ```shell
-    # If you access the Jumpbox via Remote Desktop 
+    # If you access the pyats via Remote Desktop 
 
     pyats logs view
     ```
     ```http
-    # Open a browser from the Jumpbox desktop, goto
+    # Open a browser from the pyats desktop, goto
     http://127.0.0.1
     ```
     -or-  
     ```shell
-    # If you access the Jumpbox via SSH session
+    # If you access the pyats via SSH session
 
     pyats logs view --host 0.0.0.0 --port 8080
     ```
     ```http
     # Open a browser from you own computer, goto
-    http://<jumpbox IP>:8080
+    http://<pyATS IP>:8080
     ```
 
 1.  In the browser see the last jobs run.
@@ -2431,7 +2471,7 @@ Create mock device data.
 
 1.  Have pyats `learn` and `record` everything it can on the device `nx-osv-1`, put raw interaction/recording log captured from a live network device in folder `mock`, and put the device outputs to folder `learn_all`.
     ```shell
-    pyats learn all --devices nx-osv-1 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
+    pyats learn all --devices P1 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
     ```
     ```shell
     Learning '['acl', 'arp', 'bgp', 'device', 'dot1x', 'eigrp', 'fdb', 'hsrp', 'igmp', 'interface', 'isis', 'lag', 'lisp', 'lldp', 'management', 'mcast', 'mld', 'msdp', 'nd', 'ntp', 'ospf', 'pim', 'platform', 'prefix_list', 'rip', 'route_policy', 'routing', 'static_routing', 'stp', 'terminal', 'utils', 'vlan', 'vrf', 'vxlan', 'config']' on devices '['nx-osv-1']'
@@ -2495,7 +2535,7 @@ Use `pyats` shell utility
 
 1.  Now we can use `pyats shell` on the mock device
     ```shell
-    pyats shell --devices nx-osv-1 --testbed-file testbed-mock.yaml
+    pyats shell --devices P1 --testbed-file testbed-mock.yaml
     ```
 
 1.  Try these commands, it responses just like a real device.
@@ -2814,7 +2854,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
 1.  Set up the FastAPI app as the webhook listener.
     1.  Open another terminal.
         ```shell
-        ssh student@<jumpbox IP>  # jumpbox ext IP
+        ssh student@<pyATS IP>  # pyats ext IP
         ```
         ```shell
         cd ~/pyats-lab

@@ -3,9 +3,9 @@
 # Define reusable variables for the test suite
 vars:
   from_devices:
-    - csr1000v-1
-    - cat8000v-1
-  ping_target: 192.168.0.3
+    - P1
+    - P2
+  ping_target: 10.10.202.1
 
 # Test Case Name
 PingTracerouteTest:

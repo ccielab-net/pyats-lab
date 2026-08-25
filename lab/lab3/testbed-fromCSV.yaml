@@ -1,8 +1,8 @@
 devices:
-  cat8000v-1:
+  P1:
     connections:
       cli:
-        ip: 192.168.1.202
+        ip: 10.10.202.42
         protocol: ssh
     credentials:
       default:
@@ -10,13 +10,13 @@ devices:
         username: '%ENV{PYATS_USERNAME}'
       enable:
         password: '%ENV{PYATS_PASSWORD}'
-    os: iosxe
-    platform: csr1000v
-    type: iosxe
-  csr1000v-1:
+    os: iosxr
+    platform: xrv9k
+    type: iosxr
+  P2:
     connections:
       cli:
-        ip: 192.168.1.201
+        ip: 10.10.202.43
         protocol: ssh
     credentials:
       default:
@@ -24,20 +24,20 @@ devices:
         username: '%ENV{PYATS_USERNAME}'
       enable:
         password: '%ENV{PYATS_PASSWORD}'
-    os: iosxe
-    platform: csr1000v
-    type: iosxe
-  nx-osv-1:
+    os: iosxr
+    platform: xrv9k
+    type: iosxr
+  P3:
     connections:
       cli:
-        ip: 192.168.1.203
+        ip: 10.10.202.44
         protocol: ssh
     credentials:
       default:
-        password: '%ENV{PYATS_PASSWORD_NX}'
-        username: '%ENV{PYATS_USERNAME_NX}'
+        password: '%ENV{PYATS_PASSWORD_ADMIN}'
+        username: '%ENV{PYATS_USERNAME_ADMIN}'
       enable:
-        password: '%ENV{PYATS_PASSWORD_NX}'
-    os: nxos
-    platform: n9k
-    type: nxos
+        password: '%ENV{PYATS_PASSWORD_ADMIN}'
+    os: iosxr
+    platform: xrv9k
+    type: iosxr

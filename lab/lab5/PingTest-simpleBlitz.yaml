@@ -1,4 +1,4 @@
-# pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids "PingTest" --devices csr1000v-1
+# pyats run genie --testbed-file ../testbed.yaml --trigger-datafile PingTest-simpleBlitz.yaml --trigger-uids "PingTest" --devices P1
 
 PingTest:
   source:
@@ -9,7 +9,7 @@ PingTest:
     # 1. Simply ping an IP
     - verify_ping:
       - execute:
-          device: csr1000v-1
-          command: ping 192.168.0.3
+          device: P1
+          command: ping 10.10.202.1
           include:
             - 'Success rate is 100 percent'
