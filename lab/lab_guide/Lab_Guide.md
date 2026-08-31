@@ -1223,7 +1223,7 @@ Each of these sections is further divided into smaller subsections, which are Py
 
 **NOTE:** A script may include one Common Setup section and one Common Cleanup section, while also containing multiple testcases.
 
-## Lab 8. A Simple pyATS Script
+## Lab 8. A Simple pyATS Test Script
 
 ### Steps
 
@@ -1261,7 +1261,11 @@ Each of these sections is further divided into smaller subsections, which are Py
     ```
 1.  When the pyATS logging banner is used, the following format of message would be shown in the output of the test.
 
-    ![](./Lab_Guide-images/media/image19.png)
+    ```shell
+    2026-08-31T22:16:30: %SCRIPT-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T22:16:30: %SCRIPT-INFO: |                      Connect to device 'DC1-CORE9k-001'                      |
+    2026-08-31T22:16:30: %SCRIPT-INFO: +------------------------------------------------------------------------------+
+    ```
 
     **NOTE:** The pyATS logging banner itself does not perform logging, and instead only performs style formatting of its input messages. Hence, the `log.info(banner("logging message"))` construction is used in the code for logging.
 
@@ -1282,6 +1286,7 @@ Each of these sections is further divided into smaller subsections, which are Py
             device_list = []
             # Load all devices from testbed file and try to connect to them
             for device in pyats_testbed.devices.values():
+              if device.os == 'iosxe' or device.os == 'nxos':
                 log.info(banner(f"Connect to device '{device.name}'"))
                 try:
                     device.connect(log_stdout=False)
@@ -1311,33 +1316,20 @@ Each of these sections is further divided into smaller subsections, which are Py
 1.  Upon finishing the test script, pyATS generates a report of Success/Failed testcases, the `common_setup` section is also treated as the testcase with subsection `establish_connections`. Since all the devices are reachable, the testcases should finish successfully (PASSED). Refer to the following illustration.
 
     ```shell
-    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
-    2026-08-14T20:33:08: %AETEST-INFO: |                               Detailed Results                               |
-    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
-    2026-08-14T20:33:08: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
-    2026-08-14T20:33:08: %AETEST-INFO: --------------------------------------------------------------------------------
-    2026-08-14T20:33:08: %AETEST-INFO: .
-    2026-08-14T20:33:08: %AETEST-INFO: |-- common_setup                                                          PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: |   `-- establish_connections                                             PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: |-- MyTestcase                                                            PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: |   |-- prepare_testcase                                                  PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: |   |-- verify_something                                                  PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: |   `-- clean_testcase                                                    PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: `-- common_cleanup                                                        PASSED
-    2026-08-14T20:33:08: %AETEST-INFO:     `-- disconnect_from_devices                                           PASSED
-    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
-    2026-08-14T20:33:08: %AETEST-INFO: |                                   Summary                                    |
-    2026-08-14T20:33:08: %AETEST-INFO: +------------------------------------------------------------------------------+
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of ABORTED                                                            0 
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of BLOCKED                                                            0 
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of ERRORED                                                            0 
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of FAILED                                                             0 
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of PASSED                                                             3 
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of PASSX                                                              0 
-    2026-08-14T20:33:08: %AETEST-INFO:  Number of SKIPPED                                                            0 
-    2026-08-14T20:33:08: %AETEST-INFO:  Total Number                                                                 3 
-    2026-08-14T20:33:08: %AETEST-INFO:  Success Rate                                                            100.0% 
-    2026-08-14T20:33:08: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-08-31T22:28:07: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T22:28:07: %AETEST-INFO: |                               Detailed Results                               |
+    2026-08-31T22:28:07: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T22:28:07: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+    2026-08-31T22:28:07: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-08-31T22:28:07: %AETEST-INFO: .
+    2026-08-31T22:28:07: %AETEST-INFO: |-- common_setup                                                          PASSED
+    2026-08-31T22:28:07: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+    2026-08-31T22:28:07: %AETEST-INFO: |-- MyTestcase                                                            PASSED
+    2026-08-31T22:28:07: %AETEST-INFO: |   |-- prepare_testcase                                                  PASSED
+    2026-08-31T22:28:07: %AETEST-INFO: |   |-- verify_something                                                  PASSED
+    2026-08-31T22:28:07: %AETEST-INFO: |   `-- clean_testcase                                                    PASSED
+    2026-08-31T22:28:07: %AETEST-INFO: `-- common_cleanup                                                        PASSED
+    2026-08-31T22:28:07: %AETEST-INFO:     `-- disconnect_from_devices                                           PASSED
     ```
 
 ## Module 9. Building pyATS Testcase Scripts

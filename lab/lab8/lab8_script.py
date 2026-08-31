@@ -25,6 +25,7 @@ class common_setup(aetest.CommonSetup):
         device_list = []
         # Load all devices from testbed file and try to connect to them
         for device in pyats_testbed.devices.values():
+          if device.os == 'iosxe' or device.os == 'nxos':
             log.info(banner(f"Connect to device '{device.name}'"))
             try:
                 device.connect(log_stdout=False)
@@ -46,8 +47,8 @@ class MyTestcase(aetest.Testcase):
     @aetest.test
     def verify_something(self, pyats_testbed):
         """The actual test method. You can have multiple test methods per class."""
-        for device_name, device in pyats_testbed.devices.items():
-            log.info(f"Checking something on {device_name}")
+        for device in self.parent.parameters['dev']:
+            log.info(f"Checking something on {device.name}")
 
     @aetest.cleanup
     def clean_testcase(self):
@@ -59,10 +60,11 @@ class CommonCleanup(aetest.CommonCleanup):
     def disconnect_from_devices(self, pyats_testbed):
         """Gracefully tears down all device connections regardless of test results."""
         log.info("Disconnecting from all testbed devices...")
-        for device in pyats_testbed.devices.values():
+        for device in self.parent.parameters['dev']:
             if device.is_connected():
-                #device.settings.GRACEFUL_DISCONNECT_WAIT_SEC = 0
-                #device.settings.POST_DISCONNECT_WAIT_SEC = 0
+                log.info(f"Disconnecting from {device.name}")
+                device.settings.GRACEFUL_DISCONNECT_WAIT_SEC = 0
+                device.settings.POST_DISCONNECT_WAIT_SEC = 0
                 device.disconnect()
 
 if __name__ == '__main__':
