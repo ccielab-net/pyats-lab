@@ -69,6 +69,9 @@ All lab tasks are performed from the pyats, which is an Ubuntu-based system.
 | P1     | Username: cisco<br>Password: cisco       | 10.10.202.42       | SSH             |
 | P2     | Username: cisco<br>Password: cisco       | 10.10.202.43       | SSH             |
 | P3     | Username: admin<br>Password: cisco       | 10.10.202.44       | SSH             |
+| P3     | Username: admin<br>Password: cisco       | 10.10.202.44       | SSH             |
+| DC1-NX9k001 | Username: cisco<br>Password: cisco       | 10.10.202.7       | SSH             |
+| DC1-CORE9k-001 | Username: cisco<br>Password: cisco       | 10.10.202.11       | SSH             |
 
 ## Files and Folders used in the lab
 
@@ -226,6 +229,22 @@ The testbed YAML file for this lab has already been created and is named `testbe
         os: iosxr
         platform: xrv9k
         type: iosxr
+      DC1-CORE9k-001:
+        connections:
+          cli:
+            ip: 10.10.202.11
+            protocol: ssh
+        os: iosxe
+        platform: cat9k
+        type: switch
+      DC1-NX9k001:
+        connections:
+          cli:
+            ip: 10.10.202.7
+            protocol: ssh
+        os: nxos
+        platform: n9k
+        type: switch
     ```
 
 1.  Examine the pre-created enviroment variables file `.env` for PYATS with credentials to access all devices. 
@@ -279,6 +298,8 @@ In practice, for many devices you would not want to create testbed manually. But
     P1,10.10.202.42,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     P2,10.10.202.43,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     P3,10.10.202.44,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME_ADMIN},%ENV{PYATS_PASSWORD_ADMIN},%ENV{PYATS_PASSWORD_ADMIN}
+    DC1-CORE9k-001,10.10.202.7,ssh,iosxe,cat9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+    DC1-NX9k001,10.10.202.11,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     ```
 
 1. Convert from CSV devices file `devices.csv` to `testbed-fromCSV.yaml`.
@@ -299,6 +320,34 @@ In practice, for many devices you would not want to create testbed manually. But
     """
 
     devices:
+      DC1-CORE9k-001:
+        connections:
+          cli:
+            ip: 10.10.202.7
+            protocol: ssh
+        credentials:
+          default:
+            password: '%ENV{PYATS_PASSWORD}'
+            username: '%ENV{PYATS_USERNAME}'
+          enable:
+            password: '%ENV{PYATS_PASSWORD}'
+        os: iosxe
+        platform: cat9k
+        type: iosxe
+      DC1-NX9k001:
+        connections:
+          cli:
+            ip: 10.10.202.11
+            protocol: ssh
+        credentials:
+          default:
+            password: '%ENV{PYATS_PASSWORD}'
+            username: '%ENV{PYATS_USERNAME}'
+          enable:
+            password: '%ENV{PYATS_PASSWORD}'
+        os: nxos
+        platform: n9k
+        type: nxos
       P1:
         connections:
           cli:
@@ -356,6 +405,8 @@ In practice, for many devices you would not want to create testbed manually. But
 
     Testbed Devices:
     .
+    |-- DC1-CORE9k-001 [iosxe/cat9k]
+    |-- DC1-NX9k001 [nxos/n9k]
     |-- P1 [iosxr/xrv9k]
     |-- P2 [iosxr/xrv9k]
     `-- P3 [iosxr/xrv9k]
@@ -365,6 +416,8 @@ In practice, for many devices you would not want to create testbed manually. But
 
     Warning Messages
     ----------------
+    - Device 'DC1-CORE9k-001' has no interface definitions
+    - Device 'DC1-NX9k001' has no interface definitions
     - Device 'P1' has no interface definitions
     - Device 'P2' has no interface definitions
     - Device 'P3' has no interface definitions

@@ -1,4 +1,32 @@
 devices:
+  DC1-CORE9k-001:
+    connections:
+      cli:
+        ip: 10.10.202.7
+        protocol: ssh
+    credentials:
+      default:
+        password: '%ENV{PYATS_PASSWORD}'
+        username: '%ENV{PYATS_USERNAME}'
+      enable:
+        password: '%ENV{PYATS_PASSWORD}'
+    os: iosxe
+    platform: cat9k
+    type: iosxe
+  DC1-NX9k001:
+    connections:
+      cli:
+        ip: 10.10.202.11
+        protocol: ssh
+    credentials:
+      default:
+        password: '%ENV{PYATS_PASSWORD}'
+        username: '%ENV{PYATS_USERNAME}'
+      enable:
+        password: '%ENV{PYATS_PASSWORD}'
+    os: nxos
+    platform: n9k
+    type: nxos
   P1:
     connections:
       cli:
