@@ -1348,29 +1348,29 @@ The high-level logic of this testcase is as follows:
 
 ### Steps
 
-Before creating the testcase, generate an ERROR log message on `csr1000v-1` and ensure that `cat8000v-1` has no logging entries.
+Before creating the testcase, generate an ERROR log message on `DC1-CORE9k-001` and ensure that `DC1-NX9k001` has no logging entries.
 
-1.  Generate an ERROR log message on `csr1000v-1`.
+1.  Generate an ERROR log message on `DC1-CORE9k-001`.
 
     1.  Connect to the device:
         ```
-        ssh cisco@192.168.1.201
+        ssh cisco@10.10.202.11
         ```
     1.  Create a test ERROR message:
         ```
-        csr1000v-1# send log 'Test ERROR message for pyATS'
+        DC1-CORE9k-001#send log 'Test ERROR message for pyATS'
         ```
 
-1.  Ensure `cat8000v-1` has no logging messages.
+1.  Ensure `DC1-NX9k001` has no logging messages.
 
-    1.  Connect to `cat8000v-1`:
+    1.  Connect to `DC1-NX9k001`:
         ```
-        ssh cisco@192.168.1.202
+        ssh cisco@10.10.202.7
         ```
 
     1.  Clear any existing log entries.
         ```
-        cat8000v-1# clear logging
+        DC1-NX9k001# clear logging logfile
         ```
 
 
@@ -1389,34 +1389,34 @@ Before creating the testcase, generate an ERROR log message on `csr1000v-1` and 
     ```
 1.  Input the following code into pyATS shell:
     ```python
-    csr = testbed.devices['csr1000v-1']
-    cat = testbed.devices['cat8000v-1']
-    csr.connect()
-    cat.connect()
+    core = testbed.devices['DC1-CORE9k-001']
+    nx = testbed.devices['DC1-NX9k001']
+    core.connect()
+    nx.connect()
     ```
 1.  Let's verify whether there are any errors or warning messages in the logs:
     ```python
-    out1 = csr.execute('show logging | i ERROR|WARN')
+    out1 = core.execute('show logging | i ERROR|WARN')
     ```
     ```python
-    >>> out1 = csr.execute('show logging | i ERROR|WARN')
+    >>> out1 = core.execute('show logging | i ERROR|WARN')
 
-    2026-08-13 22:53:31,947: %UNICON-INFO: +++ csr1000v-1 with via 'console': executing command 'show logging | i ERROR|WARN' +++
+    2026-08-31 22:59:36,592: %UNICON-INFO: +++ DC1-CORE9k-001 with via 'cli': executing command 'show logging | i ERROR|WARN' +++
     show logging | i ERROR|WARN
-    *Aug 13 22:52:51.133: %SYS-7-USERLOG_DEBUG: Message from tty2(user id: cisco): 'Test ERROR message for pyATS'
-    csr1000v-1#
+    *Aug 31 22:54:12.181: %SYS-7-USERLOG_DEBUG: Message from tty1(user id: cisco): 'Test ERROR message for pyATS'
+    DC1-CORE9k-001#
     ```
     ```python
-    out2 = cat.execute('show logging | i ERROR|WARN')
+    out2 = nx.execute('show logging | i ERROR|WARN')
     ```
     ```python
-    >>> out2 = cat.execute('show logging | i ERROR|WARN')
+    >>> out2 = nx.execute('show logging | i ERROR|WARN')
 
-    2026-08-13 22:53:32,350: %UNICON-INFO: +++ cat8000v-1 with via 'console': executing command 'show logging | i ERROR|WARN' +++
+    2026-08-31 23:04:15,362: %UNICON-INFO: +++ DC1-NX9k001 with via 'cli': executing command 'show logging | i ERROR|WARN' +++
     show logging | i ERROR|WARN
-    cat8000v-1#
+    DC1-NX9k001# 
     ```
-    **NOTE:** The output for cat8000v-1 should be empty.
+    **NOTE:** The output for DC1-NX9k001 should be empty.
 
 1.  To check whether there is an empty or non-empty output, we will use the Python `len()` built-in function, which returns the length of the given string. If the collected output is empty, then `len()` of the output will be 0, otherwise, the result will be greater than 0.
 
@@ -1425,17 +1425,16 @@ Before creating the testcase, generate an ERROR log message on `csr1000v-1` and 
     len(out1)
     109
     ```
-    The resulting length is greater than 0, which means the output from CSR
-    is not empty:
+    The resulting length is greater than 0, which means the output from DC1-CORE9k-001 is not empty:
 
     Input into pyATS shell:
     ```python
     len(out2)
     0
     ```
-    The resulting length is 0, means output from cat8000v-1 is empty:
+    The resulting length is 0, means output from DC1-NX9k001 is empty:
 
-1.  Exit pyATS shell using the `exit()` command.
+1.  Exit pyATS shell.
 
     `exit()`
 
@@ -1446,7 +1445,29 @@ Before creating the testcase, generate an ERROR log message on `csr1000v-1` and 
 
     This file reuses the `establish_connections(self, testbed)` method to make connections to all devices in the testbed.
 
-    ![](./Lab_Guide-images/media/image21.png)
+    ```python
+    @aetest.subsection
+    def establish_connections(self, pyats_testbed):
+        """
+        Establishes connections to all devices in testbed
+        :param testbed:
+        :return:
+        """
+
+        device_list = []
+        for device in pyats_testbed.devices.values():
+          if device.os == 'iosxe' or device.os == 'nxos':
+            log.info(banner(
+                f"Connect to device '{device.name}'"))
+            try:
+                device.connect(log_stdout=False)
+            except errors.ConnectionError:
+                self.failed(f"Failed to establish "
+                            f"connection to '{device.name}'")
+            device_list.append(device)
+        # Pass list of devices to testcases
+        self.parent.parameters.update(dev=device_list)
+    ```
     
     NOTE: Pay special attention to the method `self.parent.parameters.update(dev=device_list)`, located at the end of the establish_connections(self,testbed) method.
 
@@ -1501,7 +1522,15 @@ Before creating the testcase, generate an ERROR log message on `csr1000v-1` and 
 
     The Testcase `error_log` will run only for one device. Scroll above the results section and you will see to which device is related to this output.
 
-    ![](./Lab_Guide-images/media/image22.png)
+    ```shell
+    +++ DC1-CORE9k-001 with via 'cli': executing command 'show logging | i ERROR|WARN' +++
+    show logging | i ERROR|WARN
+    *Aug 31 22:54:12.181: %SYS-7-USERLOG_DEBUG: Message from tty1(user id: cisco): 'Test ERROR message for pyATS'
+    DC1-CORE9k-001#
+    2026-08-31T23:10:45: %AETEST-ERROR: Failed reason: Found ERROR in log, review logs first
+    2026-08-31T23:10:45: %AETEST-INFO: The result of section error_logs is => FAILED
+    2026-08-31T23:10:45: %AETEST-INFO: The result of testcase VerifyLogging is => FAILED
+    ```
 
     We have learned how to run a testcase for only one device, now we need to get familiar with the **aetest.loop** method, which will let us repeat an elementary test case (written for one device) for every device in the testbed.
 
@@ -1514,12 +1543,24 @@ Before creating the testcase, generate an ERROR log message on `csr1000v-1` and 
     This approach is helpful if we don't want to hardcode device names inside our testcase, but want to dynamically load devices from testbed file and run testcases across them.
 
 1. Pay special attention to the code in `error_logs` method. It receives `device` object as an argument on input and collects the command from this **device**.
+    ```python
+    @aetest.test
+    def error_logs(self, device):
+        output = device.execute('show logging | i ERROR|WARN')
 
-    ![](./Lab_Guide-images/media/image23.png)
+        if len(output) > 0:
+            self.failed('Found ERROR in log, review logs first')
+        else:
+            pass
+    ```
 
 1. Next, check the `setup(self)` method of class `VerifyLogging`. Method `setup(self)` is used to load all the devices from the testbed and to run the `error_logs` method for each device.
-
-    ![](./Lab_Guide-images/media/image24.png)
+    ```python
+    @aetest.setup
+    def setup(self):
+        devices = self.parent.parameters['dev']
+        aetest.loop.mark(self.error_logs, device=devices)
+    ```
 
     **NOTE:** `aetest.loop.mark()` instructs method `self.error_logs` to take an argument for input variable `device`, one-by-one from the devices list and run a testcase for each device separately.
 
@@ -1527,10 +1568,34 @@ Before creating the testcase, generate an ERROR log message on `csr1000v-1` and 
     ```shell
     python lab9a2_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
-1. Check the `VerifyLogging` results section. The test for `cat8000v-1` and `nx-osv-1` should pass, whereas for `csr1000v-1` should fail, because it has error messages in the logs.
-
-    ![](./Lab_Guide-images/media/image25.png)
-
+1. Check the `VerifyLogging` results section. The test for `DC1-NX9k001` should pass, whereas for `DC1-CORE9k-001` should fail, because it has error messages in the logs.
+  ```shell
+  2026-08-31T23:15:36: %AETEST-INFO: +------------------------------------------------------------------------------+
+  2026-08-31T23:15:36: %AETEST-INFO: |                               Detailed Results                               |
+  2026-08-31T23:15:36: %AETEST-INFO: +------------------------------------------------------------------------------+
+  2026-08-31T23:15:36: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+  2026-08-31T23:15:36: %AETEST-INFO: --------------------------------------------------------------------------------
+  2026-08-31T23:15:36: %AETEST-INFO: .
+  2026-08-31T23:15:36: %AETEST-INFO: |-- common_setup                                                          PASSED
+  2026-08-31T23:15:36: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+  2026-08-31T23:15:36: %AETEST-INFO: `-- VerifyLogging                                                         FAILED
+  2026-08-31T23:15:36: %AETEST-INFO:     |-- setup                                                             PASSED
+  2026-08-31T23:15:36: %AETEST-INFO:     |-- error_logs[device=Device_DC1-CORE9k-001,_type_switch]             FAILED
+  2026-08-31T23:15:36: %AETEST-INFO:     `-- error_logs[device=Device_DC1-NX9k001,_type_switch]                PASSED
+  2026-08-31T23:15:36: %AETEST-INFO: +------------------------------------------------------------------------------+
+  2026-08-31T23:15:36: %AETEST-INFO: |                                   Summary                                    |
+  2026-08-31T23:15:36: %AETEST-INFO: +------------------------------------------------------------------------------+
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of ABORTED                                                            0 
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of BLOCKED                                                            0 
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of ERRORED                                                            0 
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of FAILED                                                             1 
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of PASSED                                                             1 
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of PASSX                                                              0 
+  2026-08-31T23:15:36: %AETEST-INFO:  Number of SKIPPED                                                            0 
+  2026-08-31T23:15:36: %AETEST-INFO:  Total Number                                                                 2 
+  2026-08-31T23:15:36: %AETEST-INFO:  Success Rate                                                             50.0% 
+  2026-08-31T23:15:36: %AETEST-INFO: --------------------------------------------------------------------------------
+  ```
 
 
 ## Lab 9b. Verifying Service Contract Coverage

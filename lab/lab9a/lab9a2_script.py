@@ -34,6 +34,7 @@ class MyCommonSetup(aetest.CommonSetup):
 
         device_list = []
         for device in pyats_testbed.devices.values():
+          if device.os == 'iosxe' or device.os == 'nxos':
             log.info(banner(
                 f"Connect to device '{device.name}'"))
             try:
