@@ -1,27 +1,15 @@
-NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"
-PID: C8000V            , VID: V00  , SN: 9AK7JLNQ6YB
+NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"
+PID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP    
 
-NAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"
-PID: C8000V            , VID: V00  , SN: JAB1303001C
-
-NAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"
-PID: C8000V            , VID:      , SN:
-####
-NAME: "Chassis", DESCR: "Cisco CSR1000V Chassis"
-PID: CSR1000V          , VID: V00  , SN: 9A7C5KL6QN2
-
-NAME: "module R0", DESCR: "Cisco CSR1000V Route Processor"
-PID: CSR1000V          , VID: V00  , SN: JAB1303001C
-
-NAME: "module F0", DESCR: "Cisco CSR1000V Embedded Services Processor"
-PID: CSR1000V          , VID:      , SN:
+NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"
+PID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP
 ####
 NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
-PID: N9K-C9300v          ,  VID:     ,  SN: 9QYQF4KO37D          
+PID: N9K-C9300v          ,  VID:     ,  SN: 9EQIODGKJAM          
 
 NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-PID: N9K-X9364v          ,  VID:     ,  SN: 9UB5A572WMV          
+PID: N9K-X9364v          ,  VID:     ,  SN: 9WNESY4YI5R          
 
 NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-PID: N9K-vSUP            ,  VID:     ,  SN: 9ZWUO6GBKAN
+PID: N9K-vSUP            ,  VID:     ,  SN: 9URNEXHLYVG
 ####

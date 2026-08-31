@@ -1064,89 +1064,49 @@ In this lab, you will use the pyATS shell to inspect the testbed object and then
     ```
 1.  Check the output.
     ```python
-    TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x78ae42b54350>, 'csr1000v-1': <Device csr1000v-1 at 0x78ae4278e3f0>, 'nx-osv-1': <Device nx-osv-1 at 0x78ae42f36f60>})
+    TopologyDict({'P1': <Device P1 at 0x76bc7e3e85c0>, 'P2': <Device P2 at 0x76bc7af24e90>, 'P3': <Device P3 at 0x76bc7af24ec0>, 'DC1-CORE9k-001': <Device DC1-CORE9k-001 at 0x76bc7b3aef00>, 'DC1-NX9k001': <Device DC1-NX9k001 at 0x76bc7af24f50>})
     ```
 
     **NOTE:** As shown in the previous output, `Device` objects are stored as dictionary values in a `TopologyDict` object, and the device names are used as dictionary keys.
-
-1.  In this module, we will use the standard dictionary method `items()` to retrieve both the device names and their corresponding device objects. We will iterate through them with a `for` loop:
-
-    ```
-    +-----------------------------------------------------+--------------------------------------------+
-    | for device_name, device in testbed.devices.items(): | "device_name" - stores hostname of a device|
-    |     device.connect()                                | "device" - stores device object            |
-    +=====================================================+============================================+
-    | try:                                                | device.execute() method - will be used to  |
-    |     device.execute('show inventory')                | get the output of 'show inventory' command |
-    |     print('#########################\n)             |                                            |
-    +-----------------------------------------------------+--------------------------------------------+
-    ```
-
-    **NOTE:** Python uses **Indentation** (the spaces at the beginning of a
-    code line) to specify code blocks.
-
-    ![](./Lab_Guide-images/media/image15.png)
 
 
 1.  Paste the following snippet into the pyATS shell:
     1.  Copy and paste the code into the pyATS shell:
         ```python
-        from unicon.core.errors import EOF, SubCommandFailure
         for device_name, device in testbed.devices.items():
+          if device.os == 'iosxe' or device.os == 'nxos':
             print('#########################')
             print(f'#####device_name = {device_name}, device = {device}')
             print(f'#####device_name = {device_name}, device_object_type = {type(device)}')
             device.connect(log_stdout=False)
             print('#####Output:')
-            try:
-                out = device.execute('show inventory')
-                print(f'{out}')
-            except SubCommandFailure as e:
-                if isinstance(e.__cause__, EOF):
-                    print('Connection closed, try reconnect')
-                    device.disconnect()
-                    device.connect()
+            out = device.execute('show inventory')
+            print(f'{out}')
         ```
 
     1.  Press the `Enter` key again to execute the code block.
 
         `Enter`
 
-    1.  For error handling, if a device connection closes unexpectedly after a device is already connected, multiple errors may occur. For example, Python may raise an **EOF** exception during command execution.
-
-        To handle this situation, the following code reconnects to the device if the connection has been lost:
-        ```python
-        from unicon.core.errors import EOF, SubCommandFailure
-        ...
-            try:
-                device.execute('show inventory')
-            except SubCommandFailure as e:
-                if isinstance(e.__cause__, EOF):
-                    print('Connection closed, try reconnect')
-                    device.disconnect()
-                    device.connect()
-        ```
-        Refer to the "unicon.core.errors module" chapter in the following document:
-
-        <https://pubhub.devnetcloud.com/media/unicon/docs/api/unicon.core.html#module-unicon.core.errors>
-
-
     1.  Check the result of this code. Each device should return output from the `show inventory` command. For example:
         ```python
         ...
-        
+        #########################
+        #####device_name = DC1-NX9k001, device = Device DC1-NX9k001, type switch
+        ...
+
         #####Output:
         NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
-        PID: N9K-C9300v          ,  VID:     ,  SN: 9MA0GRI0XDC          
+        PID: N9K-C9300v          ,  VID:     ,  SN: 9EQIODGKJAM          
 
         NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-        PID: N9K-X9364v          ,  VID:     ,  SN: 9X1I33ZNWLY          
+        PID: N9K-X9364v          ,  VID:     ,  SN: 9WNESY4YI5R          
 
         NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-        PID: N9K-vSUP            ,  VID:     ,  SN: 9VO6Y4DRLTY
+        PID: N9K-vSUP            ,  VID:     ,  SN: 9URNEXHLYVG
         ```
 
-    1.  Exit the pyATS shell by using the `exit()` command.  
+    1.  Exit the pyATS shell.  
 
         `exit()`
 
@@ -1211,9 +1171,8 @@ In this lab, you will use the pyATS shell to inspect the testbed object and then
     ```shell
     2026-08-12 21:03:23,200 - lab7_script.py - INFO - filename: /home/student/pyats-lab/lab7/inventory_outputs.txt
     2026-08-12 21:03:23,200 - lab7_script.py - INFO - Starting to collect output of the commands
-    2026-08-12 21:03:27,320 - lab7_script.py - INFO - Connected ok: cat8000v-1
-    2026-08-12 21:03:31,664 - lab7_script.py - INFO - Connected ok: csr1000v-1
-    2026-08-12 21:03:35,231 - lab7_script.py - INFO - Connected ok: nx-osv-1
+    2026-08-31 22:08:57,099 - lab7_script.py - INFO - Connected ok: DC1-CORE9k-001
+    2026-08-31 22:09:00,790 - lab7_script.py - INFO - Connected ok: DC1-NX9k001
     ```
 
 1.  Confirm that a new file, `inventory_outputs.txt`, has been created and check the timestamp.
@@ -1229,32 +1188,20 @@ In this lab, you will use the pyATS shell to inspect the testbed object and then
     cat inventory_outputs.txt
     ```
     ```shell
-    NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"
-    PID: C8000V            , VID: V00  , SN: 9AK7JLNQ6YB
+    NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"
+    PID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP    
 
-    NAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"
-    PID: C8000V            , VID: V00  , SN: JAB1303001C
-
-    NAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"
-    PID: C8000V            , VID:      , SN:
-    ####
-    NAME: "Chassis", DESCR: "Cisco CSR1000V Chassis"
-    PID: CSR1000V          , VID: V00  , SN: 9A7C5KL6QN2
-
-    NAME: "module R0", DESCR: "Cisco CSR1000V Route Processor"
-    PID: CSR1000V          , VID: V00  , SN: JAB1303001C
-
-    NAME: "module F0", DESCR: "Cisco CSR1000V Embedded Services Processor"
-    PID: CSR1000V          , VID:      , SN:
+    NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"
+    PID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP
     ####
     NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
-    PID: N9K-C9300v          ,  VID:     ,  SN: 9QYQF4KO37D          
+    PID: N9K-C9300v          ,  VID:     ,  SN: 9EQIODGKJAM          
 
     NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-    PID: N9K-X9364v          ,  VID:     ,  SN: 9UB5A572WMV          
+    PID: N9K-X9364v          ,  VID:     ,  SN: 9WNESY4YI5R          
 
     NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-    PID: N9K-vSUP            ,  VID:     ,  SN: 9ZWUO6GBKAN
+    PID: N9K-vSUP            ,  VID:     ,  SN: 9URNEXHLYVG
     ####
     ```
 

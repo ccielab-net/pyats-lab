@@ -27,18 +27,18 @@ def collect_device_commands(testbed, command_to_gather, filename):
     log.info('Starting to collect output of the commands')
 
     for device_name, device in testbed.devices.items():
+        if device.os == 'iosxe' or device.os == 'nxos':
+            try:
+                device.connect(log_stdout=False)
+            except errors.ConnectionError:
+                log.error(f'Failed to establish connection to: {device.name}.'
+                          f'Check connectivity and try again.')
+                continue
 
-        try:
-            device.connect(log_stdout=False)
-        except errors.ConnectionError:
-            log.error(f'Failed to establish connection to: {device.name}.'
-                      f'Check connectivity and try again.')
-            continue
-
-        else:
-            log.info(f'Connected ok: {device_name}')
-            command_output = device.execute(command_to_gather, log_stdout=True)
-            write_commands_to_file(abs_filename, command_output + '\n####\n')
+            else:
+                log.info(f'Connected ok: {device_name}')
+                command_output = device.execute(command_to_gather, log_stdout=True)
+                write_commands_to_file(abs_filename, command_output + '\n####\n')
 
 
 def main():
