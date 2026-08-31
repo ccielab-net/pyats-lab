@@ -861,14 +861,14 @@ In this section, you will launch the pyATS shell, inspect the available devices,
     testbed.devices
     ```
     ```shell
-    TopologyDict({'cat8000v-1': <Device cat8000v-1 at 0x7066d775c380>, 'csr1000v-1': <Device csr1000v-1 at 0x7066d5be49b0>, 'nx-osv-1': <Device nx-osv-1 at 0x7066d57a7bc0>})
+    TopologyDict({'P1': <Device P1 at 0x7b053cdd70e0>, 'P2': <Device P2 at 0x7b05399292b0>, 'P3': <Device P3 at 0x7b053992bbc0>, 'DC1-CORE9k-001': <Device DC1-CORE9k-001 at 0x7b05399291f0>, 'DC1-NX9k001': <Device DC1-NX9k001 at 0x7b0539929130>})
     ```
 
 1.  Create variables to reference the devices more easily:
 
     ```
-    nx = testbed.devices['nx-osv-1']
-    cat = testbed.devices['cat8000v-1']
+    nx = testbed.devices['DC1-NX9k001']
+    cat = testbed.devices['DC1-CORE9k-001']
     ```
 
 1. Connect to the devices from the pyATS shell:
@@ -889,38 +889,35 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         ```shell
         nx.execute('show inventory')
 
-        2026-07-29 21:07:37,874: %UNICON-INFO: +++ nx-osv-1 with via 'console': executing command 'show inventory' +++
+        2026-08-31 20:48:02,700: %UNICON-INFO: +++ DC1-NX9k001 with via 'cli': executing command 'show inventory' +++
         show inventory
         NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
-        PID: N9K-C9300v          ,  VID:     ,  SN: 9PG64ESO0IB          
+        PID: N9K-C9300v          ,  VID:     ,  SN: 9EQIODGKJAM          
 
         NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-        PID: N9K-X9364v          ,  VID:     ,  SN: 9V69STE72U5          
+        PID: N9K-X9364v          ,  VID:     ,  SN: 9WNESY4YI5R          
 
         NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
-        PID: N9K-vSUP            ,  VID:     ,  SN: 9DO0816GAPA          
+        PID: N9K-vSUP            ,  VID:     ,  SN: 9URNEXHLYVG          
 
-        nx-osv-1# 
-        'NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              \r\nPID: N9K-C9300v          ,  VID:     ,  SN: 9PG64ESO0IB          \r\n\r\nNAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   \r\nPID: N9K-X9364v          ,  VID:     ,  SN: 9V69STE72U5          \r\n\r\nNAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   \r\nPID: N9K-vSUP            ,  VID:     ,  SN: 9DO0816GAPA'
+        DC1-NX9k001# 
+        'NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              \r\nPID: N9K-C9300v          ,  VID:     ,  SN: 9EQIODGKJAM          \r\n\r\nNAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   \r\nPID: N9K-X9364v          ,  VID:     ,  SN: 9WNESY4YI5R          \r\n\r\nNAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   \r\nPID: N9K-vSUP            ,  VID:     ,  SN: 9URNEXHLYVG'
         ```
 
         ```shell
         cat.execute('show inventory')
 
-        2026-07-29 21:08:52,623: %UNICON-INFO: +++ cat8000v-1 with via 'console': executing command 'show inventory' +++
+        2026-08-31 20:48:45,980: %UNICON-INFO: +++ DC1-CORE9k-001 with via 'cli': executing command 'show inventory' +++
         show inventory
-        NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"
-        PID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4
+        NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"
+        PID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP    
 
-        NAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"
-        PID: C8000V            , VID: V00  , SN: JAB1303001C
-
-        NAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"
-        PID: C8000V            , VID:      , SN:            
+        NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"
+        PID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP    
 
 
-        cat8000v-1#
-        'NAME: "Chassis", DESCR: "Cisco Catalyst 8000V Edge Chassis"\r\nPID: C8000V            , VID: V00  , SN: 9R93K6PAVJ4\r\n\r\nNAME: "module R0", DESCR: "Cisco Catalyst 8000V Edge Route Processor"\r\nPID: C8000V            , VID: V00  , SN: JAB1303001C\r\n\r\nNAME: "module F0", DESCR: "Cisco Catalyst 8000V Edge Embedded Services Processor"\r\nPID: C8000V            , VID:      , SN:'
+        DC1-CORE9k-001#
+        'NAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"\r\nPID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP    \r\n\r\nNAME: "Switch 1", DESCR: "Catalyst 9000 UADP 8 Port Virtual Switch"\r\nPID: C9KV-UADP-8P      , VID: V01  , SN: CMLUADP'
         ```
 
 1.  Collect structured data using the `parse` method.
@@ -936,7 +933,7 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         print(out)
         ```
         ```python
-        {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis', 'slot': 'None', 'pid': 'N9K-C9300v', 'serial_number': '9QYQF4KO37D'}, 'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '1', 'pid': 'N9K-X9364v', 'serial_number': '9UB5A572WMV'}, 'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '27', 'pid': 'N9K-vSUP', 'serial_number': '9ZWUO6GBKAN'}}}
+        {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis', 'slot': 'None', 'pid': 'N9K-C9300v', 'serial_number': '9EQIODGKJAM'}, 'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '1', 'pid': 'N9K-X9364v', 'serial_number': '9WNESY4YI5R'}, 'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module', 'slot': '27', 'pid': 'N9K-vSUP', 'serial_number': '9URNEXHLYVG'}}}
         ```
 
     1.  We can use the Python `pprint` module to display the collected output in a cleaner, more readable format.
@@ -951,23 +948,23 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         ```
         ```python
         {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
-                            'pid': 'N9K-C9300v',
-                            'serial_number': '9QYQF4KO37D',
-                            'slot': 'None'},
-                'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                              'pid': 'N9K-C9300v',
+                              'serial_number': '9EQIODGKJAM',
+                              'slot': 'None'},
+                  'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
                             'pid': 'N9K-X9364v',
-                            'serial_number': '9UB5A572WMV',
+                            'serial_number': '9WNESY4YI5R',
                             'slot': '1'},
-                'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
-                            'pid': 'N9K-vSUP',
-                            'serial_number': '9ZWUO6GBKAN',
-                            'slot': '27'}}}
+                  'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                              'pid': 'N9K-vSUP',
+                              'serial_number': '9URNEXHLYVG',
+                              'slot': '27'}}}
         ```
 
     1.  The benefit of structured data is that values can be accessed directly by key. You can retrieve the chassis serial number using its key path.
         ```python
         print(out['name']['Chassis']['serial_number'])
-        9QYQF4KO37D
+        9EQIODGKJAM
         ```
 
 1.  Collect feature state using the `parse` method and compare the state before and after a change using the `findDiff` method from the Diff utility.
@@ -982,18 +979,17 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         pprint(int_before)
         ```
 
-    1.  Simulate an interface failure on `nx-osv-1`:
-        1.  Open a second terminal, SSH to the pyats, and then SSH to `nx-osv-1`.
+    1.  Simulate an interface failure on `DC1-NX9k001`:
+        1.  Open a second terminal, SSH to the pyats, and then SSH to `DC1-NX9k001`.
             ```shell
-            ssh student@<pyATS IP>  # pyats ext IP
-            student@pyats:~$ ssh cisco@192.168.1.203
+            ssh cisco@10.10.202.7
             ```
 
-        1.  On `nx-osv-1`, disable interface `Ethernet1/1`.
+        1.  On `DC1-NX9k001`, disable interface `Ethernet1/1`.
             ```shell
-            nx-osv-1# configure terminal
-            nx-osv-1(config)# interface Ethernet1/1
-            nx-osv-1(config-if)# shutdown
+            DC1-NX9k001# configure terminal 
+            DC1-NX9k001(config)# interface Ethernet1/1
+            DC1-NX9k001(config-if)# shutdown 
             ```
             Leave this terminal open in configuration mode so that you can restore the interface later.
 
@@ -1023,19 +1019,17 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         ...
         ```
 
-1.  Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell..
 
     `exit()`
 
-1.  Remember to re-enable the `nx-osv-1` interface after the exercise.
+1.  Remember to re-enable the `DC1-NX9k001` interface after the exercise.
 
     1.  In the second terminal, which is still in configuration mode, re-enable the interface:
         ```shell
-        nx-osv-1(config-if)# no shut
-        nx-osv-1(config-if)# exit
-        nx-osv-1(config)# exit
+        DC1-NX9k001(config-if)# no shut
+        nx-osv-1(config-if)# end
         nx-osv-1# exit
-        Connection to 192.168.1.203 closed.
         ```
 
 For supported parsers, goto https://developer.cisco.com/docs/genie-docs/ see the section **"Available Parsers"**)
@@ -1703,7 +1697,7 @@ The high-level logic of this testcase is as follows:
     ```
     Now we have all the needed information to write the next test script.
 
-1.  Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell..
 
     `exit()`
 
@@ -1874,7 +1868,7 @@ The high-level logic of this testcase is as follows:
     ```
     **Note:** In this case the dict path are the same, but it is not gurantee to be always the case for different type or version of devices, so you should always check.
 
-1.  Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell..
 
     `exit()`
 
@@ -2061,7 +2055,7 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
         ![](./Lab_Guide-images/media/image36.png)
 
-1.  Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell..
 
     `exit()`
 
@@ -2351,7 +2345,7 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
     ['9KM7154WCUD']
     ```
 
-1.  Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell..
 
     `exit()`
 
@@ -2600,7 +2594,7 @@ Use `pyats` shell utility
     nx.execute('show inventory')
     ```
 
-1.  Exit the pyATS shell using the `exit()` command.
+1.  Exit the pyATS shell..
 
     `exit()`
 
