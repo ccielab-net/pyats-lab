@@ -18,8 +18,7 @@ log = logging.getLogger(__name__)
 log.level = logging.INFO
 
 # SNs that has to be changed to the actual:
-contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
-#contract_sn = ['9317C3CB6EE', '9R93K6PAVJ4', '9PG64ESO0IB']
+contract_sn = ['CMLUADP', '9EQIODGKJAM']
 
 
 class MyCommonSetup(aetest.CommonSetup):
@@ -38,6 +37,7 @@ class MyCommonSetup(aetest.CommonSetup):
 
         device_list = []
         for device in pyats_testbed.devices.values():
+          if device.os == 'iosxe' or device.os == 'nxos':
             log.info(banner(f"Connect to device '{device.name}'"))
             try:
                 device.connect(log_stdout=False)
@@ -77,10 +77,7 @@ class Inventory(aetest.Testcase):
         if device.os == 'iosxe':
 
             out = device.parse('show inventory')
-            if 'CSR1000V' in out['main']['chassis']:
-                chassis_sn = out['main']['chassis']['CSR1000V']['sn']
-            elif 'C8000V' in out['main']['chassis']:
-                chassis_sn = out['main']['chassis']['C8000V']['sn']
+            chassis_sn = out['slot']['1']['rp']['C9KV-UADP-8P']['sn']
 
             if chassis_sn not in contract_sn:
                 self.failed(f'{chassis_sn} is not covered by contract')

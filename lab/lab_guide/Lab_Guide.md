@@ -37,8 +37,7 @@ Module 16. Triggering pyATS Automation from a Webhook Alert
 
 This lab is designed for learners who already have a basic understanding of networking and scripting fundamentals. To get the most value from the exercises, you should be comfortable with the following:
 
-- Basic Python concepts, including variables, functions, loops, and simple script structure
-- Simple scripting logic and command-line usage
+- Basic to moderate Python concepts, such as variables, functions, loops, simple script structure, classes, and dictionaries
 - Linux command-line operations such as navigating directories, reading files, and running commands
 - IP networking fundamentals, including addressing, routing, and common protocols
 - Basic device and lab troubleshooting concepts
@@ -1019,7 +1018,7 @@ In this section, you will launch the pyATS shell, inspect the available devices,
         ...
         ```
 
-1.  Exit the pyATS shell..
+1.  Exit the pyATS shell.
 
     `exit()`
 
@@ -1625,91 +1624,76 @@ The high-level logic of this testcase is as follows:
     ```
 1.  Input the following code into pyATS shell:
     ```python
-    csr = testbed.devices['csr1000v-1']
-    cat = testbed.devices['cat8000v-1']
-    nx = testbed.devices['nx-osv-1']
-    csr.connect()
-    cat.connect()
+    core = testbed.devices['DC1-CORE9k-001']
+    nx = testbed.devices['DC1-NX9k001']
+    core.connect()
     nx.connect()
     ```
 
 1.  pyATS uses the `parse` method to collect the output of different show commands and parses it into a structured format (Python dictionary). Let's collect the output of `show inventory` commands and parse it, using the `parse` method.
     ```python
-    out1 = csr.parse('show inventory')
-    out2 = cat.parse('show inventory')
-    out3 = nx.parse('show inventory')
+    out1 = core.parse('show inventory')
+    out2 = nx.parse('show inventory')
     ```
-1.  Now we can observe the structure of parsed outputs. We are starting with the parsed output for `csr1000v-1`. Review it and pay special attention to the highlighted sections.
+1.  Now we can observe the structure of parsed outputs. We are starting with the parsed output for `DC1-CORE9k-001`. Review it and pay special attention to the highlighted sections.
 
     **NOTE:** The Python library `pprint` will be imported In this module. This is used to break the output (Python dictionary) onto multiple lines, which is easier to check, instead of having it all on one line.
     ```python
     from pprint import pprint
     ```
 
-1.  Obtain the parsed output for `csr1000v-1`.
+1.  Obtain the parsed output for `DC1-CORE9k-001`.
     ```python
     pprint(out1)
     ```
     ```python
-    {['main']: {['chassis']: {['CSR1000V']: {'descr': 'Cisco CSR1000V Chassis',
-                                            'name': 'Chassis',
-                                            'pid': 'CSR1000V',
-                                            'sn': '9317C3CB6EE',
-                                            'vid': 'V00'}}},
+    {'slot': {'1': {'rp': {'C9KV-UADP-8P': {'descr': 'Catalyst 9000 UADP 8 Port '
+                                                    'Virtual Switch',
+                                            'name': 'Switch 1',
+                                            'pid': 'C9KV-UADP-8P',
+                                            'sn': 'CMLUADP',
+                                            'vid': 'V01'}}}}}
     ```
-1.  Get the serial number of `csr1000v-1`:
+1.  Get the serial number of `DC1-CORE9k-001`:
     ```python
-    out1['main']['chassis']['CSR1000V']['sn']
+    out1['slot']['1']['rp']['C9KV-UADP-8P']['sn']
     ```
     ```python
-    '9317C3CB6EE'
+    'CMLUADP'
     ```
-1.  Obtain the parsed output for `cat8000v-1`.
+
+1.  Obtain the parsed output for `DC1-NX9k001`.
     ```python
     pprint(out2)
     ```
     ```python
-    {'main': {'chassis': {'C8000V': {'descr': 'Cisco Catalyst 8000V Edge Chassis',
-                                    'name': 'Chassis',
-                                    'pid': 'C8000V',
-                                    'sn': '9R93K6PAVJ4',
-                                    'vid': 'V00'}}}}
-    ```
-1.  Get the serial number of `cat8000v-1`:
-    ```python
-    out2['main']['chassis']['C8000V']['sn']
-    ```
-    ```python
-    '9R93K6PAVJ4'
-    ```
-1.  Obtain the parsed output for `nx-osv-1`.
-    ```python
-    pprint(out3)
-    ```
-    ```python
     {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
-                        'pid': 'N9K-C9300v',
-                        'serial_number': '9PG64ESO0IB',
-                        'slot': 'None'},
+                          'pid': 'N9K-C9300v',
+                          'serial_number': '9EQIODGKJAM',
+                          'slot': 'None'},
+              'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                        'pid': 'N9K-X9364v',
+                        'serial_number': '9WNESY4YI5R',
+                        'slot': '1'},
+              'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
+                          'pid': 'N9K-vSUP',
+                          'serial_number': '9URNEXHLYVG',
+                          'slot': '27'}}}
     ```
-1.  Get the serial number of `nx-osv-`1:
+1.  Get the serial number of `DC1-NX9k001`:
     ```python
-    out3['name']['Chassis']['serial_number']
+    out2['name']['Chassis']['serial_number']
     ```
     ```python
-    '9PG64ESO0IB'
+    '9EQIODGKJAM'
     ```
     Now we have all the needed information to write the next test script.
 
-1.  Exit the pyATS shell..
+1.  Exit the pyATS shell.
 
     `exit()`
 
-1.  Open the file `lab9b_script.py` in Nano editor:
-    ```shell
-    nano lab9b_script.py
-    ```
-1.  Review the content of the file `lab9b_script.py1`, note that we use the data structure learned from pyATS shell in the previous step, to extract a serial number from the output of `show inventory`:
+1.  Review the content of the file `lab9b_script.py`, note that we use the data structure learned from pyATS shell in the previous step, to extract a serial number from the output of `show inventory`:
     ```shell
     cat lab9b_script.py
     ```
@@ -1737,32 +1721,39 @@ The high-level logic of this testcase is as follows:
     ```
     What are the results of these testcases? All fails? Do you have a clue as to why? Continue for the correct answer.
 
-    ![](./Lab_Guide-images/media/image26.png)
+    ```shell
+    2026-08-31T23:41:31: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T23:41:31: %AETEST-INFO: |                               Detailed Results                               |
+    2026-08-31T23:41:31: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T23:41:31: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+    2026-08-31T23:41:31: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-08-31T23:41:31: %AETEST-INFO: .
+    2026-08-31T23:41:31: %AETEST-INFO: |-- common_setup                                                          PASSED
+    2026-08-31T23:41:31: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+    2026-08-31T23:41:31: %AETEST-INFO: `-- Inventory                                                             FAILED
+    2026-08-31T23:41:31: %AETEST-INFO:     |-- setup                                                             PASSED
+    2026-08-31T23:41:31: %AETEST-INFO:     |-- inventory[device=Device_DC1-CORE9k-001,_type_switch]              FAILED
+    2026-08-31T23:41:31: %AETEST-INFO:     `-- inventory[device=Device_DC1-NX9k001,_type_switch]                 FAILED
+    ```
 
     All the tests have failed, since we have serial numbers from a different network in our contract SNs list at the beginning of `lab9b_script.py` file.
-    ```python
-    # In our script, these are the wrong SN from different network, they need to be updated
-
-    contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
-    ```
 
 1.  The correct serial numbers can be found in the Failed logs
     ```shell
-    2026-08-13T23:18:19: %AETEST-ERROR: Failed reason: 9O5DLPHKST1 is not covered by contract
+    2026-08-13T23:18:19: %AETEST-ERROR: Failed reason: CMLUADP is not covered by contract
     ...
-    2026-08-13T23:18:19: %AETEST-ERROR: Failed reason: 92SXWW9E25F is not covered by contract
-    ...
-    2026-08-13T23:18:20: %AETEST-ERROR: Failed reason: 9MA0GRI0XDC is not covered by contract
+    2026-08-13T23:18:19: %AETEST-ERROR: Failed reason: 9EQIODGKJAM is not covered by contract
     ```
 
 1.  Open the file `lab9b_script.py` in Nano editor.
     ```shell
     nano lab9b_script.py
     ```
+
 1.  Replace the serial numbers in the list `contract_sn` with SNs from our testbed's equipment.
     ```python
     # Find and correct this line in the script
-    contract_sn = ['9AQHSSAS8AU', '9Q3YV06WJ71', '9IFUH4GPSGL']
+    contract_sn = ['CMLUADP', '9EQIODGKJAM']
     ```
 1.  When you finish, save changes to file `lab9b_script.py`. By pressing:
 
@@ -1778,8 +1769,20 @@ The high-level logic of this testcase is as follows:
     ```
     Now all the testcases should succeed:
 
-    ![](./Lab_Guide-images/media/image27.png)
-
+    ```shell
+    2026-08-31T23:44:09: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T23:44:09: %AETEST-INFO: |                               Detailed Results                               |
+    2026-08-31T23:44:09: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-08-31T23:44:09: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+    2026-08-31T23:44:09: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-08-31T23:44:09: %AETEST-INFO: .
+    2026-08-31T23:44:09: %AETEST-INFO: |-- common_setup                                                          PASSED
+    2026-08-31T23:44:09: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+    2026-08-31T23:44:09: %AETEST-INFO: `-- Inventory                                                             PASSED
+    2026-08-31T23:44:09: %AETEST-INFO:     |-- setup                                                             PASSED
+    2026-08-31T23:44:09: %AETEST-INFO:     |-- inventory[device=Device_DC1-CORE9k-001,_type_switch]              PASSED
+    2026-08-31T23:44:09: %AETEST-INFO:     `-- inventory[device=Device_DC1-NX9k001,_type_switch]                 PASSED
+    ```
 
 
 ## Lab 9c. Verifying Routing Information with Parsers and pyATS Learn
@@ -1872,7 +1875,7 @@ The high-level logic of this testcase is as follows:
     ```
     **Note:** In this case the dict path are the same, but it is not gurantee to be always the case for different type or version of devices, so you should always check.
 
-1.  Exit the pyATS shell..
+1.  Exit the pyATS shell.
 
     `exit()`
 
@@ -2059,7 +2062,7 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
         ![](./Lab_Guide-images/media/image36.png)
 
-1.  Exit the pyATS shell..
+1.  Exit the pyATS shell.
 
     `exit()`
 
@@ -2349,7 +2352,7 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
     ['9KM7154WCUD']
     ```
 
-1.  Exit the pyATS shell..
+1.  Exit the pyATS shell.
 
     `exit()`
 
@@ -2598,7 +2601,7 @@ Use `pyats` shell utility
     nx.execute('show inventory')
     ```
 
-1.  Exit the pyATS shell..
+1.  Exit the pyATS shell.
 
     `exit()`
 
