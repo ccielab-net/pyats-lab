@@ -2536,16 +2536,17 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework that runs mu
 
     # 3. Define the configuration commands
     config_commands = """
-    interface GigabitEthernet1
+    interface Loopback0
     description configured via pyATS Automation
     """
 
     def config_device(device):
-        # Connect to the device
-        device.connect(init=['cli'], log_stdout=False)
-
         # Push the configuration
-        if device.os == 'iosxe':
+
+        if device.os == 'iosxr':
+            # Connect to the device
+            device.connect(init=['cli'], log_stdout=False)
+
             try:
                 device.configure(config_commands)
                 print(f"Description applied successfully on {device.name}.")
@@ -2562,37 +2563,27 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework that runs mu
     python lab12_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
     ```shell
-    Description applied successfully on csr1000v-1.
-    Description applied successfully on cat8000v-1.
+    Description applied successfully on P3.
+    Description applied successfully on P2.
+    Description applied successfully on P1.
     ```
 
 1.  Observe the changes made to the devices.
-    1.  Connect to CSR csr1000v-1:
+    1.  Connect to P1 (P2, P3):
         ```
-        ssh cisco@192.168.1.201
+        ssh cisco@10.10.202.42
         ```
         ```
-        show int description
-        Interface                      Status         Protocol Description
-        Gi1                            up             up       configured via pyATS Automation
+        RP/0/RP0/CPU0:P1#show run interface
+
+        interface Loopback0
+        description configured via pyATS Automation
+        ipv4 address 1.0.100.1 255.255.255.255
+        !
         ```
         ```
         exit
         ```
-    1.  Connect to CSR cat8000v-1:
-        ```
-        ssh cisco@192.168.1.202
-        ```
-        ```
-        show int description
-        Interface                      Status         Protocol Description
-        Gi1                            up             up       configured via pyATS Automation
-        ```
-        ```
-        exit
-        ```
-
-
 
 ## Module 13. Mock Devices and Simulations with pyATS
 

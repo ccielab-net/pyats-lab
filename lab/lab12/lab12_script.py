@@ -12,16 +12,17 @@ testbed = load(args.testbed_file)
 
 # 3. Define the configuration commands
 config_commands = """
-interface GigabitEthernet1
+interface Loopback0
  description configured via pyATS Automation
 """
 
 def config_device(device):
-    # Connect to the device
-    device.connect(init=['cli'], log_stdout=False)
-
     # Push the configuration
-    if device.os == 'iosxe':
+
+    if device.os == 'iosxr':
+        # Connect to the device
+        device.connect(init=['cli'], log_stdout=False)
+
         try:
             device.configure(config_commands)
             print(f"Description applied successfully on {device.name}.")
