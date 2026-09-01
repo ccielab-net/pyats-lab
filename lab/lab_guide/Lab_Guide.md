@@ -2381,19 +2381,19 @@ You might also check the official documentation for the details at this site:
 
 pyATS Dq is a utility in Cisco's Genie library designed to simplify data extraction from deeply nested Python dictionaries or JSON objects. It replaces verbose, error-prone manual loops with a clean, chained query interface.
 
-## Key Capabilities
+### Key Capabilities
 
 * **Chained Operations:** Combine multiple filter operations sequentially to drill down into parsed data structure layers.
 * **Declarative Syntax:** Eliminate multi-level `for` loops and `try-except` blocks by declaring exactly what keys or values you need.
 * **Flexible Extraction:** Retrieve targeted keys, absolute values, or entire filtered sub-dictionaries from any depth automatically.
 
-## Quick Syntax Reference
+### Quick Syntax Reference
 
 * `Dq(data)`: Initializes the query engine with your dictionary structure.
 * `.contains('key_name')`: Filters the dataset down to paths including the specified key.
 * `.get_values('key_name')`: Extracts all values assigned to the target key across the structure.
 
-## Steps
+### Steps
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -2409,36 +2409,31 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
 
 1.  Input the following code into pyATS shell:
     ```python
-    nx = testbed.devices['nx-osv-1']
-    nx.connect()
+    core = testbed.devices['DC1-CORE9k-001']
+    core.connect()
     ```
 
 1.  Get the `show inventory` parsed data and use `pprint` to display the data.
     ```python
-    out = nx.parse('show inventory')
+    out = core.parse('show inventory')
 
     from pprint import pprint
     pprint(out)
     ```
     ```python
-    {'name': {'Chassis': {'description': 'Nexus9000 C9300v Chassis',
-                            'pid': 'N9K-C9300v',
-                            'serial_number': '9QYQF4KO37D',
-                            'slot': 'None'},
-                'Slot 1': {'description': 'Nexus 9000v 64 port Ethernet Module',
-                            'pid': 'N9K-X9364v',
-                            'serial_number': '9UB5A572WMV',
-                            'slot': '1'},
-                'Slot 27': {'description': 'Nexus 9000v 64 port Ethernet Module',
-                            'pid': 'N9K-vSUP',
-                            'serial_number': '9ZWUO6GBKAN',
-                            'slot': '27'}}}
+    {'slot': {'1': {'rp': {'C9KV-UADP-8P': {'descr': 'Catalyst 9000 UADP 8 Port '
+                                                    'Virtual Switch',
+                                            'name': 'Switch 1',
+                                            'pid': 'C9KV-UADP-8P',
+                                            'sn': 'CMLUADP',
+                                            'vid': 'V01'}}}}}
     ```
 
-1.  If we were to get the `Chassis` `serial_number`, normally we will do this.  
+1.  If we were to get the `sn`, normally we will do this.  
     It is tedious and you need to hardcode or know ahead of time the chain of key names to reach the desired value.
     ```python
-    out['name']['Chassis']['serial_number']
+    out['slot']['1']['rp']['C9KV-UADP-8P']['sn']
+    'CMLUADP'
     ```
 
 1.  But using Dq it can be done easier. Import `Dq` from the `genie.utils` library.  
@@ -2447,8 +2442,8 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
     ```python
     from genie.utils import Dq
 
-    Dq(out).contains('Chassis').get_values('serial_number')
-    ['9KM7154WCUD']
+    Dq(out).contains('rp').get_values('sn')
+    ['CMLUADP']
     ```
 
 1.  Exit the pyATS shell.
@@ -2459,7 +2454,7 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
 
 pyATS Pcall is a multiprocessing utility within the pyATS framework that runs multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, result collection, and tracking behind a clean interface.
 
-## Key Capabilities
+### Key Capabilities
 
 * **True Concurrency:** Executes repetitive automation tasks (like configuration pushes or state verification) across dozens of network devices at the exact same time.
 * **Simplified Multiprocessing:** Eliminates the need to write boilerplate code using Python's native `multiprocess` or `threading` libraries.
