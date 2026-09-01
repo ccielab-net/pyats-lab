@@ -26,3 +26,5 @@ terraform.rc
 # Ignore backup files
 *.bk*
 
+# Ignore py run files
+__pycache__

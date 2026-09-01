@@ -2282,8 +2282,8 @@ from genie.testbed import load
 
 def main():
     # Find the location of the script in relation to the job file
-    <test_name1> = os.path.join('<file_with_tests1.py>')
-    <test_name2> = os.path.join('<file_with_tests2.py>')
+    <test_name1> = '<file_with_tests1.py>'
+    <test_name2> = '<file_with_tests2.py>'
     testbed = load('testbed.yaml')
 
     # Execute the testscript
@@ -2323,30 +2323,19 @@ In this lab, you will use `pyats run job` to execute the tests from Task 9. A sa
     pyats run job lab10_runtestsjob.py
     ```
 
-1.  After completion of the job, check the results:
+1.  After completion of the job, run this command to start the web server service and allow any client IP to access it on the specified port to check the results:
     ```shell
-    # If you access the pyats via Remote Desktop 
-
-    pyats logs view
-    ```
-    ```http
-    # Open a browser from the pyats desktop, goto
-    http://127.0.0.1
-    ```
-    -or-  
-    ```shell
-    # If you access the pyats via SSH session
+    # This command run at foreground, so don't close Linux shell, otherwise, it will stop the local pyATS web server.
 
     pyats logs view --host 0.0.0.0 --port 8080
     ```
-    ```http
+    ```shell
     # Open a browser from you own computer, goto
+
     http://<pyATS IP>:8080
     ```
 
 1.  In the browser see the last jobs run.
-
-    Don't close Linux shell, otherwise, it will stop the local pyATS web server.
 
     Click the upper line in a list to open results of the last job run:
 
@@ -2362,34 +2351,18 @@ In this lab, you will use `pyats run job` to execute the tests from Task 9. A sa
 
     ![](./Lab_Guide-images/media/image42.png)
 
-1.  Click on the test `ping[dest_ip=10.0.0.17]`, a detailed log from the execution of this test will be shown on the right side of the window.
+1.  Click on the test `ping[dest_ip]`, a detailed log from the execution of this test will be shown on the right side of the window.
 
-1.  Click on the `PASSED` button for the test `ping[dest_ip=10.0.0.17]`, ensure test passed message is shown.
+1.  Click on the `PASSED` button for the test `ping[dest_ip]`, ensure test passed message is shown.
 
     PyATS Log Viewer Ping Test Results
 
     ![](./Lab_Guide-images/media/image43.png)
 
-    You can open detailed results of the last job, without opening the list of previous jobs, using the following command in shell:
-    ```shell
-    pyats logs view --latest
-    ```
-
-    To test this option, follow the next steps.
-
 1.  Stop running pyATS web server:
 
     `Ctrl + C`
 
-    Open the web page with the detailed results of the last job:
-    ```shell
-    pyats logs view --latest
-    ```
-    Ensure detailed results of the tests comprising the last run job would be shown right away.
-
-1. Open Linux shell again, stop running pyATS web server:
-
-    `Ctrl + C`
 
 **What you should learn from this Scenario:**
 
