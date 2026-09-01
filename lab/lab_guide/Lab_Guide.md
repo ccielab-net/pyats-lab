@@ -513,7 +513,7 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         ospf_iosxr_P1_ops.txt
         ```
 
-1.  Simulate an interface failure on `nx-osv-1`:
+1.  Simulate an interface failure on `P1`:
     1.  In `P1` terminal, disable interface `GigabitEthernet0/0/0/0` 
         ```shell
         RP/0/RP0/CPU0:P1(config)#int GigabitEthernet0/0/0/0
@@ -1027,8 +1027,8 @@ In this section, you will launch the pyATS shell, inspect the available devices,
     1.  In the second terminal, which is still in configuration mode, re-enable the interface:
         ```shell
         DC1-NX9k001(config-if)# no shut
-        nx-osv-1(config-if)# end
-        nx-osv-1# exit
+        DC1-NX9k001(config-if)# end
+        DC1-NX9k001# exit
         ```
 
 For supported parsers, goto https://developer.cisco.com/docs/genie-docs/ see the section **"Available Parsers"**)
@@ -2608,28 +2608,34 @@ Create mock device data.
     cd ~/pyats-lab/lab13
     ```
 
-1.  Have pyats `learn` and `record` everything it can on the device `nx-osv-1`, put raw interaction/recording log captured from a live network device in folder `mock`, and put the device outputs to folder `learn_all`.
+1.  Have pyats `learn` and `record` everything it can on the device `DC1-NX9k001`, put raw interaction/recording log captured from a live network device in folder `mock`, and put the device outputs to folder `learn_all`.
     ```shell
-    pyats learn all --devices P1 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
+    pyats learn all --devices DC1-NX9k001 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
     ```
     ```shell
-    Learning '['acl', 'arp', 'bgp', 'device', 'dot1x', 'eigrp', 'fdb', 'hsrp', 'igmp', 'interface', 'isis', 'lag', 'lisp', 'lldp', 'management', 'mcast', 'mld', 'msdp', 'nd', 'ntp', 'ospf', 'pim', 'platform', 'prefix_list', 'rip', 'route_policy', 'routing', 'static_routing', 'stp', 'terminal', 'utils', 'vlan', 'vrf', 'vxlan', 'config']' on devices '['nx-osv-1']'
+    Learning '['acl', 'arp', 'bgp', 'device', 'dot1x', 'eigrp', 'fdb', 'hsrp', 'igmp', 'interface', 'isis', 'lag', 'lisp', 'lldp', 'management', 'mcast', 'mld', 'msdp', 'nd', 'ntp', 'ospf', 'pim', 'platform', 'prefix_list', 'rip', 'route_policy', 'routing', 'static_routing', 'stp', 'terminal', 'utils', 'vlan', 'vrf', 'vxlan', 'config']' on devices '['DC1-NX9k001']'
     ```
 
-1.  Observe the `recorded-data` folder `mock` for device `nx-osv-1`.
+1.  Observe the `recorded-data` folder `mock` for device `DC1-NX9k001`.
     ```shell
     ls mock
-    nx-osv-1
+    DC1-NX9k001
     ```
 
-1.  Create a mock device profile using `unicon.playback.mock` from the input `recorded-data mock/nx-osv-1` and output to `mock-nx-osv-1/device.yaml`.
+1.  Create a mock device profile using `unicon.playback.mock` from the input `recorded-data mock/DC1-NX9k001` and output to `mock-DC1-NX9k001/device.yaml`.
     ```shell
-    python -m unicon.playback.mock --recorded-data mock/nx-osv-1 --output mock-nx-osv-1/device.yaml
+    python -m unicon.playback.mock --recorded-data mock/DC1-NX9k001 --output mock-DC1-NX9k001/device.yaml
+    ```
+
+1.  Observe the `DC1-NX9k001` mock device `mock-DC1-NX9k001` folder.
+    ```shell
+    ls mock-DC1-NX9k001
+    device.yaml
     ```
 
 1.  Examine the recorded data in the mock device
     ```shell
-    nano mock-nx-osv-1/device.yaml
+    nano mock-DC1-NX9k001/device.yaml
     ```
     Exit from nano
     `Ctrl + X`
@@ -2639,9 +2645,17 @@ Now the mock device is ready to use for regular `pyats` purpose.
 Use `pyats` CLI command against the mock device.
 
 1.  Use `pyats parse` command on a mock device using `--replay` flag to specify the mock device folder.  
-    Note that we specified `--device nx-osv-1` since we only have this device in the mock folder created.
+    Note that we specified `--device DC1-NX9k001` since we only have this device in the mock folder created.
     ```shell
-    pyats parse "show inventory" --device nx-osv-1 --replay mock --testbed-file ~/pyats-lab/testbed.yaml --output mock_inventory 
+    pyats parse "show inventory" --device DC1-NX9k001 --replay mock --testbed-file ~/pyats-lab/testbed.yaml --output mock-DC1-NX9k001-show_inventory
+    ```
+
+1.  Observe the mock device `mock-DC1-NX9k001` command `show platform` output.
+    ```shell
+    ls -1 mock-DC1-NX9k001-show_inventory
+    DC1-NX9k001_show-inventory_console.txt
+    DC1-NX9k001_show-inventory_parsed.txt
+    connection_DC1-NX9k001.txt
     ```
 
 Use `pyats` shell utility
@@ -2654,34 +2668,34 @@ Use `pyats` shell utility
     ```
     ```yaml
     testbed:
-        name: My Mock Testbed
+        name: My mock devices testbed
 
     devices:
-        nx-osv-1:
+        DC1-NX9k001:
             type: switch
             os: nxos
             connections:
                 console:
-                    command: mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1  --state execute
+                    command: mock_device_cli --os nxos --mock_data_dir mock-DC1-NX9k001  --state execute
                     protocol: mock
                     arguments:
-                    init_exec_commands:
+                      init_exec_commands:
                         - term length 0
                         - term width 0
-                    init_config_commands:
+                      init_config_commands:
                         - line console 0
     ```
 
 1.  Now we can use `pyats shell` on the mock device
     ```shell
-    pyats shell --devices P1 --testbed-file testbed-mock.yaml
+    pyats shell --devices DC1-NX9k001 --testbed-file testbed-mock.yaml
     ```
 
 1.  Try these commands, it responses just like a real device.
 
     ```python
     testbed.devices
-    nx = testbed.devices['nx-osv-1']
+    nx = testbed.devices['DC1-NX9k001']
     nx.connect()
     nx.execute('show inventory')
     ```
@@ -2695,7 +2709,7 @@ Simulate device console access (with limitation)
 1.  Device Simulation using the mock device data  
     **Note:** There is limitation that you can only issue the commands listed in `show ?` 
     ```shell
-    mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1 --state connect
+    mock_device_cli --os nxos --mock_data_dir mock-DC1-NX9k001 --state connect
     ```
 
     ```shell

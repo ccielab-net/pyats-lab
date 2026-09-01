@@ -1,13 +1,13 @@
 testbed:
-    name: My Fake Testbed
+    name: My mock devices testbed
 
 devices:
-    nx-osv-1:
+    DC1-NX9k001:
         type: switch
         os: nxos
         connections:
             console:
-                command: mock_device_cli --os nxos --mock_data_dir mock-nx-osv-1  --state execute
+                command: mock_device_cli --os nxos --mock_data_dir mock-DC1-NX9k001  --state execute
                 protocol: mock
                 arguments:
                   init_exec_commands:
