@@ -17,7 +17,7 @@ global log
 log = logging.getLogger(__name__)
 log.level = logging.INFO
 
-golden_routes = ['192.168.0.3/32', '192.168.0.1/32']
+golden_routes = ['1.0.100.1/32', '1.0.100.2/32', '1.0.100.3/32']
 
 
 class MyCommonSetup(aetest.CommonSetup):
@@ -36,6 +36,7 @@ class MyCommonSetup(aetest.CommonSetup):
 
         device_list = []
         for device in pyats_testbed.devices.values():
+          if device.os == 'iosxr':
             log.info(banner(
                 f"Connect to device '{device.name}'"))
             try:
@@ -44,8 +45,9 @@ class MyCommonSetup(aetest.CommonSetup):
                 self.failed(f"Failed to establish "
                             f"connection to '{device.name}'")
             device_list.append(device)
-        # Pass list of devices to testcases
-        self.parent.parameters.update(dev=device_list)
+
+            # Pass list of devices to testcases
+            self.parent.parameters.update(dev=device_list)
 
 
 class Routing(aetest.Testcase):
@@ -71,30 +73,15 @@ class Routing(aetest.Testcase):
         Verify that all device have golden_routes installed in RIB
         """
 
-        if (device.os == 'iosxe') or (device.os == 'nxos'):
+        output = device.learn('routing')
+        rib = output.info['vrf']['default']['address_family']['ipv4']['routes']
+        for route in golden_routes:
+            if route not in rib:
+                self.failed(f'{route} is not found')
+            else:
+                pass
 
-            output = device.learn('routing')
-            rib = <<replace me>>  # noqa: E999
-#            rib = output.info['vrf']['default']['address_family']['ipv4']['routes']
-            for route in golden_routes:
-                if route not in rib:
-                    self.failed(f'{route} is not found')
-                else:
-                    pass
-
-        '''
-        elif device.os == 'asa':
-            output = device.parse('show route')
-            rib = output['vrf']['default']['address_family']['ipv4']['routes']
-
-            for route in golden_routes:
-                if route not in rib:
-                    self.failed(f'{route} is not found')
-                else:
-                    pass
-        '''
-
-if __name__ == '__main__':  # pragma: no cover
+if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--testbed', dest='pyats_testbed',
                         type=load)

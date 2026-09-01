@@ -1813,67 +1813,55 @@ The high-level logic of this testcase is as follows:
 
 1.  Input the following code into pyATS shell:
     ```python
-    csr = testbed.devices['csr1000v-1']
-    nx = testbed.devices['nx-osv-1']
-    csr.connect()
-    nx.connect()
+    p1 = testbed.devices['P1']
+    p1.connect()
     ```
     pyATS uses the `learn` method to collect the set of show commands output for a feature configured on the device, to get its snapshot and store it into a structured format (Python dictionary).
     ```python
-    csr_routes = csr.learn('routing')
-    nx_routes = nx.learn('routing')
+    p1_routes = p1.learn('routing')
     ```
-    Now we can observe the structure of the parsed outputs. We are starting with the parsed output for `csr1000v-1`.
+    Now we can observe the structure of the parsed outputs. We are starting with the parsed output for `P1`.
 
 1.  Import `pprint` library in pyATS shell:
     ```python
     from pprint import pprint
     ```
 
-1.  Observe the `csr1000v-1` routes output in pyATS shell:
+1.  Observe the `P1` routes output in pyATS shell:
     ```python
-    pprint(csr_routes.info)
+    pprint(p1_routes.info)
     ```
     ```python
-    {'vrf': {'default': {'address_family': {'ipv4': {'routes': {'10.0.0.12/30': {'active': True,
-                                                                             'next_hop': {'outgoing_interface': {'GigabitEthernet2': {'outgoing_interface': 'GigabitEthernet2'}}},
-                                                                             'route': '10.0.0.12/30',
-                                                                             'source_protocol': 'connected',
-                                                                             'source_protocol_codes': 'C'},
-                                                            '10.0.0.13/32': {'active': True,
-                                                                             'next_hop': {'outgoing_interface': {'GigabitEthernet2': {'outgoing_interface': 'GigabitEthernet2'}}},
-                                                                             'route': '10.0.0.13/32',
-                                                                             'source_protocol': 'local',
-                                                                             'source_protocol_codes': 'L'},
+    {'vrf': {'default': {'address_family': {'ipv4': {'routes': {'0.0.0.0/0': {'active': True,
+                                                                              'metric': 0,
+                                                                              'next_hop': {'next_hop_list': {1: {'index': 1,
+                                                                                                                'next_hop': '10.10.202.1',
+                                                                                                                'updated': '5d23h'}}},
+                                                                              'route': '0.0.0.0/0',
+                                                                              'route_preference': 1,
+                                                                              'source_protocol': 'static',
+                                                                              'source_protocol_codes': 'S*'},
+                                                                '1.0.100.1/32': {'active': True,
+                                                                                'next_hop': {'outgoing_interface': {'Loopback0': {'outgoing_interface': 'Loopback0'}}},
+                                                                                'route': '1.0.100.1/32',
+                                                                                'source_protocol': 'local',
+                                                                                'source_protocol_codes': 'L'},
+                                                                '1.0.100.2/32': {'active': True,
+                                                                                'metric': 2,
+                                                                                'next_hop': {'next_hop_list': {1: {'index': 1,
+                                                                                                                    'next_hop': '1.100.7.2',
+                                                                                                                    'outgoing_interface': 'GigabitEthernet0/0/0/0',
+                                                                                                                    'updated': '23:22:16'}}},
+                                                                                'route': '1.0.100.2/32',
+                                                                                'route_preference': 110,
+                                                                                'source_protocol': 'ospf',
+                                                                                'source_protocol_codes': 'O'},
     ...
     ```
-    Now we understand that RIB routes for `csr1000v-1` are stored under the following path:
+    Now we understand that RIB routes for `P1` are stored under the following path:
     ```python
-    pprint(csr_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
+    pprint(p1_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
     ```
-
-1.  Observe the `nx-osv-1` routes output in pyATS shell:
-    ```python
-    pprint(nx_routes.info)
-    ```
-
-    ```python
-    {'vrf': {'default': {'address_family': {'ipv4': {'routes': {'10.0.0.10/32': {'active': True,
-                                                                             'metric': 0,
-                                                                             'next_hop': {'next_hop_list': {1: {'index': 1,
-                                                                                                                'next_hop': '10.0.0.10',
-                                                                                                                'outgoing_interface': 'Ethernet1/4',
-                                                                                                                'updated': '01:29:56'}}},
-                                                                             'route': '10.0.0.10/32',
-                                                                             'route_preference': 0,
-                                                                             'source_protocol': 'local'},
-    ```
-
-    Now we understand that RIB routes for `nx-osv-1` are stored under the following path:
-    ```python
-    pprint(nx_routes.info['vrf']['default']['address_family']['ipv4']['routes'])
-    ```
-    **Note:** In this case the dict path are the same, but it is not gurantee to be always the case for different type or version of devices, so you should always check.
 
 1.  Exit the pyATS shell.
 
@@ -1885,64 +1873,84 @@ The high-level logic of this testcase is as follows:
     ```
 
 1.  Review the content of `routes` testcase, note that we use the path to routes in RIB from the previous step to get the routing information. First we'll get a snapshot of the `routing` feature.
+    ```shell
+        @aetest.test
+        def routes(self, device):
+            """
+            Verify that all device have golden_routes installed in RIB
+            """
 
-    ![](./Lab_Guide-images/media/image28.png)
+            output = device.learn('routing')
+            rib = output.info['vrf']['default']['address_family']['ipv4']['routes']
+    ```
 
 1.  Then we compare the loopback routes stored in `golden_routes list`, with the content of `rib`.
-
-    > ![](./Lab_Guide-images/media/image29.png)
+    ```python
+    golden_routes = ['1.0.100.1/32', '1.0.100.2/32', '1.0.100.3/32']
+    ```
 
     If the loopback route is not found, then we force the test case to fail.
-
-    > ![](./Lab_Guide-images/media/image30.png)
-
-    Golden routes are /32 networks of loopback interfaces on `csr1000v-1` and `nx-osv-1`.
-
-    Loopback0 on `csr1000v-1`:
     ```shell
-    csr1000v-1#show ip interface brief
-    Interface              IP-Address      OK? Method Status                Protocol
-    GigabitEthernet1       192.168.1.201   YES NVRAM  up                    up      
-    GigabitEthernet2       10.0.0.13       YES NVRAM  up                    up      
-    GigabitEthernet3       10.0.0.17       YES NVRAM  up                    up      
-    GigabitEthernet4       unassigned      YES NVRAM  administratively down down    
-    Loopback0              192.168.0.1     YES NVRAM  up                    up      
+    for route in golden_routes:
+      if route not in rib:
+          self.failed(f'{route} is not found')
+      else:
+          pass
     ```
-    Loopback0 on `NX-OS`:
+
+    Golden routes are /32 networks of loopback interfaces on `P1`, `P2`, and `P3`.
+
+    Loopback0 on `P1`:
     ```shell
-    nx-osv-1# show ip interface brief vrf default
-    IP Interface Status for VRF "default"(1)
-    Interface            IP Address      Interface Status
-    Lo0                  192.168.0.3     protocol-up/link-up/admin-up       
-    Eth1/1               10.0.0.14       protocol-up/link-up/admin-up       
-    Eth1/2               10.0.0.18       protocol-up/link-up/admin-up       
-    Eth1/3               10.0.0.6        protocol-up/link-up/admin-up       
-    Eth1/4               10.0.0.10       protocol-up/link-up/admin-up       
+    RP/0/RP0/CPU0:P1#show ip interface brief
+    Interface                      IP-Address      Status          Protocol Vrf-Name
+    Loopback0                      1.0.100.1       Up              Up       default
+    ```
+    Loopback0 on `P2`:
+    ```shell
+    RP/0/RP0/CPU0:P2#show ip interface brief
+    Interface                      IP-Address      Status          Protocol Vrf-Name
+    Loopback0                      1.0.100.2       Up              Up       default
+    ```
+    Loopback0 on `P3`:
+    ```shell
+    RP/0/RP0/CPU0:P3#show ip interface brief
+    Interface                      IP-Address      Status          Protocol Vrf-Name
+    Loopback0                      1.0.100.3       Up              Up       default
     ```
 
-1.  Complete this test case by replacing the `<replace me>` statement with a rib variable. To accomplish this, you must paste the path to the rib routes, which was explored in the previous step:
-    ```python
-    output.info['vrf']['default']['address_family']['ipv4']['routes']
-    ```
-    ![](./Lab_Guide-images/media/image31.png)Before insertion:
-
-    After insertion:
-
-    ![](./Lab_Guide-images/media/image32.png)
-
-1. When you finish, save changes to file `lab9c_script.py`. By pressing
-    ```
-    Ctrl + O
-    File Name to Write: lab9c_script.py
-    Hit [Enter]
-    Ctrl + X
-    ```
 1. Execute the test script and check the results section:
     ```shell
     python lab9c_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
-    ![](./Lab_Guide-images/media/image33.png)
-
+    ```shell
+    2026-09-01T19:05:25: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T19:05:25: %AETEST-INFO: |                               Detailed Results                               |
+    2026-09-01T19:05:25: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T19:05:25: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+    2026-09-01T19:05:25: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-09-01T19:05:25: %AETEST-INFO: .
+    2026-09-01T19:05:25: %AETEST-INFO: |-- common_setup                                                          PASSED
+    2026-09-01T19:05:25: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+    2026-09-01T19:05:25: %AETEST-INFO: `-- Routing                                                               PASSED
+    2026-09-01T19:05:25: %AETEST-INFO:     |-- setup                                                             PASSED
+    2026-09-01T19:05:25: %AETEST-INFO:     |-- routes[device=Device_P1,_type_router]                             PASSED
+    2026-09-01T19:05:25: %AETEST-INFO:     |-- routes[device=Device_P2,_type_router]                             PASSED
+    2026-09-01T19:05:25: %AETEST-INFO:     `-- routes[device=Device_P3,_type_router]                             PASSED
+    2026-09-01T19:05:25: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T19:05:25: %AETEST-INFO: |                                   Summary                                    |
+    2026-09-01T19:05:25: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of ABORTED                                                            0 
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of BLOCKED                                                            0 
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of ERRORED                                                            0 
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of FAILED                                                             0 
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of PASSED                                                             2 
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of PASSX                                                              0 
+    2026-09-01T19:05:25: %AETEST-INFO:  Number of SKIPPED                                                            0 
+    2026-09-01T19:05:25: %AETEST-INFO:  Total Number                                                                 2 
+    2026-09-01T19:05:25: %AETEST-INFO:  Success Rate                                                            100.0% 
+    2026-09-01T19:05:25: %AETEST-INFO: --------------------------------------------------------------------------------
+    ```
 
 
 ## Lab 9d. Running Ping to Verify Reachability
