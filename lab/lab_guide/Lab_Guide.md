@@ -1955,14 +1955,14 @@ The high-level logic of this testcase is as follows:
 
 ## Lab 9d. Running Ping to Verify Reachability
 
-**Objectives:** Test reachability between `nx-osv-1` and `csr1000v-1` by using the ping command.
+**Objectives:** Test reachability between `P1` and `P2` by using the ping command.
 
 The high-level logic of this testcase is as follows:
 
 - Connect to each device in the testbed.
-- Identify the links between `nx-osv-1` and `csr1000v-1`.
+- Identify the links between `P1` and `P2`.
 - Collect the IP addresses from both ends of these links.
-- Run ping tests from `nx-osv-1` to the discovered destination IP addresses.
+- Run ping tests from `P1` to the discovered destination IP addresses.
 
 For this lab pyATS requires the knowledge of network topology in the testbed YAML file. The Testbed YAML file for this lab is named `testbed-withTopology.yaml` and has been pre-created.  
 The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the addition of the `topology` section.
@@ -1976,20 +1976,73 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
     ```yaml
     ...
     topology:
-        cat8000v-1:
-            interfaces:
-                GigabitEthernet2:
-                    ipv4: 10.0.0.5/30
-                    link: cat8000v-1-to-nx-osv-1
-                    type: ethernet
-                GigabitEthernet3:
-                    ipv4: 10.0.0.9/30
-                    link: cat8000v-1-to-nx-osv-1#1
-                    type: ethernet
-                GigabitEthernet1:
-                    ipv4: 192.168.1.202/24
-                    link: flat
-                    type: ethernet
+      P1:
+        interfaces:
+          MgmtEth0/RP0/CPU0/0:
+            ipv4: 10.10.202.42/24
+            link: mgmt
+            type: ethernet
+          GigabitEthernet0/0/0/0:
+            ipv4: 1.100.7.1/24
+            link: P1-to-P2
+            type: ethernet
+      P2:
+        interfaces:
+          MgmtEth0/RP0/CPU0/0:
+            ipv4: 10.10.202.43/24
+            link: mgmt
+            type: ethernet
+          GigabitEthernet0/0/0/0:
+            ipv4: 1.100.7.2/24
+            link: P1-to-P2
+            type: ethernet
+          GigabitEthernet0/0/0/5:
+            ipv4: 1.100.32.2/24
+            link: P2-to-P3
+            type: ethernet
+      P3:
+        interfaces:
+          MgmtEth0/RP0/CPU0/0:
+            ipv4: 10.10.202.44/24
+            link: mgmt
+            type: ethernet
+          GigabitEthernet0/0/0/4:
+            ipv4: 1.100.32.3/24
+            link: P2-to-P3
+            type: ethernet
+    ```
+
+1.  Valide testbed file.
+    ```shell
+    pyats validate testbed testbed-withTopology.yaml
+    Loading testbed file: testbed-withTopology.yaml
+    --------------------------------------------------------------------------------
+
+    Testbed Name:
+        pyATS Lab
+
+    Testbed Devices:
+    .
+    |-- DC1-CORE9k-001 [iosxe/cat9k]
+    |-- DC1-NX9k001 [nxos/n9k]
+    |-- P1 [iosxr/xrv9k]
+    |   |-- GigabitEthernet0/0/0/0 ----------> P1-to-P2
+    |   `-- MgmtEth0/RP0/CPU0/0 ----------> mgmt
+    |-- P2 [iosxr/xrv9k]
+    |   |-- GigabitEthernet0/0/0/0 ----------> P1-to-P2
+    |   |-- GigabitEthernet0/0/0/5 ----------> P2-to-P3
+    |   `-- MgmtEth0/RP0/CPU0/0 ----------> mgmt
+    `-- P3 [iosxr/xrv9k]
+        |-- GigabitEthernet0/0/0/4 ----------> P2-to-P3
+        `-- MgmtEth0/RP0/CPU0/0 ----------> mgmt
+
+    YAML Lint Messages
+    ------------------
+
+    Warning Messages
+    ----------------
+    - Device 'DC1-CORE9k-001' has no interface definitions
+    - Device 'DC1-NX9k001' has no interface definitions
     ```
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
@@ -2007,18 +2060,16 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
     ```
 1.  Input the following code into pyATS shell:
     ```python
-    csr = testbed.devices['csr1000v-1']
-    nx = testbed.devices['nx-osv-1']
+    p1 = testbed.devices['P1']
+    p2 = testbed.devices['P2']
     ```
-1.  pyATS has a `find_links(device_name)` method to find all the links between two devices in the topology. Let's find the links between `csr1000v-1` and `nx-osv-1`.
+1.  pyATS has a `find_links(device_name)` method to find all the links between two devices in the topology. Let's find the links between `P1` and `P2`.
     ```python
-    nx.find_links(csr)
+    p1.find_links(p2)
     ```
 1.  Observe the output:
     ```shell
-    {<Link object 'flat' at 0x765c9856e540>, 
-    <Link object 'csr1000v-1-to-nx-osv-1' at 0x765c9856ff50>, 
-    <Link object 'csr1000v-1-to-nx-osv-1#1' at 0x765c98db7ad0>}
+    {<Link object 'mgmt' at 0x72f1ae719820>, <Link object 'P1-to-P2' at 0x72f1ad76c380>}
     ```
 
     Before studying the code and running the next script, let's dive into the details on how information about a topology is stored in a testbed object (see the illustration that follows for a graphical representation of the explanation).
@@ -2039,7 +2090,7 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
     ![](./Lab_Guide-images/media/image35.png)
 
-    Let's check the structure depicted above using our topology. We will find all the links connected between `nx-osv-1` and `csr1000v-1`.
+    Let's check the structure depicted above using our topology. We will find all the links connected between `P1` and `P2`.
 
     **IMPORTANT**: We can get the value of an attribute for each object. For example, we can get a link to which an interface object belongs by calling a `link` attribute. We can also reference interfaces which belong to this link, by calling the `interfaces` attribute (see code below).
 
@@ -2047,16 +2098,16 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
     1.  Copy and paste the code into the pyATS shell:
         ```python
-        csr = testbed.devices['csr1000v-1']
-        nx = testbed.devices['nx-osv-1']
-        links = nx.find_links(csr)
+        p1 = testbed.devices['P1']
+        p2 = testbed.devices['P2']
+        links = p1.find_links(p2)
 
         for link in links:
-            print(f'#{link}')
+            print(f'\n# {link}')
             for link_iface in link.interfaces:
-                print(f'##{link_iface}')
-                print(f'###link_iface.ipv4 = {link_iface.ipv4}, {type(link_iface.ipv4)}')
-                print(f'###link_iface.ipv4.ip = {link_iface.ipv4.ip}, {type(link_iface.ipv4.ip)}')
+                print(f'## {link_iface}')
+                print(f'### link_iface.ipv4 = {link_iface.ipv4}, {type(link_iface.ipv4)}')
+                print(f'### link_iface.ipv4.ip = {link_iface.ipv4.ip}, {type(link_iface.ipv4.ip)}')
         ```
     1.  Hit the `Enter` key again to execute the code block.
 
@@ -2064,12 +2115,29 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
     1.  Refer to the command output:
 
-        - **#Link csr1000v-1-to-nx-osv-1**#1 - represents interfaces of all devices connected to the second link between `csr1000v-1` and `nx-osv-1`.
-        - **#Link flat** -- represents interfaces of all devices (`cat8000v-1`, `csr1000v-1`, `nx-osv-1`) connected to a management network.
-        - **#Link csr1000v-1-to-nx-osv-1** -- represents interfaces of all devices connected to the first link between `csr1000v-1` and `nx-osv-1`.
+        - **#Link P1-to-P2** - represents interfaces of all devices connected to the link between `P1` and `P2`.
+        - **#Link mgmt** -- represents interfaces of all devices (`P1`, `P2`) connected to a management network.
 
-        ![](./Lab_Guide-images/media/image36.png)
+        ```shell
+        # Link mgmt
+        ## Interface MgmtEth0/RP0/CPU0/0, type ethernet
+        ### link_iface.ipv4 = 10.10.202.42/24, <class 'ipaddress.IPv4Interface'>
+        ### link_iface.ipv4.ip = 10.10.202.42, <class 'ipaddress.IPv4Address'>
+        ## Interface MgmtEth0/RP0/CPU0/0, type ethernet
+        ### link_iface.ipv4 = 10.10.202.43/24, <class 'ipaddress.IPv4Interface'>
+        ### link_iface.ipv4.ip = 10.10.202.43, <class 'ipaddress.IPv4Address'>
+        ## Interface MgmtEth0/RP0/CPU0/0, type ethernet
+        ### link_iface.ipv4 = 10.10.202.44/24, <class 'ipaddress.IPv4Interface'>
+        ### link_iface.ipv4.ip = 10.10.202.44, <class 'ipaddress.IPv4Address'>
 
+        # Link P1-to-P2
+        ## Interface GigabitEthernet0/0/0/0, type ethernet
+        ### link_iface.ipv4 = 1.100.7.1/24, <class 'ipaddress.IPv4Interface'>
+        ### link_iface.ipv4.ip = 1.100.7.1, <class 'ipaddress.IPv4Address'>
+        ## Interface GigabitEthernet0/0/0/0, type ethernet
+        ### link_iface.ipv4 = 1.100.7.2/24, <class 'ipaddress.IPv4Interface'>
+        ### link_iface.ipv4.ip = 1.100.7.2, <class 'ipaddress.IPv4Address'>
+        ```
 1.  Exit the pyATS shell.
 
     `exit()`
@@ -2080,20 +2148,43 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
     ```
 1.  Review the content of the `PingTestcase` test case, look at the `def setup(self)` function. Code in this function follows the logic used in the previous step:
 
-    - Get all the links between `nx-osv-1` and `csr1000v-1` `nx.find_links(csr)`.
+    - Get all the links between `P1` and `P2` `p1.find_links(p2)`.
     - Get interfaces for each link `for iface in links.interfaces` and append its IPv4 address `iface.ipv4.ip` into list `dest_ips`, to use them further in `ping` commands.
 
     To exclude management IP addressing space, there is a check whether an IP address on a link is from a management address space (if dest_ip not in mgmt_net). If an IP address is from a management IP address, it's not appended to the list dest_ips.
 
     **NOTE:** Note that the IP address in the `link_iface.ipv4.ip` object is of the IPv4Address type so we can check whether it overlaps with IPv4Network without any conversion of type (hence `if dest_ip not in mgmt_net` is used).
 
+    The management network is defined at the top.
+    ```python
+    # Management network IP range
+    mgmt_net = IPv4Network('10.10.202.0/24')
+    ```
+
     The code of the `setup(self)` function is shown below:
+    ```python
+    # Find links between P1 device and P2
+    links = p1.find_links(p2)
 
-    ![](./Lab_Guide-images/media/image37.png)
+    for link in links:
+        # process each link between devices
 
-    ![](./Lab_Guide-images/media/image38.png)
+        for link_iface in link.interfaces:
+            # process each interface (side) of the
+            # link and extract IP address from it
 
-    A `ping` command for each IPv4 address of both ends of the links between `nx-osv-1` and `csr1000v-1` is executed in the function `def ping(self, dest_ip)`.
+            dest_ip = link_iface.ipv4.ip
+
+            # Check that destination IP is not from management IP range
+            if dest_ip not in mgmt_net:
+                log.info(f'{link_iface.name}:{link_iface.ipv4.ip}')
+                dest_ips.append(link_iface.ipv4.ip)
+            else:
+                log.info(f'Skipping link_iface {link_iface.name} '
+                          f'from management subnet')
+    ```
+
+    A `ping` command for each IPv4 address of both ends of the links between `P1` and `P2` is executed in the function `def ping(self, dest_ip)`.
 
     **NOTE:** Note the following:
 
@@ -2107,34 +2198,61 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
     1. To get a Device object we call the `self.parent.parameters` attribute:
         ```python
-        nx = self.parent.parameters['testbed'].devices['nx-osv-1']
+        p1 = self.parent.parameters['testbed'].devices['P1']
         ```
     The string returned by a ping operation is shown below. The field that must be extracted is marked [yellow]:
     ```shell
-    5 packets transmitted, 5 packets received, [0.00%] packet loss
+    Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/6 ms
     ```
-    To check this field, we use a regular expression, it extracts packet loss from the ping command's output. If the loss rate is less than 20% (to accommodate the potential first ping drop due to ARP resolution) then the test case should pass successfully:
+    To check this field, we use a regular expression, it extracts packet success rate from the ping command's output. If the success rate is great than or equal to 80% (to accommodate the potential first ping drop due to ARP resolution) then the test case should pass successfully:
     ```python
-    nx = self.parent.parameters['testbed'].devices['nx-osv-1']
+    p1 = self.parent.parameters['testbed'].devices['P1']
 
     try:
-        result = nx.ping(dest_ip)
-    ...
+        result = p1.ping(dest_ip)
+    except Exception as e:
+        self.failed(f'Ping from {p1.name}->{dest_ip} failed: {e}')
     else:
-        m = re.search(r"(?P<rate>\d+)\.\d+% packet loss", result)
-        loss_rate = m.group('rate')
+        match = re.search(r"Success rate is (\d+) percent", result)
+        success_rate = int(match.group(1))
 
-        if int(loss_rate) < 20:
-            self.passed(f'Ping loss rate {loss_rate}%')
+        if int(success_rate) >= 80:
+            self.passed(f'Ping success rate {success_rate}%')
         else:
-            self.failed(f'Ping loss rate {loss_rate}%')
+            self.failed(f'Ping success rate {success_rate}%')
     ```
 
 1. Execute the created test script and check the `results` section; all pings should succeed:
     ```shell
     python lab9d_script.py --testbed ~/pyats-lab/testbed-withTopology.yaml
     ```
-    ![Passed Tests Output](./Lab_Guide-images/media/image39.png)
+    ```shell
+    2026-09-01T20:57:57: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T20:57:57: %AETEST-INFO: |                               Detailed Results                               |
+    2026-09-01T20:57:57: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T20:57:57: %AETEST-INFO:  SECTIONS/TESTCASES                                                      RESULT   
+    2026-09-01T20:57:57: %AETEST-INFO: --------------------------------------------------------------------------------
+    2026-09-01T20:57:57: %AETEST-INFO: .
+    2026-09-01T20:57:57: %AETEST-INFO: |-- common_setup                                                          PASSED
+    2026-09-01T20:57:57: %AETEST-INFO: |   `-- establish_connections                                             PASSED
+    2026-09-01T20:57:57: %AETEST-INFO: `-- PingTestcase                                                          PASSED
+    2026-09-01T20:57:57: %AETEST-INFO:     |-- setup                                                             PASSED
+    2026-09-01T20:57:57: %AETEST-INFO:     |-- ping[dest_ip=1.100.7.1]                                           PASSED
+    2026-09-01T20:57:57: %AETEST-INFO:     `-- ping[dest_ip=1.100.7.2]                                           PASSED
+    2026-09-01T20:57:57: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T20:57:57: %AETEST-INFO: |                                   Summary                                    |
+    2026-09-01T20:57:57: %AETEST-INFO: +------------------------------------------------------------------------------+
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of ABORTED                                                            0 
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of BLOCKED                                                            0 
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of ERRORED                                                            0 
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of FAILED                                                             0 
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of PASSED                                                             2 
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of PASSX                                                              0 
+    2026-09-01T20:57:57: %AETEST-INFO:  Number of SKIPPED                                                            0 
+    2026-09-01T20:57:57: %AETEST-INFO:  Total Number                                                                 2 
+    2026-09-01T20:57:57: %AETEST-INFO:  Success Rate                                                            100.0% 
+    2026-09-01T20:57:57: %AETEST-INFO: --------------------------------------------------------------------------------
+    ```
 
 
 

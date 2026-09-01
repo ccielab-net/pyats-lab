@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 log.level = logging.INFO
 
 # Management network IP range
-mgmt_net = IPv4Network('192.168.1.0/24')
+mgmt_net = IPv4Network('10.10.202.0/24')
 
 
 class MyCommonSetup(aetest.CommonSetup):
@@ -41,37 +41,39 @@ class MyCommonSetup(aetest.CommonSetup):
         pyats_testbed = self.parent.parameters.get('pyats_testbed')
         self.parent.parameters['testbed'] = pyats_testbed
         for device in pyats_testbed.devices.values():
+          if device.name == 'P1' or device.name == 'P2':
             log.info(banner(
                 f"Connect to device '{device.name}'"))
             try:
-                device.connect(log_stdout=False)
+                device.connect(log_stdout=True)
+#                device.connect(log_stdout=False)
             except errors.ConnectionError:
                 self.failed(f"Failed to establish "
                             f"connection to '{device.name}'")
 
 
 class PingTestcase(aetest.Testcase):
-    """"
-    PingTestcase - find links between NX-OS device and CSR1000v
+    """
+    PingTestcase - find links between P1 device and P2
     Extract IP addresses from both ends of each link
-    Run ping command for each extracted IP address from NX-OS and CSR1000v
+    Run ping command for each extracted IP address from P1 and P2
     """
 
     @aetest.setup
     def setup(self):
         """
         Extract IP addresses from both ends of each link
-        Between NX-OS device and CSR1000v
+        Between P1 device and P2
         """
 
         # list to store all IPs from topology
         dest_ips = []
 
-        nx = self.parent.parameters['testbed'].devices['nx-osv-1']
-        csr = self.parent.parameters['testbed'].devices['csr1000v-1']
+        p1 = self.parent.parameters['testbed'].devices['P1']
+        p2 = self.parent.parameters['testbed'].devices['P2']
 
-        # Find links between NX-OS device and CSR1000v
-        links = nx.find_links(csr)
+        # Find links between P1 device and P2
+        links = p1.find_links(p2)
 
         for link in links:
             # process each link between devices
@@ -99,38 +101,31 @@ class PingTestcase(aetest.Testcase):
     @aetest.test
     def ping(self, dest_ip):
         """
-        Run ping command for each IP address (dest_ip) from NX-OS and CSR1000v
+        Run ping command for each IP address (dest_ip) from P1 and P2
         Parse collected output to generate result of test
 
-        Sending 5, 56-bytes ICMP Echos to 10.0.0.18
-        Timeout is 2 seconds, data pattern is 0xABCD
-
-        64 bytes from 10.0.0.18: icmp_seq=0 ttl=255 time=0.594 ms
-        <...>
-
-        --- 10.0.0.18 ping statistics ---
-        5 packets transmitted, 5 packets received, 0.00% packet loss
-        round-trip min/avg/max = 0.565/0.67/0.837 ms
-
+        Sending 5, 100-byte ICMP Echos to 1.100.7.2 timeout is 2 seconds:
+        !!!!!
+        Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/6 ms
         """
 
-        nx = self.parent.parameters['testbed'].devices['nx-osv-1']
+        p1 = self.parent.parameters['testbed'].devices['P1']
 
         try:
-            result = nx.ping(dest_ip)
+            result = p1.ping(dest_ip)
         except Exception as e:
-            self.failed(f'Ping from {nx.name}->{dest_ip} failed: {e}')
+            self.failed(f'Ping from {p1.name}->{dest_ip} failed: {e}')
         else:
-            m = re.search(r"(?P<rate>\d+)\.\d+% packet loss", result)
-            loss_rate = m.group('rate')
+            match = re.search(r"Success rate is (\d+) percent", result)
+            success_rate = int(match.group(1))
 
-            if int(loss_rate) < 20:
-                self.passed(f'Ping loss rate {loss_rate}%')
+            if int(success_rate) >= 80:
+                self.passed(f'Ping success rate {success_rate}%')
             else:
-                self.failed(f'Ping loss rate {loss_rate}%')
+                self.failed(f'Ping success rate {success_rate}%')
 
 
-if __name__ == '__main__':  # pragma: no cover
+if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--testbed', dest='pyats_testbed',
                         type=load)
