@@ -2889,7 +2889,7 @@ This module introduces a modern, API-driven method for collecting network data. 
 
     # Load the testbed topology file
     testbed = load("testbed.yaml")
-    device = testbed.devices["csr1000v-1"]
+    device = testbed.devices["DC1-CORE9k-001"]
 
     # Connect to the device
     device.connect()
@@ -2927,11 +2927,11 @@ This module introduces a modern, API-driven method for collecting network data. 
     ```
     Successfully retrieved interface information:
     {'ietf-interfaces:interfaces': {'interface': [{'enabled': True,
-                                                'ietf-ip:ipv4': {'address': [{'ip': '192.168.1.201',
+                                                  'ietf-ip:ipv4': {'address': [{'ip': '10.10.202.11',
                                                                                 'netmask': '255.255.255.0'}]},
-                                                'ietf-ip:ipv6': {},
-                                                'name': 'GigabitEthernet1',
-                                                'type': 'iana-if-type:ethernetCsmacd'},
+                                                  'ietf-ip:ipv6': {},
+                                                  'name': 'GigabitEthernet0/0',
+                                                  'type': 'iana-if-type:ethernetCsmacd'},
     ...
     ```
 

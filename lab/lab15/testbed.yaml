@@ -10,14 +10,14 @@ testbed:
       password: "%ENV{PYATS_AUTH_PASS}"
 
 devices:
-  csr1000v-1:
+  DC1-CORE9k-001:
     os: iosxe
-    platform: csr1000v
-    type: router
+    platform: cat9k
+    type: switch
     connections:
       rest:
         protocol: https
-        ip: 192.168.1.201
+        ip: 10.10.202.11
         port: 443
         class: rest.connector.Rest
         verify: False

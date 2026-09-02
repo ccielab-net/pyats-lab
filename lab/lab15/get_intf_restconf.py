@@ -6,7 +6,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Load the testbed topology file
 testbed = load("testbed.yaml")
-device = testbed.devices["csr1000v-1"]
+device = testbed.devices["DC1-CORE9k-001"]
 
 # Connect using the 'rest' alias defined in the testbed
 device.connect()
