@@ -2785,12 +2785,10 @@ Simulate device console access (with limitation)
     ```
     ```yaml
     interfaces:
-    - name: "GigabitEthernet1"
+    - name: "Gi0/0"
         description: "Management"
-    - name: "GigabitEthernet2"
-        description: "Connected to Core switch"
-    - name: "GigabitEthernet3"
-        description: "Server Farm Uplink"
+    - name: "Gi1/0/1"
+        description: "Connected to downstream switch"
     ```
 
 1.  Examine the python script `config_intf.py`.
@@ -2804,7 +2802,7 @@ Simulate device console access (with limitation)
 
     # 1. Load the pyATS testbed and connect to the router
     testbed = loader.load('../testbed.yaml')
-    device = testbed.devices['csr1000v-1']
+    device = testbed.devices['DC1-CORE9k-001']
     device.connect()
 
     # 2. Read the interface variables from the YAML file
@@ -2827,21 +2825,16 @@ Simulate device console access (with limitation)
 
 1.  Observe the Python script output
     ```
-    2026-08-14 18:11:09,492: %UNICON-INFO: +++ csr1000v-1 with via 'console': configure +++
     config term
     Enter configuration commands, one per line.  End with CNTL/Z.
-    csr1000v-1(config)#
-    csr1000v-1(config)#interface GigabitEthernet1
-    csr1000v-1(config-if)# description Management
-    csr1000v-1(config-if)#
-    csr1000v-1(config-if)#interface GigabitEthernet2
-    csr1000v-1(config-if)# description Connected to Core switch
-    csr1000v-1(config-if)#
-    csr1000v-1(config-if)#interface GigabitEthernet3
-    csr1000v-1(config-if)# description Server Farm Uplink
-    csr1000v-1(config-if)#
-    csr1000v-1(config-if)#end
-    csr1000v-1#
+    DC1-CORE9k-001(config)#
+    DC1-CORE9k-001(config)#interface Gi0/0
+    DC1-CORE9k-001(config-if)# description Management
+    DC1-CORE9k-001(config-if)#
+    DC1-CORE9k-001(config-if)#interface Gi1/0/1
+    DC1-CORE9k-001(config-if)# description Connected to downstream switch
+    DC1-CORE9k-001(config-if)#
+    DC1-CORE9k-001(config-if)#end
     ```
 
 ## Module 15. pyATS with RESTCONF

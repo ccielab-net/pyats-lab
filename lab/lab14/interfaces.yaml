@@ -1,7 +1,5 @@
 interfaces:
-  - name: "GigabitEthernet1"
+  - name: "Gi0/0"
     description: "Management"
-  - name: "GigabitEthernet2"
-    description: "Connected to Core switch"
-  - name: "GigabitEthernet3"
-    description: "Server Farm Uplink"
+  - name: "Gi1/0/1"
+    description: "Connected to downstream switch"

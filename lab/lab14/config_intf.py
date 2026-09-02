@@ -4,7 +4,7 @@ from pyats.topology import loader
 
 # 1. Load the pyATS testbed and connect to the router
 testbed = loader.load('../testbed.yaml')
-device = testbed.devices['csr1000v-1']
+device = testbed.devices['DC1-CORE9k-001']
 device.connect()
 
 # 2. Read the interface variables from the YAML file
