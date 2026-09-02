@@ -1,5 +1,0 @@
-# Point Alertmanager to your server in this alertmanager.yml
-receivers:
-  - name: 'pyats_webhook'
-    webhook_configs:
-      - url: 'http://<YOUR_FASTAPI_IP>:8000/webhook'

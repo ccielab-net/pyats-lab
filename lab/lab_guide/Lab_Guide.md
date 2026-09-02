@@ -990,7 +990,7 @@ In this section, you will launch the pyATS shell, inspect the available devices,
             DC1-NX9k001(config)# interface Ethernet1/1
             DC1-NX9k001(config-if)# shutdown 
             ```
-            Leave this terminal open in configuration mode so that you can restore the interface later.
+            Keep this terminal open in configuration mode so that you can restore the interface later.
 
         1.  Return to the pyATS terminal and collect the state after the failure.
 
@@ -1699,13 +1699,12 @@ The high-level logic of this testcase is as follows:
     ```
     ```python
     @aetest.test
-    def inventory(self,device):
+    def inventory(self, device):
+
         if device.os == 'iosxe':
+
             out = device.parse('show inventory')
-            if 'CSR1000V' in out['main']['chassis']:
-                chassis_sn = out['main']['chassis']['CSR1000V']['sn']
-            elif 'C8000V' in out['main']['chassis']:
-                chassis_sn = out['main']['chassis']['C8000V']['sn']
+            chassis_sn = out['slot']['1']['rp']['C9KV-UADP-8P']['sn']
 
         ...
 
@@ -2862,17 +2861,17 @@ This module introduces a modern, API-driven method for collecting network data. 
     ```
     ```yaml
     devices:
-        csr1000v-1:
-            os: iosxe
-            platform: csr1000v
-            type: router
-            connections:
-                rest:
-                    protocol: https
-                    ip: 192.168.1.201
-                    port: 443
-                    class: rest.connector.Rest
-                    verify: False
+      DC1-CORE9k-001:
+        os: iosxe
+        platform: cat9k
+        type: switch
+        connections:
+          rest:
+            protocol: https
+            ip: 10.10.202.11
+            port: 443
+            class: rest.connector.Rest
+            verify: False
     ```
 
 1.  Review the Python script `get_intf_restconf.py`.  
@@ -3030,6 +3029,31 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
         ```
         Keep this terminal open.
 
+1.  Simulate an interface failure on `P1`:
+    1.  Open another terminal, SSH to the pyats, and then SSH to `P1`.
+        ```shell
+        ssh cisco@10.10.202.42
+        ```
+
+    1.  On `P1`, disable interface `GigabitEthernet0/0/0/0`.
+        ```shell
+        RP/0/RP0/CPU0:P1#conf t
+        RP/0/RP0/CPU0:P1(config)#int gi0/0/0/0
+        RP/0/RP0/CPU0:P1(config-if)#shut
+        RP/0/RP0/CPU0:P1(config)#commit
+        RP/0/RP0/CPU0:P1(config)#exit
+        ```
+        ```shell
+        RP/0/RP0/CPU0:P1#show ip interface brief 
+
+        Interface                      IP-Address      Status          Protocol Vrf-Name
+        Loopback0                      1.0.100.1       Up              Up       default 
+        MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
+        GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
+        ```
+
+        Keep this terminal open in configuration mode so that you can check the interface is restored later.
+
 1.  In the original terminal, simulate an alert webhook by sending the following `curl` command. This payload includes the device name, interface name, alert severity, and summary text needed by the downstream pyATS automation.
     ```shell
     curl -X POST http://localhost:8000/webhook   -H "Content-Type: application/json"   -d '{
@@ -3046,7 +3070,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
             },
             "annotations": {
             "summary": "Interface GigabitEthernet0/0/0/0 is DOWN",
-            "description": "Device csr1000v-1 reports interface GigabitEthernet0/0/0/0 has changed status to down."
+            "description": "Device P1 reports interface GigabitEthernet0/0/0/0 has changed status to down."
             }
         }
         ]
@@ -3056,18 +3080,18 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
 1.  Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.
     ```shell
     INFO:     127.0.0.1:35262 - "POST /webhook HTTP/1.1" 202 Accepted
-    🚀 Launching pyATS remediation job for csr1000v-1 on GigabitEthernet2...
+    🚀 Launching pyATS remediation job for P1 on GigabitEthernet0/0/0/0...
 
     ...
 
-    2026-08-21T00:30:38: %SCRIPT-INFO: 🩺 Investigating GigabitEthernet2 on csr1000v-1...
+    2026-08-21T00:30:38: %SCRIPT-INFO: 🩺 Investigating GigabitEthernet0/0/0/0 on P1...
 
     ...
 
-    2026-08-21T00:30:39: %SCRIPT-INFO: ⚠️  Interface GigabitEthernet2 is currently down. Sending 'no shutdown'...
+    2026-08-21T00:30:39: %SCRIPT-INFO: ⚠️  Interface GigabitEthernet0/0/0/0 is currently down. Sending 'no shutdown'...
     2026-08-21T00:30:40: %SCRIPT-INFO: 🔧 Configuration applied successfully:
-    2026-08-21T00:30:40: %SCRIPT-INFO: interface GigabitEthernet2
-    2026-08-21T00:30:40: %SCRIPT-INFO: no shutdown
+    2026-08-21T00:30:40: %SCRIPT-INFO: interface GigabitEthernet0/0/0/0
+    2026-08-21T00:30:40: %SCRIPT-INFO: RP/0/RP0/CPU0:no shutdown
 
     ...
 
@@ -3090,6 +3114,15 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
 
     `Ctrl + C`
 
+1.  In the `P1` terminal, check that the interface `GigabitEthernet0/0/0/0` is successfully restored.
+    ```shell
+    RP/0/RP0/CPU0:P1#show ip interface brief
+
+    Interface                      IP-Address      Status          Protocol Vrf-Name
+    Loopback0                      1.0.100.1       Up              Up       default 
+    MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
+    GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
+    ```
 
 ## Reference
 
