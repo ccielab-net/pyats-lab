@@ -58,7 +58,9 @@ All lab tasks are performed from the pyats, which is an Ubuntu-based system.
 
 ## Network Diagram
 
-![](./Lab_Guide-images/media/image3.png)
+The relevant lab devices used throughout this lab guide are labeled in the network topology shown.
+
+![](./Lab_Guide-images/media/image4.png)
 
 ## Equipment Details
 
@@ -67,7 +69,6 @@ All lab tasks are performed from the pyats, which is an Ubuntu-based system.
 | pyats   | Username: student<br>Password: netshark@123 | 10.10.202.2 | SSH   |
 | P1     | Username: cisco<br>Password: cisco       | 10.10.202.42       | SSH             |
 | P2     | Username: cisco<br>Password: cisco       | 10.10.202.43       | SSH             |
-| P3     | Username: admin<br>Password: cisco       | 10.10.202.44       | SSH             |
 | P3     | Username: admin<br>Password: cisco       | 10.10.202.44       | SSH             |
 | DC1-NX9k001 | Username: cisco<br>Password: cisco       | 10.10.202.7       | SSH             |
 | DC1-CORE9k-001 | Username: cisco<br>Password: cisco       | 10.10.202.11       | SSH             |
