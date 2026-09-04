@@ -5,9 +5,9 @@ testbed:
       username: "%ENV{PYATS_USERNAME}"
       password: "%ENV{PYATS_PASSWORD}"
     enable:
-      password: "%ENV{PYATS_AUTH_PASS}"
+      password: "%ENV{PYATS_PASSWORD}"
     line:
-      password: "%ENV{PYATS_AUTH_PASS}"
+      password: "%ENV{PYATS_PASSWORD}"
 
 devices:
   P1:

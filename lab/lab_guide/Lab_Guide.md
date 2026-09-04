@@ -192,9 +192,9 @@ The testbed YAML file for this lab has already been created and is named `testbe
           username: "%ENV{PYATS_USERNAME}"
           password: "%ENV{PYATS_PASSWORD}"
         enable:
-          password: "%ENV{PYATS_AUTH_PASS}"
+          password: "%ENV{PYATS_PASSWORD}"
         line:
-          password: "%ENV{PYATS_AUTH_PASS}"
+          password: "%ENV{PYATS_PASSWORD}"
 
     devices:
       P1:
@@ -254,10 +254,8 @@ The testbed YAML file for this lab has already been created and is named `testbe
     ```shell
     PYATS_USERNAME=cisco
     PYATS_PASSWORD=cisco
-    PYATS_AUTH_PASS=cisco
     PYATS_USERNAME_ADMIN=admin
     PYATS_PASSWORD_ADMIN=cisco
-    PYATS_AUTH_PASS_ADMIN=cisco
     ```
 
 1.  Use the `export` command to read the `.env` file and turns all its listed variables into environment variables for your current terminal session.
@@ -267,11 +265,11 @@ The testbed YAML file for this lab has already been created and is named `testbe
     
     Check the environment variables are ready by using the `echo` command.
     ```shell
-    echo $PYATS_USERNAME $PYATS_PASSWORD $PYATS_AUTH_PASS
-    cisco cisco cisco
+    echo $PYATS_USERNAME $PYATS_PASSWORD
+    cisco cisco
 
-    echo $PYATS_USERNAME_ADMIN $PYATS_PASSWORD_ADMIN $PYATS_AUTH_PASS_ADMIN
-    admin cisco cisco
+    echo $PYATS_USERNAME_ADMIN $PYATS_PASSWORD_ADMIN
+    admin cisco
     ```
 
 ## Lab 3. Create Testbed from CSV using `pyats create testbed` utility
