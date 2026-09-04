@@ -3053,28 +3053,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
 
         Keep this terminal open in configuration mode so that you can check the interface is restored later.
 
-1.  In the original terminal, simulate an alert webhook by sending the following `curl` command. This payload includes the device name, interface name, alert severity, and summary text needed by the downstream pyATS automation.
-    ```shell
-    curl -X POST http://localhost:8000/webhook   -H "Content-Type: application/json"   -d '{
-        "status": "firing",
-        "receiver": "webhook_receiver",
-        "alerts": [
-        {
-            "status": "firing",
-            "labels": {
-            "alertname": "NetworkInterfaceDown",
-            "instance": "P1",
-            "ifName": "GigabitEthernet0/0/0/0",
-            "severity": "critical"
-            },
-            "annotations": {
-            "summary": "Interface GigabitEthernet0/0/0/0 is DOWN",
-            "description": "Device P1 reports interface GigabitEthernet0/0/0/0 has changed status to down."
-            }
-        }
-        ]
-    }'
-    ```
+1.  Next, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue. 
 
 1.  Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.
     ```shell
