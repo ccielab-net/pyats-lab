@@ -2,7 +2,7 @@ devices:
   DC1-CORE9k-001:
     connections:
       cli:
-        ip: 10.10.202.7
+        ip: 10.10.202.11
         protocol: ssh
     credentials:
       default:
@@ -16,7 +16,7 @@ devices:
   DC1-NX9k001:
     connections:
       cli:
-        ip: 10.10.202.11
+        ip: 10.10.202.7
         protocol: ssh
     credentials:
       default:

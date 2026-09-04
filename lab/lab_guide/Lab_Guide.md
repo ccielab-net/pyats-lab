@@ -161,7 +161,7 @@ In this section, you will connect to the pyats, create the Python environment, i
 
 ## Module 3. Exploring the pyATS Testbed File
 
-**Objectives:** Explore the pyATS testbed file used in this lab and understand how device inventory and connection details are defined.
+**Objective:** By the end of this module, you will be able to identify the main sections of a pyATS testbed file, explain how device connection details and credentials are represented, and load the required credentials into your terminal session without storing them in the testbed file.
 
 For pyATS to interact with a network, it must know basic information such as management interfaces, IP addresses, and the connection protocol.
 
@@ -169,20 +169,30 @@ This information is stored in a YAML-formatted testbed file.
 
 ### Steps
 
-The testbed YAML file for this lab has already been created and is named `testbed.yaml`. In this section, you will review the file structure, inspect the environment variables it relies on, and confirm how the lab devices are defined.
+The testbed YAML file for this lab has already been created and is named `testbed.yaml`. You will inspect its structure, identify the environment variables it uses for credentials, and prepare those variables for later pyATS commands.
 
-1.  Goto the directory that contains the lab files:
+1.  Change to the directory that contains the lab files:
     ```shell
-    cd ~/pyats-lab/
+    cd ~/pyats-lab
     ```
-1.  Examine the pre-created `testbed.yaml` file in the Nano editor by entering the `nano testbed.yaml` command.
-    ```
+
+    **Note to students:** Confirm that the command prompt shows `~/pyats-lab` before continuing. The remaining commands in this module assume that this is the current directory.
+
+1.  Display the pre-created `testbed.yaml` file:
+    ```shell
     cat testbed.yaml
     ```
-1.  The output of the command should contain the following:  
-    **NOTE:**  
-    Note that username and passwords to access devices are not stored in the YAML file.  
-    Also, the top level `testbed` defines the default credentials shared with all devices, except `P3` has its own credentials.
+
+    Review the output and locate these sections:
+
+    - `testbed`: names the lab and defines credentials shared by default.
+    - `devices`: lists each device and its connection information.
+    - `connections.cli`: specifies the management IP address and the `ssh` protocol.
+    - `os`, `platform`, and `type`: describe the device for pyATS and Genie.
+
+    **Note to students:** The values beginning with `%ENV{...}` are references to environment variables, not literal passwords. The top-level credentials apply to devices by default; `P3` overrides them with its own credentials.
+
+    The relevant structure should look like this:
 
     ```yaml
     testbed:
@@ -247,7 +257,7 @@ The testbed YAML file for this lab has already been created and is named `testbe
         type: switch
     ```
 
-1.  Examine the pre-created enviroment variables file `.env` for PYATS with credentials to access all devices. 
+1.  Display the pre-created `.env` file that contains the credential variables used by the testbed:
     ```shell
     cat ~/pyats-lab/.env
     ```
@@ -258,12 +268,14 @@ The testbed YAML file for this lab has already been created and is named `testbe
     PYATS_PASSWORD_ADMIN=cisco
     ```
 
-1.  Use the `export` command to read the `.env` file and turns all its listed variables into environment variables for your current terminal session.
+    **Note to students:** Treat this file as sensitive. Do not paste real passwords into the lab guide, commit them to source control, or share terminal output that contains them.
+
+1.  Import the variables from `.env` into the current terminal session:
     ```shell
     export $(cat ~/pyats-lab/.env | xargs)
     ```
-    
-    Check the environment variables are ready by using the `echo` command.
+
+    Verify that the variables are available:
     ```shell
     echo $PYATS_USERNAME $PYATS_PASSWORD
     cisco cisco
@@ -272,13 +284,17 @@ The testbed YAML file for this lab has already been created and is named `testbe
     admin cisco
     ```
 
-## Lab 3. Create Testbed from CSV using `pyats create testbed` utility
+    **Note to students:** `export` changes only the current shell session. If you open a new terminal, repeat this step before running commands that use the testbed. In a production environment, avoid echoing passwords; this output is included here only to confirm the lab setup.
 
-In practice, for many devices you would not want to create testbed manually. But you may be able to generate a list of devices in CSV format from other inventory software or excel spreadsheet. You can then convert CSV devices to pyATS testbed by doing this.
+## Lab 3. Create Testbed from CSV and NetBox
 
-### Steps
+**Objective:** By the end of this lab, you will be able to convert a CSV inventory into a pyATS testbed, validate the generated file, and use the NetBox API to generate a testbed that includes device and topology information.
 
-1.  Goto the lab folder, activate the `pyats` virtual environment and read `export` the environment variables:
+For a large inventory, creating a testbed manually is time-consuming. Inventory systems or spreadsheets can provide device data in CSV format, and NetBox can provide the same data through its API. In this lab, you will compare both approaches and identify the information each generated testbed contains.
+
+### Steps (CSV)
+
+1.  Prepare the lab environment and move to the Lab 3 directory:
     ```shell
     cd ~/pyats-lab
     source pyats/bin/activate
@@ -287,7 +303,9 @@ In practice, for many devices you would not want to create testbed manually. But
     cd ~/pyats-lab/lab3
     ```
 
-1.  Examine the `devices.csv` file.
+    **Note to students:** The `export` command makes the credential variables available to the generated testbed. Complete this step in every new terminal session before running pyATS commands.
+
+1.  Display the source inventory file and review its column headings:
     ```shell
     cat devices.csv
     ```
@@ -296,22 +314,29 @@ In practice, for many devices you would not want to create testbed manually. But
     P1,10.10.202.42,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     P2,10.10.202.43,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     P3,10.10.202.44,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME_ADMIN},%ENV{PYATS_PASSWORD_ADMIN},%ENV{PYATS_PASSWORD_ADMIN}
-    DC1-CORE9k-001,10.10.202.7,ssh,iosxe,cat9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
-    DC1-NX9k001,10.10.202.11,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+    DC1-CORE9k-001,10.10.202.11,ssh,iosxe,cat9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+    DC1-NX9k001,10.10.202.7,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     ```
 
-1. Convert from CSV devices file `devices.csv` to `testbed-fromCSV.yaml`.
+    **Note to students:** The `hostname`, `ip`, `protocol`, `os`, and `platform` columns describe the device. The credential columns contain environment-variable references, so the CSV does not need to contain literal passwords. Confirm that the two switch IP addresses match `testbed.yaml` before continuing.
+
+1.  Convert `devices.csv` into a pyATS testbed named `testbed-fromCSV.yaml`:
     ```shell
     pyats create testbed file --path=devices.csv --output=testbed-fromCSV.yaml
     ```
 
-1.  Examine the `testbed-fromCSV.yaml` file.  
-    **Note:** Note the limitation of converting from CSV is that there is no top level `testbed` section and no shared credential is generated.  
-    This is for illurastration only and we will NOT be using this `testbed-fromCSV.yaml` for the rest of the course.
+    **Note to students:** This command creates a new file in the current directory. If the file already exists, the command may overwrite it, so inspect or preserve any previous version before rerunning the command.
+
+1.  Display the generated `testbed-fromCSV.yaml` file and compare it with the CSV source:
 
     ```shell
     cat testbed-fromCSV.yaml
     ```
+
+    Check that all five devices are present and that their connection IP addresses, operating systems, and platforms match `devices.csv`.
+
+    **Note to students:** CSV conversion creates device-level credential blocks and does not create a top-level `testbed` section with shared credentials. This file is for illustration only; use `~/pyats-lab/testbed.yaml` for the remaining labs.
+
     ```shell
     """
     This 'testbed-fromCSV.yaml' is for illustration only. We will not use this for the rest of the course.
@@ -390,7 +415,7 @@ In practice, for many devices you would not want to create testbed manually. But
         type: iosxr
     ```
 
-1.  Whenever you create or modify a testbed file, it is a good idea to verify it."
+1.  Validate the generated testbed file:
     ```shell
     pyats validate testbed testbed-fromCSV.yaml
     ```
@@ -421,6 +446,107 @@ In practice, for many devices you would not want to create testbed manually. But
     - Device 'P3' has no interface definitions
     ```
 
+    **Note to students:** The device-list output confirms that the file can be loaded. The interface messages are warnings, not validation failures; this CSV contains device connection data but no interface topology.
+
+### Steps (NetBox)
+
+1.  Prepare the lab environment and move to the Lab 3 directory:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab3
+    ```
+
+    **Note to students:** Keep the NetBox token and credential variables private. Use the pre-created `.env` values for the default testbed credentials.
+
+1.  Create a NetBox API token. A NetBox instance pre-populated with sample inventory is available.
+
+    1.  Login to NetBox
+        ```shell
+        http://10.10.202.51:8000
+        Username: admin
+        Password: admin
+        ```
+        ![](./Lab_Guide-images/media/netbox-login.png)
+
+    1.  Goto API Tokens page
+        ```shell
+        Upper right corner > admin > API Tokens
+        ```
+        ![](./Lab_Guide-images/media/netbox-api_token_button.png)
+
+    1.  Add a token and select **Create**. Use the default token settings for this lab.
+        ![](./Lab_Guide-images/media/netbox-add_token.png)
+
+    1.  Copy the newly created token. The token value is shown only once, so keep it available for the next step and do not commit it to a file.
+        ![](./Lab_Guide-images/media/netbox-copy_token.png)
+
+1.  Store the NetBox connection values in temporary environment variables and generate `testbed-netbox.yaml`:
+
+    ```shell
+    export NETBOX_URL="http://10.10.202.51:8000"
+    export NETBOX_TOKEN=<paste the token here>
+
+    pyats create testbed netbox --netbox-url="$NETBOX_URL" --user-token="$NETBOX_TOKEN" --filter "site=training-lab" --def_user="%ENV{PYATS_USERNAME}" --def_pass="%ENV{PYATS_PASSWORD}" --def_enable="%ENV{PYATS_PASSWORD}" --topology --output testbed-netbox.yaml
+    ```
+
+    **Note to students:** The `--def_user`, `--def_pass`, and `--def_enable` options store environment-variable references in the generated file rather than literal credentials. The `--topology` option adds links and interface information from NetBox.
+    ```shell
+    Begin retrieving data from netbox...
+    Configuring testbed default credentials.
+    Configuring testbed default enable password.
+    Retrieving associated data for DC1-CORE9k-001...
+    Retrieving associated data for DC1-NX9k001...
+    Retrieving associated data for P1...
+    Retrieving associated data for P2...
+    Retrieving associated data for P3...
+    Testbed file generated:
+    testbed-netbox.yaml
+    ```
+1.  Validate the newly created `testbed-netbox.yaml` file:
+    ```shell
+    pyats validate testbed testbed-netbox.yaml
+    ```
+    ```shell
+    Loading testbed file: testbed-netbox.yaml
+    --------------------------------------------------------------------------------
+
+    Testbed Name:
+        testbed-netbox
+
+    Testbed Devices:
+    .
+    |-- DC1-CORE9k-001 [iosxe/iosxe]
+    |   `-- GigabitEthernet0/0
+    |-- DC1-NX9k001 [nxos/nxos]
+    |   `-- mgmt0
+    |-- P1 [iosxr/iosxr]
+    |   |-- GigabitEthernet0/0/0/0 ----------> cable_num_1
+    |   `-- MgmtEth0/RP0/CPU0/0
+    |-- P2 [iosxr/iosxr]
+    |   |-- GigabitEthernet0/0/0/0 ----------> cable_num_1
+    |   |-- GigabitEthernet0/0/0/5 ----------> cable_num_2
+    |   `-- MgmtEth0/RP0/CPU0/0
+    `-- P3 [iosxr/iosxr]
+        |-- GigabitEthernet0/0/0/4 ----------> cable_num_2
+        `-- MgmtEth0/RP0/CPU0/0
+
+    YAML Lint Messages
+    ------------------
+
+    ```
+
+    **Note to students:** Confirm that the output includes all five devices and the expected interface or link definitions. An empty warning section indicates that the generated YAML passed the validator.
+
+1.  Display the generated NetBox testbed for comparison with the CSV-generated file:
+
+    ```shell
+    cat testbed-netbox.yaml
+    ```
+
+    **Note to students:** Compare the two files. The NetBox-generated testbed should include a top-level testbed definition and topology data, while the CSV-generated file contains only the device inventory needed for connections.
 
 ## Module 4. Observing pyATS Capabilities with the CLI
 
