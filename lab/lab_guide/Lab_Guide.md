@@ -52,9 +52,11 @@ All commands used in this lab are included in the guide, so you can complete the
 
 **Objectives:** Understand the tools used in the lab and the overall lab structure.
 
-This lab includes a Cisco Modeling Labs (CML) server that hosts the simulated lab network.
+This lab includes a Cisco Modeling Labs (CML) server that hosts the simulated network.
 
-All lab tasks are performed from the pyats, which is an Ubuntu-based system.
+All lab tasks are performed on the Ubuntu-based pyATS server. You will use this server throughout the lab.
+
+Other supporting servers include the app server and the networking stack server, which hosts applications such as GitLab, NetBox, and network monitoring software. You do not need to work on these servers.
 
 ## Network Diagram
 
