@@ -111,16 +111,19 @@ Throughout the lab, you will work inside a Python virtual environment. This appr
 
 **Dependency Management**: Keeps the project self-contained and easier to reproduce by tracking package dependencies in a controlled environment.
 
-You should run pyATS scripts from this virtual environment. The prompt prefix `(pyats)` indicates that you are currently inside the `pyats` virtual environment.
+You should run pyATS scripts from this virtual environment. The prompt prefix `(pyats)` as shown below indicates that you are currently inside the `pyats` virtual environment.
+```shell
+(pyats) student@pyats:~/pyats-lab$ 
+```
 
 ### Steps
 
-In this section, you will connect to the pyats, create the Python environment, install pyATS, and confirm that the toolchain is working correctly.
+In this section, you will connect to the pyats server, create the Python environment, install pyATS, and confirm that pyATS is ready to use.
 
 1.  Connect to the pyats as user `student`
 
     ```shell
-    ssh student@<pyATS IP>  # pyats ext IP
+    ssh student@<pyATS IP>  # pyats server IP
     student@<pyATS IP>'s password: <use password in Equipment Details>
 
     student@pyats:~$ 
@@ -190,9 +193,9 @@ The testbed YAML file for this lab has already been created and is named `testbe
     - `testbed`: names the lab and defines credentials shared by default.
     - `devices`: lists each device and its connection information.
     - `connections.cli`: specifies the management IP address and the `ssh` protocol.
-    - `os`, `platform`, and `type`: describe the device for pyATS and Genie.
+    - `os`, `platform`, and `type`: describe the device for pyATS.
 
-    **Note to students:** The values beginning with `%ENV{...}` are references to environment variables, not literal passwords. The top-level credentials apply to devices by default; `P3` overrides them with its own credentials.
+    **Note to students:** The values beginning with `%ENV{...}` are references to environment variables, not literal passwords. The `testbed` section credentials apply to devices by default; except device `P3` overrides them with its own credentials.
 
     The relevant structure should look like this:
 
@@ -270,9 +273,9 @@ The testbed YAML file for this lab has already been created and is named `testbe
     PYATS_PASSWORD_ADMIN=cisco
     ```
 
-    **Note to students:** Treat this file as sensitive. Do not paste real passwords into the lab guide, commit them to source control, or share terminal output that contains them.
+    **Note to students:** Treat this `.env` file as sensitive. In practice, do not commit this file to source control repositories, or share terminal output that contains them.
 
-1.  Import the variables from `.env` into the current terminal session:
+1.  Import the variables from `.env` into the current terminal session so that you can refer to the credentials by their variable names throughout this terminal session:
     ```shell
     export $(cat ~/pyats-lab/.env | xargs)
     ```
@@ -294,7 +297,7 @@ The testbed YAML file for this lab has already been created and is named `testbe
 
 For a large inventory, creating a testbed manually is time-consuming. Inventory systems or spreadsheets can provide device data in CSV format, and NetBox can provide the same data through its API. In this lab, you will compare both approaches and identify the information each generated testbed contains.
 
-### Steps (CSV)
+### Import from CSV Steps
 
 1.  Prepare the lab environment and move to the Lab 3 directory:
     ```shell
@@ -304,8 +307,6 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
 
     cd ~/pyats-lab/lab3
     ```
-
-    **Note to students:** The `export` command makes the credential variables available to the generated testbed. Complete this step in every new terminal session before running pyATS commands.
 
 1.  Display the source inventory file and review its column headings:
     ```shell
@@ -320,7 +321,7 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
     DC1-NX9k001,10.10.202.7,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
     ```
 
-    **Note to students:** The `hostname`, `ip`, `protocol`, `os`, and `platform` columns describe the device. The credential columns contain environment-variable references, so the CSV does not need to contain literal passwords. Confirm that the two switch IP addresses match `testbed.yaml` before continuing.
+    **Note to students:** The `hostname`, `ip`, `protocol`, `os`, and `platform` columns describe the device. The credential columns contain environment-variable references, so the CSV does not need to contain literal passwords.
 
 1.  Convert `devices.csv` into a pyATS testbed named `testbed-fromCSV.yaml`:
     ```shell
@@ -328,6 +329,39 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
     ```
 
     **Note to students:** This command creates a new file in the current directory. If the file already exists, the command may overwrite it, so inspect or preserve any previous version before rerunning the command.
+
+1.  Validate the generated testbed file:
+    ```shell
+    pyats validate testbed testbed-fromCSV.yaml
+    ```
+    ```shell
+    Loading testbed file: testbed-fromCSV.yaml
+    --------------------------------------------------------------------------------
+
+    Testbed Name:
+        testbed-fromCSV
+
+    Testbed Devices:
+    .
+    |-- DC1-CORE9k-001 [iosxe/cat9k]
+    |-- DC1-NX9k001 [nxos/n9k]
+    |-- P1 [iosxr/xrv9k]
+    |-- P2 [iosxr/xrv9k]
+    `-- P3 [iosxr/xrv9k]
+
+    YAML Lint Messages
+    ------------------
+
+    Warning Messages
+    ----------------
+    - Device 'DC1-CORE9k-001' has no interface definitions
+    - Device 'DC1-NX9k001' has no interface definitions
+    - Device 'P1' has no interface definitions
+    - Device 'P2' has no interface definitions
+    - Device 'P3' has no interface definitions
+    ```
+
+    **Note to students:** The device-list output confirms that the file can be loaded. The interface messages are warnings, not validation failures; this CSV contains device connection data but no interface topology.
 
 1.  Display the generated `testbed-fromCSV.yaml` file and compare it with the CSV source:
 
@@ -417,40 +451,8 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
         type: iosxr
     ```
 
-1.  Validate the generated testbed file:
-    ```shell
-    pyats validate testbed testbed-fromCSV.yaml
-    ```
-    ```shell
-    Loading testbed file: testbed-fromCSV.yaml
-    --------------------------------------------------------------------------------
 
-    Testbed Name:
-        testbed-fromCSV
-
-    Testbed Devices:
-    .
-    |-- DC1-CORE9k-001 [iosxe/cat9k]
-    |-- DC1-NX9k001 [nxos/n9k]
-    |-- P1 [iosxr/xrv9k]
-    |-- P2 [iosxr/xrv9k]
-    `-- P3 [iosxr/xrv9k]
-
-    YAML Lint Messages
-    ------------------
-
-    Warning Messages
-    ----------------
-    - Device 'DC1-CORE9k-001' has no interface definitions
-    - Device 'DC1-NX9k001' has no interface definitions
-    - Device 'P1' has no interface definitions
-    - Device 'P2' has no interface definitions
-    - Device 'P3' has no interface definitions
-    ```
-
-    **Note to students:** The device-list output confirms that the file can be loaded. The interface messages are warnings, not validation failures; this CSV contains device connection data but no interface topology.
-
-### Steps (NetBox)
+### Import from NetBox Steps
 
 1.  Prepare the lab environment and move to the Lab 3 directory:
     ```shell
@@ -482,7 +484,7 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
     1.  Add a token and select **Create**. Use the default token settings for this lab.
         ![](./Lab_Guide-images/media/netbox-add_token.png)
 
-    1.  Copy the newly created token. The token value is shown only once, so keep it available for the next step and do not commit it to a file.
+    1.  Use your curser to select and copy the newly created token (DO NOT use the "Copy" button which includes the word "Bearer", only copy the token string eg. nbt_xxxxxx). The token value is shown only once, so keep it available for the next step and do not commit it to a file.
         ![](./Lab_Guide-images/media/netbox-copy_token.png)
 
 1.  Store the NetBox connection values in temporary environment variables and generate `testbed-netbox.yaml`:
@@ -548,7 +550,7 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
     cat testbed-netbox.yaml
     ```
 
-    **Note to students:** Compare the two files. The NetBox-generated testbed should include a top-level testbed definition and topology data, while the CSV-generated file contains only the device inventory needed for connections.
+    **Note to students:** Compare the two files generated by CSV and Netbox. The NetBox-generated testbed should include a top-level testbed definition and topology data since they are defined in Netbox, while the CSV-generated file contains only the device inventory.
 
 ## Module 4. Observing pyATS Capabilities with the CLI
 
@@ -641,16 +643,13 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         ```
 
 1.  Simulate an interface failure on `P1`:
-    1.  In `P1` terminal, disable interface `GigabitEthernet0/0/0/0` 
+    1.  SSH to `P1` terminal, disable interface `GigabitEthernet0/0/0/0` 
         ```shell
         RP/0/RP0/CPU0:P1(config)#int GigabitEthernet0/0/0/0
         RP/0/RP0/CPU0:P1(config-if)#shut
         RP/0/RP0/CPU0:P1(config-if)#commit
         ```
         Keep this terminal in the device config mode for later access.
-
-
-    1.  Return to pyATS terminal and collect outputs after failure
 
 1.  Collect device information when things are failed:
 
@@ -795,7 +794,7 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
         -           passive: False
         ```
 
-1.  Don't forget to enable the device `P1 interface.
+1.  Don't forget to enable the device `P1` interface.
 
     1.  In the other terminal still inside config mode:
         ```shell
@@ -3126,7 +3125,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
 1.  Set up the FastAPI app as the webhook listener.
     1.  Open another terminal.
         ```shell
-        ssh student@<pyATS IP>  # pyats ext IP
+        ssh student@<pyATS IP>  # pyats server IP
         ```
         ```shell
         cd ~/pyats-lab
