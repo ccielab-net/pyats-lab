@@ -406,8 +406,9 @@ Module 16. Triggering pyATS Automation from a Webhook Alert</p>
 <h1 id="get-started">Get Started</h1>
 <h2 id="module-1-exploring-the-lab-structure">Module 1. Exploring the Lab Structure</h2>
 <p><strong>Objectives:</strong> Understand the tools used in the lab and the overall lab structure.</p>
-<p>This lab includes a Cisco Modeling Labs (CML) server that hosts the simulated lab network.</p>
-<p>All lab tasks are performed from the pyats, which is an Ubuntu-based system.</p>
+<p>This lab includes a Cisco Modeling Labs (CML) server that hosts the simulated network.</p>
+<p>All lab tasks are performed on the Ubuntu-based pyATS server. You will use this server throughout the lab.</p>
+<p>Other supporting servers include the app server and the networking stack server, which hosts applications such as GitLab, NetBox, and network monitoring software. You do not need to work on these servers.</p>
 <h2 id="network-diagram">Network Diagram</h2>
 <p>The relevant lab devices used throughout this lab guide are labeled in the network topology shown.</p>
 <p><img src="./Lab_Guide-images/media/image4.png" alt=""></p>
@@ -536,27 +537,31 @@ You are currently running pyATS version: 26.6
 </li>
 </ol>
 <h2 id="module-3-exploring-the-pyats-testbed-file">Module 3. Exploring the pyATS Testbed File</h2>
-<p><strong>Objectives:</strong> Explore the pyATS testbed file used in this lab and understand how device inventory and connection details are defined.</p>
+<p><strong>Objective:</strong> By the end of this module, you will be able to identify the main sections of a pyATS testbed file, explain how device connection details and credentials are represented, and load the required credentials into your terminal session without storing them in the testbed file.</p>
 <p>For pyATS to interact with a network, it must know basic information such as management interfaces, IP addresses, and the connection protocol.</p>
 <p>This information is stored in a YAML-formatted testbed file.</p>
 <h3 id="steps-1">Steps</h3>
-<p>The testbed YAML file for this lab has already been created and is named <code>testbed.yaml</code>. In this section, you will review the file structure, inspect the environment variables it relies on, and confirm how the lab devices are defined.</p>
+<p>The testbed YAML file for this lab has already been created and is named <code>testbed.yaml</code>. You will inspect its structure, identify the environment variables it uses for credentials, and prepare those variables for later pyATS commands.</p>
 <ol>
 <li>
-<p>Goto the directory that contains the lab files:</p>
-<pre class="hljs"><code><div>cd ~/pyats-lab/
+<p>Change to the directory that contains the lab files:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
 </div></code></pre>
+<p><strong>Note to students:</strong> Confirm that the command prompt shows <code>~/pyats-lab</code> before continuing. The remaining commands in this module assume that this is the current directory.</p>
 </li>
 <li>
-<p>Examine the pre-created <code>testbed.yaml</code> file in the Nano editor by entering the <code>nano testbed.yaml</code> command.</p>
+<p>Display the pre-created <code>testbed.yaml</code> file:</p>
 <pre class="hljs"><code><div>cat testbed.yaml
 </div></code></pre>
-</li>
-<li>
-<p>The output of the command should contain the following:<br>
-<strong>NOTE:</strong><br>
-Note that username and passwords to access devices are not stored in the YAML file.<br>
-Also, the top level <code>testbed</code> defines the default credentials shared with all devices, except <code>P3</code> has its own credentials.</p>
+<p>Review the output and locate these sections:</p>
+<ul>
+<li><code>testbed</code>: names the lab and defines credentials shared by default.</li>
+<li><code>devices</code>: lists each device and its connection information.</li>
+<li><code>connections.cli</code>: specifies the management IP address and the <code>ssh</code> protocol.</li>
+<li><code>os</code>, <code>platform</code>, and <code>type</code>: describe the device for pyATS and Genie.</li>
+</ul>
+<p><strong>Note to students:</strong> The values beginning with <code>%ENV{...}</code> are references to environment variables, not literal passwords. The top-level credentials apply to devices by default; <code>P3</code> overrides them with its own credentials.</p>
+<p>The relevant structure should look like this:</p>
 <pre class="hljs"><code><div><span class="hljs-attr">testbed:</span>
   <span class="hljs-attr">name:</span> <span class="hljs-string">pyATS</span> <span class="hljs-string">Lab</span>
   <span class="hljs-attr">credentials:</span>
@@ -620,7 +625,7 @@ Also, the top level <code>testbed</code> defines the default credentials shared 
 </div></code></pre>
 </li>
 <li>
-<p>Examine the pre-created enviroment variables file <code>.env</code> for PYATS with credentials to access all devices.</p>
+<p>Display the pre-created <code>.env</code> file that contains the credential variables used by the testbed:</p>
 <pre class="hljs"><code><div>cat ~/pyats-lab/.env
 </div></code></pre>
 <pre class="hljs"><code><div>PYATS_USERNAME=cisco
@@ -628,56 +633,62 @@ PYATS_PASSWORD=cisco
 PYATS_USERNAME_ADMIN=admin
 PYATS_PASSWORD_ADMIN=cisco
 </div></code></pre>
+<p><strong>Note to students:</strong> Treat this file as sensitive. Do not paste real passwords into the lab guide, commit them to source control, or share terminal output that contains them.</p>
 </li>
 <li>
-<p>Use the <code>export</code> command to read the <code>.env</code> file and turns all its listed variables into environment variables for your current terminal session.</p>
+<p>Import the variables from <code>.env</code> into the current terminal session:</p>
 <pre class="hljs"><code><div>export $(cat ~/pyats-lab/.env | xargs)
 </div></code></pre>
-<p>Check the environment variables are ready by using the <code>echo</code> command.</p>
+<p>Verify that the variables are available:</p>
 <pre class="hljs"><code><div>echo $PYATS_USERNAME $PYATS_PASSWORD
 cisco cisco
 
 echo $PYATS_USERNAME_ADMIN $PYATS_PASSWORD_ADMIN
 admin cisco
 </div></code></pre>
+<p><strong>Note to students:</strong> <code>export</code> changes only the current shell session. If you open a new terminal, repeat this step before running commands that use the testbed. In a production environment, avoid echoing passwords; this output is included here only to confirm the lab setup.</p>
 </li>
 </ol>
-<h2 id="lab-3-create-testbed-from-csv-using-pyats-create-testbed-utility">Lab 3. Create Testbed from CSV using <code>pyats create testbed</code> utility</h2>
-<p>In practice, for many devices you would not want to create testbed manually. But you may be able to generate a list of devices in CSV format from other inventory software or excel spreadsheet. You can then convert CSV devices to pyATS testbed by doing this.</p>
-<h3 id="steps-2">Steps</h3>
+<h2 id="lab-3-create-testbed-from-csv-and-netbox">Lab 3. Create Testbed from CSV and NetBox</h2>
+<p><strong>Objective:</strong> By the end of this lab, you will be able to convert a CSV inventory into a pyATS testbed, validate the generated file, and use the NetBox API to generate a testbed that includes device and topology information.</p>
+<p>For a large inventory, creating a testbed manually is time-consuming. Inventory systems or spreadsheets can provide device data in CSV format, and NetBox can provide the same data through its API. In this lab, you will compare both approaches and identify the information each generated testbed contains.</p>
+<h3 id="steps-csv">Steps (CSV)</h3>
 <ol>
 <li>
-<p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read <code>export</code> the environment variables:</p>
+<p>Prepare the lab environment and move to the Lab 3 directory:</p>
 <pre class="hljs"><code><div>cd ~/pyats-lab
 source pyats/bin/activate
 export $(cat ~/pyats-lab/.env | xargs)
 
 cd ~/pyats-lab/lab3
 </div></code></pre>
+<p><strong>Note to students:</strong> The <code>export</code> command makes the credential variables available to the generated testbed. Complete this step in every new terminal session before running pyATS commands.</p>
 </li>
 <li>
-<p>Examine the <code>devices.csv</code> file.</p>
+<p>Display the source inventory file and review its column headings:</p>
 <pre class="hljs"><code><div>cat devices.csv
 </div></code></pre>
 <pre class="hljs"><code><div>hostname,ip,protocol,os,platform,username,password,enable_password
 P1,10.10.202.42,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
 P2,10.10.202.43,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
 P3,10.10.202.44,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME_ADMIN},%ENV{PYATS_PASSWORD_ADMIN},%ENV{PYATS_PASSWORD_ADMIN}
-DC1-CORE9k-001,10.10.202.7,ssh,iosxe,cat9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
-DC1-NX9k001,10.10.202.11,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+DC1-CORE9k-001,10.10.202.11,ssh,iosxe,cat9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
+DC1-NX9k001,10.10.202.7,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
 </div></code></pre>
+<p><strong>Note to students:</strong> The <code>hostname</code>, <code>ip</code>, <code>protocol</code>, <code>os</code>, and <code>platform</code> columns describe the device. The credential columns contain environment-variable references, so the CSV does not need to contain literal passwords. Confirm that the two switch IP addresses match <code>testbed.yaml</code> before continuing.</p>
 </li>
 <li>
-<p>Convert from CSV devices file <code>devices.csv</code> to <code>testbed-fromCSV.yaml</code>.</p>
+<p>Convert <code>devices.csv</code> into a pyATS testbed named <code>testbed-fromCSV.yaml</code>:</p>
 <pre class="hljs"><code><div>pyats create testbed file --path=devices.csv --output=testbed-fromCSV.yaml
 </div></code></pre>
+<p><strong>Note to students:</strong> This command creates a new file in the current directory. If the file already exists, the command may overwrite it, so inspect or preserve any previous version before rerunning the command.</p>
 </li>
 <li>
-<p>Examine the <code>testbed-fromCSV.yaml</code> file.<br>
-<strong>Note:</strong> Note the limitation of converting from CSV is that there is no top level <code>testbed</code> section and no shared credential is generated.<br>
-This is for illurastration only and we will NOT be using this <code>testbed-fromCSV.yaml</code> for the rest of the course.</p>
+<p>Display the generated <code>testbed-fromCSV.yaml</code> file and compare it with the CSV source:</p>
 <pre class="hljs"><code><div>cat testbed-fromCSV.yaml
 </div></code></pre>
+<p>Check that all five devices are present and that their connection IP addresses, operating systems, and platforms match <code>devices.csv</code>.</p>
+<p><strong>Note to students:</strong> CSV conversion creates device-level credential blocks and does not create a top-level <code>testbed</code> section with shared credentials. This file is for illustration only; use <code>~/pyats-lab/testbed.yaml</code> for the remaining labs.</p>
 <pre class="hljs"><code><div>&quot;&quot;&quot;
 This &#x27;testbed-fromCSV.yaml&#x27; is for illustration only. We will not use this for the rest of the course.
 &quot;&quot;&quot;
@@ -756,7 +767,7 @@ devices:
 </div></code></pre>
 </li>
 <li>
-<p>Whenever you create or modify a testbed file, it is a good idea to verify it.&quot;</p>
+<p>Validate the generated testbed file:</p>
 <pre class="hljs"><code><div>pyats validate testbed testbed-fromCSV.yaml
 </div></code></pre>
 <pre class="hljs"><code><div>Loading testbed file: testbed-fromCSV.yaml
@@ -784,6 +795,106 @@ Warning Messages
 - Device &#x27;P2&#x27; has no interface definitions
 - Device &#x27;P3&#x27; has no interface definitions
 </div></code></pre>
+<p><strong>Note to students:</strong> The device-list output confirms that the file can be loaded. The interface messages are warnings, not validation failures; this CSV contains device connection data but no interface topology.</p>
+</li>
+</ol>
+<h3 id="steps-netbox">Steps (NetBox)</h3>
+<ol>
+<li>
+<p>Prepare the lab environment and move to the Lab 3 directory:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat ~/pyats-lab/.env | xargs)
+
+cd ~/pyats-lab/lab3
+</div></code></pre>
+<p><strong>Note to students:</strong> Keep the NetBox token and credential variables private. Use the pre-created <code>.env</code> values for the default testbed credentials.</p>
+</li>
+<li>
+<p>Create a NetBox API token. A NetBox instance pre-populated with sample inventory is available.</p>
+<ol>
+<li>
+<p>Login to NetBox</p>
+<pre class="hljs"><code><div>http://10.10.202.51:8000
+Username: admin
+Password: admin
+</div></code></pre>
+<p><img src="./Lab_Guide-images/media/netbox-login.png" alt=""></p>
+</li>
+<li>
+<p>Goto API Tokens page</p>
+<pre class="hljs"><code><div>Upper right corner &gt; admin &gt; API Tokens
+</div></code></pre>
+<p><img src="./Lab_Guide-images/media/netbox-api_token_button.png" alt=""></p>
+</li>
+<li>
+<p>Add a token and select <strong>Create</strong>. Use the default token settings for this lab.
+<img src="./Lab_Guide-images/media/netbox-add_token.png" alt=""></p>
+</li>
+<li>
+<p>Copy the newly created token. The token value is shown only once, so keep it available for the next step and do not commit it to a file.
+<img src="./Lab_Guide-images/media/netbox-copy_token.png" alt=""></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Store the NetBox connection values in temporary environment variables and generate <code>testbed-netbox.yaml</code>:</p>
+<pre class="hljs"><code><div>export NETBOX_URL=&quot;http://10.10.202.51:8000&quot;
+export NETBOX_TOKEN=&lt;paste the token here&gt;
+
+pyats create testbed netbox --netbox-url=&quot;$NETBOX_URL&quot; --user-token=&quot;$NETBOX_TOKEN&quot; --filter &quot;site=training-lab&quot; --def_user=&quot;%ENV{PYATS_USERNAME}&quot; --def_pass=&quot;%ENV{PYATS_PASSWORD}&quot; --def_enable=&quot;%ENV{PYATS_PASSWORD}&quot; --topology --output testbed-netbox.yaml
+</div></code></pre>
+<p><strong>Note to students:</strong> The <code>--def_user</code>, <code>--def_pass</code>, and <code>--def_enable</code> options store environment-variable references in the generated file rather than literal credentials. The <code>--topology</code> option adds links and interface information from NetBox.</p>
+<pre class="hljs"><code><div>Begin retrieving data from netbox...
+Configuring testbed default credentials.
+Configuring testbed default enable password.
+Retrieving associated data for DC1-CORE9k-001...
+Retrieving associated data for DC1-NX9k001...
+Retrieving associated data for P1...
+Retrieving associated data for P2...
+Retrieving associated data for P3...
+Testbed file generated:
+testbed-netbox.yaml
+</div></code></pre>
+</li>
+<li>
+<p>Validate the newly created <code>testbed-netbox.yaml</code> file:</p>
+<pre class="hljs"><code><div>pyats validate testbed testbed-netbox.yaml
+</div></code></pre>
+<pre class="hljs"><code><div>Loading testbed file: testbed-netbox.yaml
+--------------------------------------------------------------------------------
+
+Testbed Name:
+    testbed-netbox
+
+Testbed Devices:
+.
+|-- DC1-CORE9k-001 [iosxe/iosxe]
+|   `-- GigabitEthernet0/0
+|-- DC1-NX9k001 [nxos/nxos]
+|   `-- mgmt0
+|-- P1 [iosxr/iosxr]
+|   |-- GigabitEthernet0/0/0/0 ----------&gt; cable_num_1
+|   `-- MgmtEth0/RP0/CPU0/0
+|-- P2 [iosxr/iosxr]
+|   |-- GigabitEthernet0/0/0/0 ----------&gt; cable_num_1
+|   |-- GigabitEthernet0/0/0/5 ----------&gt; cable_num_2
+|   `-- MgmtEth0/RP0/CPU0/0
+`-- P3 [iosxr/iosxr]
+    |-- GigabitEthernet0/0/0/4 ----------&gt; cable_num_2
+    `-- MgmtEth0/RP0/CPU0/0
+
+YAML Lint Messages
+------------------
+
+</div></code></pre>
+<p><strong>Note to students:</strong> Confirm that the output includes all five devices and the expected interface or link definitions. An empty warning section indicates that the generated YAML passed the validator.</p>
+</li>
+<li>
+<p>Display the generated NetBox testbed for comparison with the CSV-generated file:</p>
+<pre class="hljs"><code><div>cat testbed-netbox.yaml
+</div></code></pre>
+<p><strong>Note to students:</strong> Compare the two files. The NetBox-generated testbed should include a top-level testbed definition and topology data, while the CSV-generated file contains only the device inventory needed for connections.</p>
 </li>
 </ol>
 <h2 id="module-4-observing-pyats-capabilities-with-the-cli">Module 4. Observing pyATS Capabilities with the CLI</h2>
@@ -806,7 +917,7 @@ Warning Messages
 <li>Helps verify network health before and after a change.</li>
 </ul>
 <h2 id="lab-4-pyats-cli-basics">Lab 4. pyATS CLI Basics</h2>
-<h3 id="steps-3">Steps</h3>
+<h3 id="steps-2">Steps</h3>
 <p>In this lab, you will use the pyATS CLI to parse device output, learn network features, and compare operational states before and after an interface failure.</p>
 <ol>
 <li>
@@ -1074,7 +1185,7 @@ RP/0/RP0/CPU0:P1#
 <p>In this lab, you will review example Blitz trigger files, run simple and advanced reachability checks, and observe how pyATS uses loops, variables, conditions, device targeting, and parallel execution to validate expected behavior.</p>
 <h3 id="simple-ping-testcase">Simple Ping Testcase</h3>
 <p>This testcase performs a basic ping test from a device to a target IP address to verify reachability.</p>
-<h3 id="steps-4">Steps</h3>
+<h3 id="steps-3">Steps</h3>
 <ol>
 <li>
 <p>Set up the lab environment.</p>
@@ -1186,7 +1297,7 @@ This testcase performs a straightforward ping validation to a target IP address.
 <li>pyATS learn</li>
 <li>pyATS diff</li>
 </ul>
-<h3 id="steps-5">Steps</h3>
+<h3 id="steps-4">Steps</h3>
 <p>In this section, you will launch the pyATS shell, inspect the available devices, and begin interacting with the testbed object directly from Python.</p>
 <ol>
 <li>
@@ -1401,7 +1512,7 @@ diff.findDiff()
 <h2 id="module-7-using-pyats-in-python-scripts">Module 7. Using pyATS in Python Scripts</h2>
 <p><strong>Objectives:</strong> Use the knowledge gained from the previous module to write a script that collects the output of <code>show inventory</code> from each device in the testbed. The script saves the results to the file <code>inventory_outputs.txt</code> created by <code>lab7_script.py</code>.</p>
 <h2 id="lab-7-collecting-device-inventory-with-a-pyats-python-script">Lab 7. Collecting Device Inventory with a pyATS Python Script</h2>
-<h3 id="steps-6">Steps</h3>
+<h3 id="steps-5">Steps</h3>
 <p>In this lab, you will use the pyATS shell to inspect the testbed object and then build a simple Python script that connects to all devices and stores the output of <code>show inventory</code> in a file.</p>
 <ol>
 <li>
@@ -1573,7 +1684,7 @@ PID: N9K-vSUP            ,  VID:     ,  SN: 9URNEXHLYVG
 <p>Each of these sections is further divided into smaller subsections, which are Python methods of the class.</p>
 <p><strong>NOTE:</strong> A script may include one Common Setup section and one Common Cleanup section, while also containing multiple testcases.</p>
 <h2 id="lab-8-a-simple-pyats-test-script">Lab 8. A Simple pyATS Test Script</h2>
-<h3 id="steps-7">Steps</h3>
+<h3 id="steps-6">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -1685,7 +1796,7 @@ log.info(banner(<span class="hljs-string">f&quot;Connect to device &#x27;<span c
 <li>Collect the output of <code>show logging | i ERROR|WARN</code>.</li>
 <li>If the output contains any text, the device has ERROR or WARN messages and the test should fail. Otherwise, the test should pass.</li>
 </ul>
-<h3 id="steps-8">Steps</h3>
+<h3 id="steps-7">Steps</h3>
 <p>Before creating the testcase, generate an ERROR log message on <code>DC1-CORE9k-001</code> and ensure that <code>DC1-NX9k001</code> has no logging entries.</p>
 <ol>
 <li>
@@ -1927,7 +2038,7 @@ show logging | i ERROR|WARN
 <li>Parse the output of <strong>show inventory</strong> to find each device serial number (SN).</li>
 <li>Verify that each SN appears in the service contract list.</li>
 </ul>
-<h3 id="steps-9">Steps</h3>
+<h3 id="steps-8">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -2104,7 +2215,7 @@ contract_sn = [<span class="hljs-string">&#x27;CMLUADP&#x27;</span>, <span class
 <li>Learn the routing information from each device RIB.</li>
 <li>Verify that all required critical routes are present in the device RIB.</li>
 </ul>
-<h3 id="steps-10">Steps</h3>
+<h3 id="steps-9">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -2262,7 +2373,7 @@ Loopback0                      1.0.100.3       Up              Up       default
 </ul>
 <p>For this lab pyATS requires the knowledge of network topology in the testbed YAML file. The Testbed YAML file for this lab is named <code>testbed-withTopology.yaml</code> and has been pre-created.<br>
 The <code>testbed-withTopology.yaml</code> is identical to <code>testbed.yaml</code> except with the addition of the <code>topology</code> section.</p>
-<h3 id="steps-11">Steps</h3>
+<h3 id="steps-10">Steps</h3>
 <ol>
 <li>
 <p>Examine the <code>topology</code> section of <code>testbed-withTopology.yaml</code> file.</p>
@@ -2580,7 +2691,7 @@ links = p1.find_links(p2)
 <p>Schematically, the process of <code>pyats run job</code> can be shown as follows:</p>
 <p><img src="./Lab_Guide-images/media/image40.png" alt="PyATS Run Job Process"></p>
 <h2 id="lab-10-running-a-pyats-job">Lab 10. Running a pyATS Job</h2>
-<h3 id="steps-12">Steps</h3>
+<h3 id="steps-11">Steps</h3>
 <p>In this lab, you will use <code>pyats run job</code> to execute the tests from Task 9. A sample job file, <code>lab10_runtestsjob.py</code>, has already been prepared for you.</p>
 <ol>
 <li>
@@ -2658,7 +2769,7 @@ http://&lt;pyATS IP&gt;:8080
 <li><code>.contains('key_name')</code>: Filters the dataset down to paths including the specified key.</li>
 <li><code>.get_values('key_name')</code>: Extracts all values assigned to the target key across the structure.</li>
 </ul>
-<h3 id="steps-13">Steps</h3>
+<h3 id="steps-12">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -2723,7 +2834,7 @@ Dq(out).contains(<span class="hljs-string">&#x27;rp&#x27;</span>).get_values(<sp
 <li><strong>Simplified Multiprocessing:</strong> Eliminates the need to write boilerplate code using Python's native <code>multiprocess</code> or <code>threading</code> libraries.</li>
 <li><strong>Aggregated Results:</strong> Automatically collects, organizes, and returns the execution outputs from all parallel workers back to the main script.</li>
 </ul>
-<h3 id="steps-14">Steps</h3>
+<h3 id="steps-13">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -2767,7 +2878,7 @@ pcall(run_command, device=devices, _max_workers=<span class="hljs-number">2</spa
 <li><strong>Error Handling</strong>: Capture and diagnose command failures using <code>SubCommandFailure</code>.</li>
 </ul>
 <h2 id="lab-12-configuring-devices-with-pyats">Lab 12. Configuring Devices with pyATS</h2>
-<h3 id="steps-15">Steps</h3>
+<h3 id="steps-14">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -3006,7 +3117,7 @@ A human-readable data file containing the structured inputs for the configuratio
 The Python execution script that ties everything together. It initializes the pyATS testbed mapping, loads the YAML data, passes it to the Jinja2 template engine, and deploys the rendered configuration to the target device.</p>
 </li>
 </ul>
-<h3 id="steps-16">Steps</h3>
+<h3 id="steps-15">Steps</h3>
 <ol>
 <li>
 <p>Goto the lab folder, activate the <code>pyats</code> virtual environment and read the environment variables:</p>
@@ -3096,7 +3207,7 @@ DC1-CORE9k-001(config-if)#end
 <p><strong>Objectives:</strong> In this lab, you will use pyATS with a RESTCONF connection to retrieve structured interface information from a Cisco device, review the IETF interfaces YANG model data, and learn how to query operational state from a network device using an API-based approach.</p>
 <p>This module introduces a modern, API-driven method for collecting network data. Instead of using CLI-only commands, pyATS can connect to a device through the RESTCONF interface and fetch structured JSON data representing interfaces, IP addresses, and other attributes. This approach is especially useful when you want to automate data collection in a format that is easier to parse and integrate into scripts.</p>
 <h2 id="lab-15-retrieve-device-interface-information-with-pyats-and-restconf">Lab 15. Retrieve Device Interface Information with pyATS and RESTCONF</h2>
-<h3 id="steps-17">Steps</h3>
+<h3 id="steps-16">Steps</h3>
 <ol>
 <li>
 <p>Go to the lab folder, activate the <code>pyats</code> virtual environment, and export the environment variables:</p>
@@ -3201,7 +3312,7 @@ The output returns a structured JSON response containing interface information s
 </div></code></pre>
 <h2 id="lab-16-trigger-a-pyats-job-from-an-alert-webhook-and-remediate-a-down-interface">Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface</h2>
 <p>In this lab, we do not have a full monitoring system, so we will simulate the alert source by sending a webhook with <code>curl</code>. This allows us to demonstrate how an alert payload can trigger automated remediation without requiring a production monitoring stack.</p>
-<h3 id="steps-18">Steps</h3>
+<h3 id="steps-17">Steps</h3>
 <ol>
 <li>
 <p>Go to the lab folder, activate the <code>pyats</code> virtual environment, and export the environment variables:</p>
@@ -3302,27 +3413,7 @@ GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default
 </ol>
 </li>
 <li>
-<p>In the original terminal, simulate an alert webhook by sending the following <code>curl</code> command. This payload includes the device name, interface name, alert severity, and summary text needed by the downstream pyATS automation.</p>
-<pre class="hljs"><code><div>curl -X POST http://localhost:8000/webhook   -H &quot;Content-Type: application/json&quot;   -d &#x27;{
-    &quot;status&quot;: &quot;firing&quot;,
-    &quot;receiver&quot;: &quot;webhook_receiver&quot;,
-    &quot;alerts&quot;: [
-    {
-        &quot;status&quot;: &quot;firing&quot;,
-        &quot;labels&quot;: {
-        &quot;alertname&quot;: &quot;NetworkInterfaceDown&quot;,
-        &quot;instance&quot;: &quot;P1&quot;,
-        &quot;ifName&quot;: &quot;GigabitEthernet0/0/0/0&quot;,
-        &quot;severity&quot;: &quot;critical&quot;
-        },
-        &quot;annotations&quot;: {
-        &quot;summary&quot;: &quot;Interface GigabitEthernet0/0/0/0 is DOWN&quot;,
-        &quot;description&quot;: &quot;Device P1 reports interface GigabitEthernet0/0/0/0 has changed status to down.&quot;
-        }
-    }
-    ]
-}&#x27;
-</div></code></pre>
+<p>Next, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue.</p>
 </li>
 <li>
 <p>Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.</p>
