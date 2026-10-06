@@ -162,6 +162,11 @@ In this section, you will connect to the pyats server, create the Python environ
     You are currently running pyATS version: 26.6
     ```
 
+1.  To avoid SSH connection issue due to changed RSA key, remove all SSH known hosts.
+    ```shell
+    rm ~/.ssh/known_hosts
+    ```
+
 1.  Hereafter, we will omit the prompt `(pyats) student@pyats:~/pyats-lab$` in the Steps.
 
 ## Module 3. Exploring the pyATS Testbed File
@@ -996,11 +1001,42 @@ In this section, you will launch the pyATS shell, inspect the available devices,
     cat = testbed.devices['DC1-CORE9k-001']
     ```
 
-1. Connect to the devices from the pyATS shell:
+1.  Connect to the devices from the pyATS shell:
     ```
     nx.connect()
     cat.connect()
     ```
+
+1.  If you encountered this error.
+    ```shell
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    @    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+    Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+    It is also possible that a host key has just been changed.
+    The fingerprint for the RSA key sent by the remote host is
+    SHA256:+a0rsvb0zU+m8JgyRyNy5d9XflPXqhlKoamawnZsagw.
+    Please contact your system administrator.
+    Add correct host key in /home/student/.ssh/known_hosts to get rid of this message.
+    Offending RSA key in /home/student/.ssh/known_hosts:24
+      remove with:
+      ssh-keygen -f '/home/student/.ssh/known_hosts' -R '10.10.202.11'
+    Host key for 10.10.202.11 has changed and you have requested strict checking.
+    Host key verification failed.
+    ```
+
+    1.  Exit the pyATS shell
+        ```shell
+        exit()
+        ```
+
+    1.  Clear the old key as suggested in the error message.
+        ```shell
+        ssh-keygen -f '/home/student/.ssh/known_hosts' -R '10.10.202.11'
+        ```
+
+    1.  Restart from Step 2.
 
 1.  Collect raw output from the devices.
 
@@ -3123,7 +3159,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
     ```
 
 1.  Set up the FastAPI app as the webhook listener.
-    1.  Open another terminal.
+    1.  Open a second terminal.
         ```shell
         ssh student@<pyATS IP>  # pyats server IP
         ```
@@ -3156,7 +3192,7 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
         Keep this terminal open.
 
 1.  Simulate an interface failure on `P1`:
-    1.  Open another terminal, SSH to the pyats, and then SSH to `P1`.
+    1.  Open a third terminal, SSH to the pyats, and then SSH to `P1`.
         ```shell
         ssh cisco@10.10.202.42
         ```
@@ -3175,15 +3211,63 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
         Interface                      IP-Address      Status          Protocol Vrf-Name
         Loopback0                      1.0.100.1       Up              Up       default 
         MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
-        GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
+        GigabitEthernet0/0/0/0         1.100.7.1       Shutdown        Down     default 
         ```
 
         Keep this terminal open in configuration mode so that you can check the interface is restored later.
 
-1.  Next, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue. 
+1.  Goto the FastAPI webhook terminal, within a few minutes, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue. 
+
+    Note:
+
+    1.  If you waited over 5 minutes with nothing happened in the FastAPI app terminal, the alert system maybe having an issue. You can manually simulate to send a webhook call to the FastAPI webhook listener.
+        ```shell
+        Starting Webhook Server...
+        INFO:     Will watch for changes in these directories: ['/home/student/pyats-lab/lab16']
+        INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+        INFO:     Started reloader process [99458] using WatchFiles
+        INFO:     Started server process [99460]
+        INFO:     Waiting for application startup.
+        INFO:     Application startup complete.
+
+        [Nothing happening over 5 minutes]
+        ```
+
+    1.  From your own computer, send this simulated webhook call to FastAPI webhook listener.
+        ```shell
+        curl -X POST http://10.10.202.2:8000/webhook   -H "Content-Type: application/json"   -d '{
+            "status": "firing",
+            "receiver": "webhook_receiver",
+            "alerts": [
+            {
+                "status": "firing",
+                "labels": {
+                "alertname": "NetworkInterfaceDown",
+                "instance": "P1",
+                "ifName": "GigabitEthernet0/0/0/0",
+                "severity": "critical"
+                },
+                "annotations": {
+                "summary": "Interface GigabitEthernet0/0/0/0 is DOWN",
+                "description": "Device P1 reports interface GigabitEthernet0/0/0/0 has changed status to down."
+                }
+            }
+            ]
+        }'
+        ```
 
 1.  Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.
     ```shell
+    Starting Webhook Server...
+    INFO:     Will watch for changes in these directories: ['/home/student/pyats-lab/lab16']
+    INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+    INFO:     Started reloader process [99458] using WatchFiles
+    INFO:     Started server process [99460]
+    INFO:     Waiting for application startup.
+    INFO:     Application startup complete.
+
+
+
     INFO:     127.0.0.1:35262 - "POST /webhook HTTP/1.1" 202 Accepted
     🚀 Launching pyATS remediation job for P1 on GigabitEthernet0/0/0/0...
 
@@ -3228,6 +3312,8 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
     MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
     GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
     ```
+
+1.  PyATS have successfully remediated the interface issue.
 
 ## Reference
 
