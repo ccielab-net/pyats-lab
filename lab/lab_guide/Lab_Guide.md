@@ -32,6 +32,7 @@ Module 13. Mock Devices and Simulations with pyATS
 Module 14. Integrating with Jinja2 Templates  
 Module 15. pyATS with RESTCONF  
 Module 16. Triggering pyATS Automation from a Webhook Alert  
+Module 17. Integrating pyATS with a GitLab CI/CD Pipeline  
 
 # Pre-requisites
 
