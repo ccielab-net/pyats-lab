@@ -2034,7 +2034,7 @@ The high-level logic of this testcase is as follows:
 
 1.  Examine the file `lab9c_script.py`.
     ```shell
-    nano lab9c_script.py
+    cat lab9c_script.py
     ```
 
 1.  Review the content of `routes` testcase, note that we use the path to routes in RIB from the previous step to get the routing information. First we'll get a snapshot of the `routing` feature.
