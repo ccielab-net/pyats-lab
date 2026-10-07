@@ -277,9 +277,9 @@ The testbed YAML file for this lab has already been created and is named `testbe
     ```
     ```shell
     PYATS_USERNAME=cisco
-    PYATS_PASSWORD=cisco
+    PYATS_PASSWORD=cisco123
     PYATS_USERNAME_ADMIN=admin
-    PYATS_PASSWORD_ADMIN=cisco
+    PYATS_PASSWORD_ADMIN=cisco123
     ```
 
     **Note to students:** Treat this `.env` file as sensitive. In practice, do not commit this file to source control repositories, or share terminal output that contains them.
@@ -292,10 +292,10 @@ The testbed YAML file for this lab has already been created and is named `testbe
     Verify that the variables are available:
     ```shell
     echo $PYATS_USERNAME $PYATS_PASSWORD
-    cisco cisco
+    cisco cisco123
 
     echo $PYATS_USERNAME_ADMIN $PYATS_PASSWORD_ADMIN
-    admin cisco
+    admin cisco123
     ```
 
     **Note to students:** `export` changes only the current shell session. If you open a new terminal, repeat this step before running commands that use the testbed. In a production environment, avoid echoing passwords; this output is included here only to confirm the lab setup.
