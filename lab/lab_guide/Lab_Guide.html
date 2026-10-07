@@ -459,6 +459,18 @@ Module 16. Triggering pyATS Automation from a Webhook Alert</p>
 <td>10.10.202.11</td>
 <td>SSH</td>
 </tr>
+<tr>
+<td>NetBox</td>
+<td>Username: admin<br>Password: admin</td>
+<td>10.10.202.51:8000</td>
+<td>HTTP</td>
+</tr>
+<tr>
+<td>Gitlab</td>
+<td>Username: student<br>Password: secret@123</td>
+<td>10.10.202.51</td>
+<td>HTTP</td>
+</tr>
 </tbody>
 </table>
 <h2 id="files-and-folders-used-in-the-lab">Files and Folders used in the lab</h2>
@@ -489,13 +501,15 @@ Module 16. Triggering pyATS Automation from a Webhook Alert</p>
 <p>Throughout the lab, you will work inside a Python virtual environment. This approach provides several advantages over installing packages globally:</p>
 <p><strong>Project Isolation</strong>: Prevents Python packages from being installed system-wide and potentially affecting other tools or projects.</p>
 <p><strong>Dependency Management</strong>: Keeps the project self-contained and easier to reproduce by tracking package dependencies in a controlled environment.</p>
-<p>You should run pyATS scripts from this virtual environment. The prompt prefix <code>(pyats)</code> indicates that you are currently inside the <code>pyats</code> virtual environment.</p>
+<p>You should run pyATS scripts from this virtual environment. The prompt prefix <code>(pyats)</code> as shown below indicates that you are currently inside the <code>pyats</code> virtual environment.</p>
+<pre class="hljs"><code><div>(pyats) student@pyats:~/pyats-lab$ 
+</div></code></pre>
 <h3 id="steps">Steps</h3>
-<p>In this section, you will connect to the pyats, create the Python environment, install pyATS, and confirm that the toolchain is working correctly.</p>
+<p>In this section, you will connect to the pyats server, create the Python environment, install pyATS, and confirm that pyATS is ready to use.</p>
 <ol>
 <li>
 <p>Connect to the pyats as user <code>student</code></p>
-<pre class="hljs"><code><div>ssh student@&lt;pyATS IP&gt;  # pyats ext IP
+<pre class="hljs"><code><div>ssh student@&lt;pyATS IP&gt;  # pyats server IP
 student@&lt;pyATS IP&gt;&#x27;s password: &lt;use password in Equipment Details&gt;
 
 student@pyats:~$ 
@@ -533,6 +547,11 @@ You are currently running pyATS version: 26.6
 </div></code></pre>
 </li>
 <li>
+<p>To avoid SSH connection issue due to changed RSA key, remove all SSH known hosts.</p>
+<pre class="hljs"><code><div>rm ~/.ssh/known_hosts
+</div></code></pre>
+</li>
+<li>
 <p>Hereafter, we will omit the prompt <code>(pyats) student@pyats:~/pyats-lab$</code> in the Steps.</p>
 </li>
 </ol>
@@ -558,9 +577,9 @@ You are currently running pyATS version: 26.6
 <li><code>testbed</code>: names the lab and defines credentials shared by default.</li>
 <li><code>devices</code>: lists each device and its connection information.</li>
 <li><code>connections.cli</code>: specifies the management IP address and the <code>ssh</code> protocol.</li>
-<li><code>os</code>, <code>platform</code>, and <code>type</code>: describe the device for pyATS and Genie.</li>
+<li><code>os</code>, <code>platform</code>, and <code>type</code>: describe the device for pyATS.</li>
 </ul>
-<p><strong>Note to students:</strong> The values beginning with <code>%ENV{...}</code> are references to environment variables, not literal passwords. The top-level credentials apply to devices by default; <code>P3</code> overrides them with its own credentials.</p>
+<p><strong>Note to students:</strong> The values beginning with <code>%ENV{...}</code> are references to environment variables, not literal passwords. The <code>testbed</code> section credentials apply to devices by default; except device <code>P3</code> overrides them with its own credentials.</p>
 <p>The relevant structure should look like this:</p>
 <pre class="hljs"><code><div><span class="hljs-attr">testbed:</span>
   <span class="hljs-attr">name:</span> <span class="hljs-string">pyATS</span> <span class="hljs-string">Lab</span>
@@ -633,10 +652,10 @@ PYATS_PASSWORD=cisco
 PYATS_USERNAME_ADMIN=admin
 PYATS_PASSWORD_ADMIN=cisco
 </div></code></pre>
-<p><strong>Note to students:</strong> Treat this file as sensitive. Do not paste real passwords into the lab guide, commit them to source control, or share terminal output that contains them.</p>
+<p><strong>Note to students:</strong> Treat this <code>.env</code> file as sensitive. In practice, do not commit this file to source control repositories, or share terminal output that contains them.</p>
 </li>
 <li>
-<p>Import the variables from <code>.env</code> into the current terminal session:</p>
+<p>Import the variables from <code>.env</code> into the current terminal session so that you can refer to the credentials by their variable names throughout this terminal session:</p>
 <pre class="hljs"><code><div>export $(cat ~/pyats-lab/.env | xargs)
 </div></code></pre>
 <p>Verify that the variables are available:</p>
@@ -652,7 +671,7 @@ admin cisco
 <h2 id="lab-3-create-testbed-from-csv-and-netbox">Lab 3. Create Testbed from CSV and NetBox</h2>
 <p><strong>Objective:</strong> By the end of this lab, you will be able to convert a CSV inventory into a pyATS testbed, validate the generated file, and use the NetBox API to generate a testbed that includes device and topology information.</p>
 <p>For a large inventory, creating a testbed manually is time-consuming. Inventory systems or spreadsheets can provide device data in CSV format, and NetBox can provide the same data through its API. In this lab, you will compare both approaches and identify the information each generated testbed contains.</p>
-<h3 id="steps-csv">Steps (CSV)</h3>
+<h3 id="import-from-csv-steps">Import from CSV Steps</h3>
 <ol>
 <li>
 <p>Prepare the lab environment and move to the Lab 3 directory:</p>
@@ -662,7 +681,6 @@ export $(cat ~/pyats-lab/.env | xargs)
 
 cd ~/pyats-lab/lab3
 </div></code></pre>
-<p><strong>Note to students:</strong> The <code>export</code> command makes the credential variables available to the generated testbed. Complete this step in every new terminal session before running pyATS commands.</p>
 </li>
 <li>
 <p>Display the source inventory file and review its column headings:</p>
@@ -675,13 +693,44 @@ P3,10.10.202.44,ssh,iosxr,xrv9k,%ENV{PYATS_USERNAME_ADMIN},%ENV{PYATS_PASSWORD_A
 DC1-CORE9k-001,10.10.202.11,ssh,iosxe,cat9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
 DC1-NX9k001,10.10.202.7,ssh,nxos,n9k,%ENV{PYATS_USERNAME},%ENV{PYATS_PASSWORD},%ENV{PYATS_PASSWORD}
 </div></code></pre>
-<p><strong>Note to students:</strong> The <code>hostname</code>, <code>ip</code>, <code>protocol</code>, <code>os</code>, and <code>platform</code> columns describe the device. The credential columns contain environment-variable references, so the CSV does not need to contain literal passwords. Confirm that the two switch IP addresses match <code>testbed.yaml</code> before continuing.</p>
+<p><strong>Note to students:</strong> The <code>hostname</code>, <code>ip</code>, <code>protocol</code>, <code>os</code>, and <code>platform</code> columns describe the device. The credential columns contain environment-variable references, so the CSV does not need to contain literal passwords.</p>
 </li>
 <li>
 <p>Convert <code>devices.csv</code> into a pyATS testbed named <code>testbed-fromCSV.yaml</code>:</p>
 <pre class="hljs"><code><div>pyats create testbed file --path=devices.csv --output=testbed-fromCSV.yaml
 </div></code></pre>
 <p><strong>Note to students:</strong> This command creates a new file in the current directory. If the file already exists, the command may overwrite it, so inspect or preserve any previous version before rerunning the command.</p>
+</li>
+<li>
+<p>Validate the generated testbed file:</p>
+<pre class="hljs"><code><div>pyats validate testbed testbed-fromCSV.yaml
+</div></code></pre>
+<pre class="hljs"><code><div>Loading testbed file: testbed-fromCSV.yaml
+--------------------------------------------------------------------------------
+
+Testbed Name:
+    testbed-fromCSV
+
+Testbed Devices:
+.
+|-- DC1-CORE9k-001 [iosxe/cat9k]
+|-- DC1-NX9k001 [nxos/n9k]
+|-- P1 [iosxr/xrv9k]
+|-- P2 [iosxr/xrv9k]
+`-- P3 [iosxr/xrv9k]
+
+YAML Lint Messages
+------------------
+
+Warning Messages
+----------------
+- Device &#x27;DC1-CORE9k-001&#x27; has no interface definitions
+- Device &#x27;DC1-NX9k001&#x27; has no interface definitions
+- Device &#x27;P1&#x27; has no interface definitions
+- Device &#x27;P2&#x27; has no interface definitions
+- Device &#x27;P3&#x27; has no interface definitions
+</div></code></pre>
+<p><strong>Note to students:</strong> The device-list output confirms that the file can be loaded. The interface messages are warnings, not validation failures; this CSV contains device connection data but no interface topology.</p>
 </li>
 <li>
 <p>Display the generated <code>testbed-fromCSV.yaml</code> file and compare it with the CSV source:</p>
@@ -766,39 +815,8 @@ devices:
     type: iosxr
 </div></code></pre>
 </li>
-<li>
-<p>Validate the generated testbed file:</p>
-<pre class="hljs"><code><div>pyats validate testbed testbed-fromCSV.yaml
-</div></code></pre>
-<pre class="hljs"><code><div>Loading testbed file: testbed-fromCSV.yaml
---------------------------------------------------------------------------------
-
-Testbed Name:
-    testbed-fromCSV
-
-Testbed Devices:
-.
-|-- DC1-CORE9k-001 [iosxe/cat9k]
-|-- DC1-NX9k001 [nxos/n9k]
-|-- P1 [iosxr/xrv9k]
-|-- P2 [iosxr/xrv9k]
-`-- P3 [iosxr/xrv9k]
-
-YAML Lint Messages
-------------------
-
-Warning Messages
-----------------
-- Device &#x27;DC1-CORE9k-001&#x27; has no interface definitions
-- Device &#x27;DC1-NX9k001&#x27; has no interface definitions
-- Device &#x27;P1&#x27; has no interface definitions
-- Device &#x27;P2&#x27; has no interface definitions
-- Device &#x27;P3&#x27; has no interface definitions
-</div></code></pre>
-<p><strong>Note to students:</strong> The device-list output confirms that the file can be loaded. The interface messages are warnings, not validation failures; this CSV contains device connection data but no interface topology.</p>
-</li>
 </ol>
-<h3 id="steps-netbox">Steps (NetBox)</h3>
+<h3 id="import-from-netbox-steps">Import from NetBox Steps</h3>
 <ol>
 <li>
 <p>Prepare the lab environment and move to the Lab 3 directory:</p>
@@ -832,7 +850,7 @@ Password: admin
 <img src="./Lab_Guide-images/media/netbox-add_token.png" alt=""></p>
 </li>
 <li>
-<p>Copy the newly created token. The token value is shown only once, so keep it available for the next step and do not commit it to a file.
+<p>Use your curser to select and copy the newly created token (DO NOT use the &quot;Copy&quot; button which includes the word &quot;Bearer&quot;, only copy the token string eg. nbt_xxxxxx). The token value is shown only once, so keep it available for the next step and do not commit it to a file.
 <img src="./Lab_Guide-images/media/netbox-copy_token.png" alt=""></p>
 </li>
 </ol>
@@ -894,7 +912,7 @@ YAML Lint Messages
 <p>Display the generated NetBox testbed for comparison with the CSV-generated file:</p>
 <pre class="hljs"><code><div>cat testbed-netbox.yaml
 </div></code></pre>
-<p><strong>Note to students:</strong> Compare the two files. The NetBox-generated testbed should include a top-level testbed definition and topology data, while the CSV-generated file contains only the device inventory needed for connections.</p>
+<p><strong>Note to students:</strong> Compare the two files generated by CSV and Netbox. The NetBox-generated testbed should include a top-level testbed definition and topology data since they are defined in Netbox, while the CSV-generated file contains only the device inventory.</p>
 </li>
 </ol>
 <h2 id="module-4-observing-pyats-capabilities-with-the-cli">Module 4. Observing pyATS Capabilities with the CLI</h2>
@@ -989,17 +1007,11 @@ ospf_iosxr_P1_ops.txt
 <li>
 <p>Simulate an interface failure on <code>P1</code>:</p>
 <ol>
-<li>
-<p>In <code>P1</code> terminal, disable interface <code>GigabitEthernet0/0/0/0</code></p>
-<pre class="hljs"><code><div>RP/0/RP0/CPU0:P1(config)#int GigabitEthernet0/0/0/0
+<li>SSH to <code>P1</code> terminal, disable interface <code>GigabitEthernet0/0/0/0</code><pre class="hljs"><code><div>RP/0/RP0/CPU0:P1(config)#int GigabitEthernet0/0/0/0
 RP/0/RP0/CPU0:P1(config-if)#shut
 RP/0/RP0/CPU0:P1(config-if)#commit
 </div></code></pre>
-<p>Keep this terminal in the device config mode for later access.</p>
-</li>
-<li>
-<p>Return to pyATS terminal and collect outputs after failure</p>
-</li>
+Keep this terminal in the device config mode for later access.</li>
 </ol>
 </li>
 <li>
@@ -1144,7 +1156,7 @@ info:
 </ol>
 </li>
 <li>
-<p>Don't forget to enable the device `P1 interface.</p>
+<p>Don't forget to enable the device <code>P1</code> interface.</p>
 <ol>
 <li>In the other terminal still inside config mode:<pre class="hljs"><code><div>RP/0/RP0/CPU0:P1(config-if)#no shut
 RP/0/RP0/CPU0:P1(config-if)#commit
@@ -1342,6 +1354,40 @@ cat = testbed.devices['DC1-CORE9k-001']
 <pre class="hljs"><code><div>nx.connect()
 cat.connect()
 </div></code></pre>
+</li>
+<li>
+<p>If you encountered this error.</p>
+<pre class="hljs"><code><div>@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+It is also possible that a host key has just been changed.
+The fingerprint for the RSA key sent by the remote host is
+SHA256:+a0rsvb0zU+m8JgyRyNy5d9XflPXqhlKoamawnZsagw.
+Please contact your system administrator.
+Add correct host key in /home/student/.ssh/known_hosts to get rid of this message.
+Offending RSA key in /home/student/.ssh/known_hosts:24
+  remove with:
+  ssh-keygen -f &#x27;/home/student/.ssh/known_hosts&#x27; -R &#x27;10.10.202.11&#x27;
+Host key for 10.10.202.11 has changed and you have requested strict checking.
+Host key verification failed.
+</div></code></pre>
+<ol>
+<li>
+<p>Exit the pyATS shell</p>
+<pre class="hljs"><code><div>exit()
+</div></code></pre>
+</li>
+<li>
+<p>Clear the old key as suggested in the error message.</p>
+<pre class="hljs"><code><div>ssh-keygen -f &#x27;/home/student/.ssh/known_hosts&#x27; -R &#x27;10.10.202.11&#x27;
+</div></code></pre>
+</li>
+<li>
+<p>Restart from Step 2.</p>
+</li>
+</ol>
 </li>
 <li>
 <p>Collect raw output from the devices.</p>
@@ -3311,7 +3357,7 @@ The output returns a structured JSON response containing interface information s
      [pyATS Automation Workflow]  (interface_remediation_job.py, interface_script.py)
 </div></code></pre>
 <h2 id="lab-16-trigger-a-pyats-job-from-an-alert-webhook-and-remediate-a-down-interface">Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface</h2>
-<p>In this lab, we do not have a full monitoring system, so we will simulate the alert source by sending a webhook with <code>curl</code>. This allows us to demonstrate how an alert payload can trigger automated remediation without requiring a production monitoring stack.</p>
+<p>In this lab, you will shut down an interface on <code>P1</code> to simulate an outage. The lab's monitoring system is expected to detect the interface-down event and send a webhook alert to <code>listener_app.py</code>. The listener then starts the pyATS job <code>interface_remediation_job.py</code>, which investigates the issue and restores the interface.</p>
 <h3 id="steps-17">Steps</h3>
 <ol>
 <li>
@@ -3354,8 +3400,8 @@ cd ~/pyats-lab/lab16
 <p>Set up the FastAPI app as the webhook listener.</p>
 <ol>
 <li>
-<p>Open another terminal.</p>
-<pre class="hljs"><code><div>ssh student@&lt;pyATS IP&gt;  # pyats ext IP
+<p>Open a second terminal.</p>
+<pre class="hljs"><code><div>ssh student@&lt;pyATS IP&gt;  # pyats server IP
 </div></code></pre>
 <pre class="hljs"><code><div>cd ~/pyats-lab
 source pyats/bin/activate
@@ -3389,7 +3435,7 @@ INFO:     Application startup complete.
 <p>Simulate an interface failure on <code>P1</code>:</p>
 <ol>
 <li>
-<p>Open another terminal, SSH to the pyats, and then SSH to <code>P1</code>.</p>
+<p>Open a third terminal, SSH to the pyats, and then SSH to <code>P1</code>.</p>
 <pre class="hljs"><code><div>ssh cisco@10.10.202.42
 </div></code></pre>
 </li>
@@ -3406,18 +3452,67 @@ RP/0/RP0/CPU0:P1(config)#exit
 Interface                      IP-Address      Status          Protocol Vrf-Name
 Loopback0                      1.0.100.1       Up              Up       default 
 MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
-GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
+GigabitEthernet0/0/0/0         1.100.7.1       Shutdown        Down     default 
 </div></code></pre>
 <p>Keep this terminal open in configuration mode so that you can check the interface is restored later.</p>
 </li>
 </ol>
 </li>
 <li>
-<p>Next, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue.</p>
+<p>Goto the FastAPI webhook terminal, within a few minutes, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue.</p>
+<p>Note:</p>
+<ol>
+<li>
+<p>If you waited over 5 minutes with nothing happened in the FastAPI app terminal, the alert system maybe having an issue. You can manually simulate to send a webhook call to the FastAPI webhook listener.</p>
+<pre class="hljs"><code><div>Starting Webhook Server...
+INFO:     Will watch for changes in these directories: [&#x27;/home/student/pyats-lab/lab16&#x27;]
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [99458] using WatchFiles
+INFO:     Started server process [99460]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+
+[Nothing happening over 5 minutes]
+</div></code></pre>
+</li>
+<li>
+<p>From your own computer, send this simulated webhook call to FastAPI webhook listener.</p>
+<pre class="hljs"><code><div>curl -X POST http://10.10.202.2:8000/webhook   -H &quot;Content-Type: application/json&quot;   -d &#x27;{
+    &quot;status&quot;: &quot;firing&quot;,
+    &quot;receiver&quot;: &quot;webhook_receiver&quot;,
+    &quot;alerts&quot;: [
+    {
+        &quot;status&quot;: &quot;firing&quot;,
+        &quot;labels&quot;: {
+        &quot;alertname&quot;: &quot;NetworkInterfaceDown&quot;,
+        &quot;instance&quot;: &quot;P1&quot;,
+        &quot;ifName&quot;: &quot;GigabitEthernet0/0/0/0&quot;,
+        &quot;severity&quot;: &quot;critical&quot;
+        },
+        &quot;annotations&quot;: {
+        &quot;summary&quot;: &quot;Interface GigabitEthernet0/0/0/0 is DOWN&quot;,
+        &quot;description&quot;: &quot;Device P1 reports interface GigabitEthernet0/0/0/0 has changed status to down.&quot;
+        }
+    }
+    ]
+}&#x27;
+</div></code></pre>
+</li>
+</ol>
 </li>
 <li>
 <p>Check the FastAPI webhook listener output to confirm that the request was accepted and that the pyATS remediation job was triggered.</p>
-<pre class="hljs"><code><div>INFO:     127.0.0.1:35262 - &quot;POST /webhook HTTP/1.1&quot; 202 Accepted
+<pre class="hljs"><code><div>Starting Webhook Server...
+INFO:     Will watch for changes in these directories: [&#x27;/home/student/pyats-lab/lab16&#x27;]
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [99458] using WatchFiles
+INFO:     Started server process [99460]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+
+
+
+INFO:     127.0.0.1:35262 - &quot;POST /webhook HTTP/1.1&quot; 202 Accepted
 🚀 Launching pyATS remediation job for P1 on GigabitEthernet0/0/0/0...
 
 ...
@@ -3461,6 +3556,243 @@ Loopback0                      1.0.100.1       Up              Up       default
 MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
 GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
 </div></code></pre>
+</li>
+<li>
+<p>PyATS have successfully remediated the interface issue.</p>
+</li>
+</ol>
+<h2 id="module-17-integrating-pyats-with-a-gitlab-cicd-pipeline">Module 17. Integrating pyATS with a GitLab CI/CD Pipeline</h2>
+<p><strong>Objectives:</strong> By the end of this module, you will be able to:</p>
+<ul>
+<li>Configure a GitLab CI/CD pipeline to run a pyATS script when the standard banner file changes on the default branch.</li>
+<li>Store device login credentials as GitLab CI/CD variables rather than in the repository.</li>
+<li>Verify that the pipeline updates the login banner on the IOS XR devices.</li>
+</ul>
+<p>This module focuses on the CI/CD workflow rather than teaching GitLab administration. The lab files are prepared for you; you will create a GitLab project, push the files, configure the required CI/CD variables, and trigger the deployment by changing the banner file.</p>
+<pre class="hljs"><code><div>[Define or modify the standard banner for IOS XR devices]
+                                        |
+                                        | Commit and push the change to GitLab
+                                        v
+                 [GitLab CI/CD runner executes the pyATS script]
+                          (as defined in .gitlab-ci.yml)
+                                        |
+                                        v
+                 [IOS XR devices have the updated standard banner]
+</div></code></pre>
+<h2 id="lab-17-setting-up-a-gitlab-cicd-pipeline-to-deploy-a-standard-banner">Lab 17. Setting Up a GitLab CI/CD Pipeline to Deploy a Standard Banner</h2>
+<p>In this lab, you will create a new repository named <code>push-standard-banner</code>. When a change to <code>standard-banner.yaml</code> is committed and pushed to the default branch, the pipeline runs <code>update_device.py</code> to deploy the banner to the IOS XR devices. The GitLab runner must be configured and able to reach the devices over SSH.</p>
+<h3 id="steps-18">Steps</h3>
+<ol>
+<li>
+<p>Go to the lab folder, activate the <code>pyats</code> virtual environment, and export the environment variables:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab
+source pyats/bin/activate
+export $(cat ~/pyats-lab/.env | xargs)
+
+cd ~/pyats-lab/lab17
+</div></code></pre>
+</li>
+<li>
+<p>Go to the prepared local working folder and copy in the testbed file for this lab:</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab/lab17/push-standard-banner
+
+cp ~/pyats-lab/testbed.yaml .
+</div></code></pre>
+</li>
+<li>
+<p>Review the files in the project directory:</p>
+<pre class="hljs"><code><div>tree
+.
+├── .gitlab-ci.yml        # CI/CD pipeline
+├── README.md
+├── standard-banner.yaml  # the standard banner
+├── testbed.yaml          # pyATS testbed
+└── update_device.py      # pyATS script to configure device banners
+</div></code></pre>
+</li>
+<li>
+<p>Inspect the standard banner in <code>standard-banner.yaml</code>:</p>
+<pre class="hljs"><code><div>cat standard-banner.yaml
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-attr">banner_text:</span> <span class="hljs-string">|
+  ============================================================
+  UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+  All activities are monitored and recorded.
+  ============================================================
+</span></div></code></pre>
+</li>
+<li>
+<p>Review <code>.gitlab-ci.yml</code>, which defines when and how GitLab runs the automation. When a change to <code>standard-banner.yaml</code> is committed and pushed to the default branch, GitLab runs <code>update_device.py</code> to deploy the updated banner to the IOS XR devices.</p>
+<pre class="hljs"><code><div>cat .gitlab-ci.yml
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-attr">stages:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-string">deploy</span>
+
+<span class="hljs-attr">deploy_banner:</span>
+  <span class="hljs-attr">stage:</span> <span class="hljs-string">deploy</span>
+  <span class="hljs-attr">image:</span> <span class="hljs-string">python:3.10-slim</span>
+  <span class="hljs-attr">before_script:</span>
+    <span class="hljs-comment"># Update the package manager and install the native ssh client</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-string">apt-get</span> <span class="hljs-string">update</span> <span class="hljs-string">-y</span> <span class="hljs-string">&amp;&amp;</span> <span class="hljs-string">apt-get</span> <span class="hljs-string">install</span> <span class="hljs-string">-y</span> <span class="hljs-string">openssh-client</span>
+  <span class="hljs-attr">script:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-string">pip</span> <span class="hljs-string">install</span> <span class="hljs-string">pyats</span> <span class="hljs-string">genie</span> <span class="hljs-string">pyyaml</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-string">python</span> <span class="hljs-string">update_device.py</span>
+  <span class="hljs-attr">rules:</span>
+    <span class="hljs-comment"># Run this job only when standard-banner.yaml changes on the default branch</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">if:</span> <span class="hljs-string">$CI_COMMIT_BRANCH</span> <span class="hljs-string">==</span> <span class="hljs-string">$CI_DEFAULT_BRANCH</span>
+      <span class="hljs-attr">changes:</span>
+        <span class="hljs-bullet">-</span> <span class="hljs-string">standard-banner.yaml</span>
+</div></code></pre>
+</li>
+<li>
+<p>Review <code>update_device.py</code>, the script called by the pipeline. Note the environment variables it reads; you will define these as GitLab CI/CD variables in a later step.</p>
+<pre class="hljs"><code><div>cat update_device.py
+</div></code></pre>
+<pre class="hljs"><code><div>    <span class="hljs-comment"># Read pipeline variables</span>
+    username = os.getenv(<span class="hljs-string">&#x27;PYATS_USERNAME&#x27;</span>)
+    password = os.getenv(<span class="hljs-string">&#x27;PYATS_PASSWORD&#x27;</span>)
+</div></code></pre>
+</li>
+<li>
+<p>Now let's upload and create a new repo <code>push-standard-banner</code> to Gitlab.</p>
+<pre class="hljs"><code><div>cd ~/pyats-lab/lab17/push-standard-banner
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">Setup this git parameters</span>
+git config --global user.email &quot;student@noemail.com&quot;
+git config --global user.name &quot;student&quot;
+git config --global credential.helper store  # this will cache the Gitlab credential
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">Initialize this directory to be tracked by git</span>
+git init -b main
+git remote add origin http://10.10.202.51/student/push-standard-banner.git
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">Stage current changes</span>
+git add .
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">Save current changes to <span class="hljs-built_in">local</span> git repo</span>
+git commit -m &quot;Initial commit for repo&quot;
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">Uploads your <span class="hljs-built_in">local</span> commits to the remote Gitlab repo</span>
+git push --set-upstream http://10.10.202.51/student/push-standard-banner main
+Username for &#x27;http://10.10.202.51&#x27;: student
+Password for &#x27;http://student@10.10.202.51&#x27;: &lt;Gitlab password of student&gt;
+
+</div></code></pre>
+</li>
+<li>
+<p>Login to Gitlab http://10.10.202.51 you should see the newly created repo with all the files.
+<img src="./Lab_Guide-images/media/gitlab-login.png" alt=""></p>
+</li>
+<li>
+<p>However, you will see that the CI/CD pipeline, the red icon next to the repo, actually try to run but failed. This is because the Gitlab has no variables defined for the <code>PYATS_USERNAME</code> and <code>PYATS_PASSWORD</code> yet.</p>
+<p><img src="./Lab_Guide-images/media/gitlab-cicd_failed_1.png" alt=""></p>
+<p><img src="./Lab_Guide-images/media/gitlab-cicd_failed_2.png" alt=""></p>
+<p><img src="./Lab_Guide-images/media/gitlab-cicd_failed_3.png" alt=""></p>
+</li>
+<li>
+<p>Let's define those variable in Gitlab</p>
+<ol>
+<li>
+<p>In repo <code>push-standard-banner</code> right menu, goto <code>Settings</code> &gt; <code>CI/CD</code><br>
+<img src="./Lab_Guide-images/media/gitlab-var_1.png" alt=""></p>
+</li>
+<li>
+<p>Under section <code>Variables</code>, click <code>Add variable</code><br>
+<img src="./Lab_Guide-images/media/gitlab-var_2.png" alt=""></p>
+</li>
+<li>
+<p>Add the <code>PYATS_USERNAME</code>, use <code>Visibility: Visible</code>. Enter the Key <code>PYATS_USERNAME</code> and Value <code>cisco</code><br>
+<img src="./Lab_Guide-images/media/gitlab-var_3.png" alt=""></p>
+</li>
+<li>
+<p>Add the <code>PYATS_PASSWORD</code>, use <code>Visibility: Masked</code>. Enter the Key <code>PYATS_PASSWORD</code> and Value <code>cisco123</code><br>
+<img src="./Lab_Guide-images/media/gitlab-var_4.png" alt=""></p>
+</li>
+<li>
+<p>See the variables are created.<br>
+<img src="./Lab_Guide-images/media/gitlab-var_5.png" alt=""></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Modify the standard banner to whatever you like, then save the file.</p>
+<pre class="hljs"><code><div>nano standard-banner.yaml
+</div></code></pre>
+<p>In nano, press <code>Ctrl + O</code>, then <code>Enter</code> to save, and <code>Ctrl + X</code> to exit.</p>
+</li>
+<li>
+<p>Review the change before committing it:</p>
+<pre class="hljs"><code><div>git diff
+</div></code></pre>
+<pre class="hljs"><code><div>diff --git a/standard-banner.yaml b/standard-banner.yaml
+index c33a5f8..9182178 100644
+--- a/standard-banner.yaml
++++ b/standard-banner.yaml
+@@ -1,5 +1,5 @@
+banner_text: |
+  ============================================================
+  UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+-  All activities are monitored and reported.
++  All activities are monitored and reported!!
+  ============================================================
+</div></code></pre>
+</li>
+<li>
+<p>Stage, commit, and push the banner change to GitLab:</p>
+<pre class="hljs"><code><div>git add .
+git commit -m &quot;modified standard banner&quot;
+git push origin main
+</div></code></pre>
+</li>
+<li>
+<p>In Gitlab repo, see that it triggers the CI/CD pipeline to execute and successfully passed.</p>
+<ol>
+<li>
+<p>In repo <code>push-standard-banner</code>, click the Build status circle icon near the <code>History</code> on the right side.<br>
+<img src="./Lab_Guide-images/media/gitlab-cicd_pass_1.png" alt=""></p>
+</li>
+<li>
+<p>In the Pipeline page, click the <code>deploy_banner</code> icon to see the Job detail.<br>
+<img src="./Lab_Guide-images/media/gitlab-cicd_pass_2.png" alt=""></p>
+</li>
+<li>
+<p>In the Job page, see the detail outputs. Note that the pyATS script <code>update_device.py</code> got executed and the devices get their banners updated.
+<img src="./Lab_Guide-images/media/gitlab-cicd_pass_3.png" alt=""></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Verify that the updated banner appears when you connect to each IOS XR device over SSH:</p>
+<pre class="hljs"><code><div>ssh cisco@10.10.202.42
+
+============================================================
+UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+All activities are monitored and reported!!
+============================================================
+
+(cisco@10.10.202.42) Password:
+</div></code></pre>
+<pre class="hljs"><code><div>ssh cisco@10.10.202.43
+
+============================================================
+UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+All activities are monitored and reported!!
+============================================================
+
+(cisco@10.10.202.43) Password:
+</div></code></pre>
+<pre class="hljs"><code><div>ssh cisco@10.10.202.43
+
+============================================================
+UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+All activities are monitored and reported!!
+============================================================
+
+(cisco@10.10.202.44) Password: 
+</div></code></pre>
+</li>
+<li>
+<p>The pipeline has now automated deployment of a standard device configuration using pyATS and GitLab CI/CD.</p>
 </li>
 </ol>
 <h2 id="reference">Reference</h2>

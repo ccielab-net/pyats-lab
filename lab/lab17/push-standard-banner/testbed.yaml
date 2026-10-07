@@ -1,0 +1,61 @@
+testbed:
+  name: pyATS Lab
+  credentials:
+    default:
+      username: "%ENV{PYATS_USERNAME}"
+      password: "%ENV{PYATS_PASSWORD}"
+    enable:
+      password: "%ENV{PYATS_PASSWORD}"
+    line:
+      password: "%ENV{PYATS_PASSWORD}"
+
+devices:
+  P1:
+    connections:
+      cli:
+        ip: 10.10.202.42
+        protocol: ssh
+    os: iosxr
+    platform: xrv9k
+    type: router
+
+  P2:
+    connections:
+      cli:
+        ip: 10.10.202.43
+        protocol: ssh
+    os: iosxr
+    platform: xrv9k
+    type: router
+
+  P3:
+    connections:
+      cli:
+        ip: 10.10.202.44
+        protocol: ssh
+    credentials:
+      default:
+        username: '%ENV{PYATS_USERNAME_ADMIN}'
+        password: '%ENV{PYATS_PASSWORD_ADMIN}'
+      enable:
+        password: '%ENV{PYATS_PASSWORD_ADMIN}'
+    os: iosxr
+    platform: xrv9k
+    type: router
+  DC1-CORE9k-001:
+    connections:
+      cli:
+        ip: 10.10.202.11
+        protocol: ssh
+    os: iosxe
+    platform: cat9k
+    type: switch
+  DC1-NX9k001:
+    connections:
+      cli:
+        ip: 10.10.202.7
+        protocol: ssh
+    os: nxos
+    platform: n9k
+    type: switch
+

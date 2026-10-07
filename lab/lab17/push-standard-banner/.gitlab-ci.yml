@@ -1,0 +1,17 @@
+stages:
+  - deploy
+
+deploy_banner:
+  stage: deploy
+  image: python:3.10-slim
+  before_script:
+    # Update the package manager and install the native ssh client
+    - apt-get update -y && apt-get install -y openssh-client
+  script:
+    - pip install pyats genie pyyaml
+    - python update_device.py
+  rules:
+    # Only runs this job when standard-banner.yaml is modified on the default branch
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - standard-banner.yaml

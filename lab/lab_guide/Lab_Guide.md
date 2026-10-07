@@ -3120,7 +3120,7 @@ The overall flow is as follows: when an interface goes down, an alerting system 
 
 ## Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface
 
-In this lab, we do not have a full monitoring system, so we will simulate the alert source by sending a webhook with `curl`. This allows us to demonstrate how an alert payload can trigger automated remediation without requiring a production monitoring stack.
+In this lab, you will shut down an interface on `P1` to simulate an outage. The lab's monitoring system is expected to detect the interface-down event and send a webhook alert to `listener_app.py`. The listener then starts the pyATS job `interface_remediation_job.py`, which investigates the issue and restores the interface.
 
 ### Steps
 1.  Go to the lab folder, activate the `pyats` virtual environment, and export the environment variables:
@@ -3316,6 +3316,240 @@ In this lab, we do not have a full monitoring system, so we will simulate the al
     ```
 
 1.  PyATS have successfully remediated the interface issue.
+
+
+
+## Module 17. Integrating pyATS with a GitLab CI/CD Pipeline
+
+**Objectives:** By the end of this module, you will be able to:
+
+- Configure a GitLab CI/CD pipeline to run a pyATS script when the standard banner file changes on the default branch.
+- Store device login credentials as GitLab CI/CD variables rather than in the repository.
+- Verify that the pipeline updates the login banner on the IOS XR devices.
+
+This module focuses on the CI/CD workflow rather than teaching GitLab administration. The lab files are prepared for you; you will create a GitLab project, push the files, configure the required CI/CD variables, and trigger the deployment by changing the banner file.
+
+```text
+[Define or modify the standard banner for IOS XR devices]
+                                        |
+                                        | Commit and push the change to GitLab
+                                        v
+                 [GitLab CI/CD runner executes the pyATS script]
+                          (as defined in .gitlab-ci.yml)
+                                        |
+                                        v
+                 [IOS XR devices have the updated standard banner]
+```
+
+## Lab 17. Setting Up a GitLab CI/CD Pipeline to Deploy a Standard Banner
+
+In this lab, you will create a new repository named `push-standard-banner`. When a change to `standard-banner.yaml` is committed and pushed to the default branch, the pipeline runs `update_device.py` to deploy the banner to the IOS XR devices. The GitLab runner must be configured and able to reach the devices over SSH.
+
+### Steps
+1.  Go to the lab folder, activate the `pyats` virtual environment, and export the environment variables:
+    ```shell
+    cd ~/pyats-lab
+    source pyats/bin/activate
+    export $(cat ~/pyats-lab/.env | xargs)
+
+    cd ~/pyats-lab/lab17
+    ```
+
+1.  Go to the prepared local working folder and copy in the testbed file for this lab:
+    ```shell
+    cd ~/pyats-lab/lab17/push-standard-banner
+
+    cp ~/pyats-lab/testbed.yaml .
+    ```
+
+1.  Review the files in the project directory:
+    ```shell
+    tree
+    .
+    ├── .gitlab-ci.yml        # CI/CD pipeline
+    ├── README.md
+    ├── standard-banner.yaml  # the standard banner
+    ├── testbed.yaml          # pyATS testbed
+    └── update_device.py      # pyATS script to configure device banners
+    ```
+
+1.  Inspect the standard banner in `standard-banner.yaml`:
+    ```shell
+    cat standard-banner.yaml
+    ```
+    ```yaml
+    banner_text: |
+      ============================================================
+      UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+      All activities are monitored and recorded.
+      ============================================================
+    ```
+
+1.  Review `.gitlab-ci.yml`, which defines when and how GitLab runs the automation. When a change to `standard-banner.yaml` is committed and pushed to the default branch, GitLab runs `update_device.py` to deploy the updated banner to the IOS XR devices.
+
+    ```shell
+    cat .gitlab-ci.yml
+    ```
+    ```yaml
+    stages:
+      - deploy
+
+    deploy_banner:
+      stage: deploy
+      image: python:3.10-slim
+      before_script:
+        # Update the package manager and install the native ssh client
+        - apt-get update -y && apt-get install -y openssh-client
+      script:
+        - pip install pyats genie pyyaml
+        - python update_device.py
+      rules:
+        # Run this job only when standard-banner.yaml changes on the default branch
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+          changes:
+            - standard-banner.yaml
+    ```
+
+1.  Review `update_device.py`, the script called by the pipeline. Note the environment variables it reads; you will define these as GitLab CI/CD variables in a later step.
+    ```shell
+    cat update_device.py
+    ```
+    ```python
+        # Read pipeline variables
+        username = os.getenv('PYATS_USERNAME')
+        password = os.getenv('PYATS_PASSWORD')
+    ```
+
+1.  Now let's upload and create a new repo `push-standard-banner` to Gitlab.
+    ```shell
+    cd ~/pyats-lab/lab17/push-standard-banner
+
+    # Setup this git parameters
+    git config --global user.email "student@noemail.com"
+    git config --global user.name "student"
+    git config --global credential.helper store  # this will cache the Gitlab credential
+
+    # Initialize this directory to be tracked by git
+    git init -b main
+    git remote add origin http://10.10.202.51/student/push-standard-banner.git
+
+    # Stage current changes
+    git add .
+
+    # Save current changes to local git repo
+    git commit -m "Initial commit for repo"
+
+    # Uploads your local commits to the remote Gitlab repo
+    git push --set-upstream http://10.10.202.51/student/push-standard-banner main
+    Username for 'http://10.10.202.51': student
+    Password for 'http://student@10.10.202.51': <Gitlab password of student>
+
+    ```
+
+1.  Login to Gitlab http://10.10.202.51 you should see the newly created repo with all the files.
+    ![](./Lab_Guide-images/media/gitlab-login.png)
+
+1.  However, you will see that the CI/CD pipeline, the red icon next to the repo, actually try to run but failed. This is because the Gitlab has no variables defined for the `PYATS_USERNAME` and `PYATS_PASSWORD` yet.
+
+    ![](./Lab_Guide-images/media/gitlab-cicd_failed_1.png)
+
+    ![](./Lab_Guide-images/media/gitlab-cicd_failed_2.png)
+
+    ![](./Lab_Guide-images/media/gitlab-cicd_failed_3.png)
+
+1.  Let's define those variable in Gitlab
+
+    1.  In repo `push-standard-banner` right menu, goto `Settings` > `CI/CD`  
+        ![](./Lab_Guide-images/media/gitlab-var_1.png)
+
+    1.  Under section `Variables`, click `Add variable`  
+        ![](./Lab_Guide-images/media/gitlab-var_2.png)
+
+    1.  Add the `PYATS_USERNAME`, use `Visibility: Visible`. Enter the Key `PYATS_USERNAME` and Value `cisco`  
+        ![](./Lab_Guide-images/media/gitlab-var_3.png)
+
+    1.  Add the `PYATS_PASSWORD`, use `Visibility: Masked`. Enter the Key `PYATS_PASSWORD` and Value `cisco123`  
+        ![](./Lab_Guide-images/media/gitlab-var_4.png)
+
+    1.  See the variables are created.  
+        ![](./Lab_Guide-images/media/gitlab-var_5.png)
+
+1.  Modify the standard banner to whatever you like, then save the file.
+    ```shell
+    nano standard-banner.yaml
+    ```
+
+    In nano, press `Ctrl + O`, then `Enter` to save, and `Ctrl + X` to exit.
+
+1.  Review the change before committing it:
+    ```shell
+    git diff
+    ```
+    ```shell
+    diff --git a/standard-banner.yaml b/standard-banner.yaml
+    index c33a5f8..9182178 100644
+    --- a/standard-banner.yaml
+    +++ b/standard-banner.yaml
+    @@ -1,5 +1,5 @@
+    banner_text: |
+      ============================================================
+      UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+    -  All activities are monitored and reported.
+    +  All activities are monitored and reported!!
+      ============================================================
+    ```
+
+1.  Stage, commit, and push the banner change to GitLab:
+    ```shell
+    git add .
+    git commit -m "modified standard banner"
+    git push origin main
+    ```
+
+1.  In Gitlab repo, see that it triggers the CI/CD pipeline to execute and successfully passed.
+
+    1.  In repo `push-standard-banner`, click the Build status circle icon near the `History` on the right side.  
+        ![](./Lab_Guide-images/media/gitlab-cicd_pass_1.png)
+
+    1.  In the Pipeline page, click the `deploy_banner` icon to see the Job detail.  
+        ![](./Lab_Guide-images/media/gitlab-cicd_pass_2.png)
+
+    1.  In the Job page, see the detail outputs. Note that the pyATS script `update_device.py` got executed and the devices get their banners updated.
+        ![](./Lab_Guide-images/media/gitlab-cicd_pass_3.png)
+
+1.  Verify that the updated banner appears when you connect to each IOS XR device over SSH:
+    ```shell
+    ssh cisco@10.10.202.42
+
+    ============================================================
+    UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+    All activities are monitored and reported!!
+    ============================================================
+
+    (cisco@10.10.202.42) Password:
+    ```
+    ```shell
+    ssh cisco@10.10.202.43
+
+    ============================================================
+    UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+    All activities are monitored and reported!!
+    ============================================================
+
+    (cisco@10.10.202.43) Password:
+    ```
+    ```shell
+    ssh cisco@10.10.202.43
+
+    ============================================================
+    UNAUTHORIZED ACCESS TO THIS NETWORK DEVICE IS PROHIBITED.
+    All activities are monitored and reported!!
+    ============================================================
+
+    (cisco@10.10.202.44) Password: 
+    ```
+
+1.  The pipeline has now automated deployment of a standard device configuration using pyATS and GitLab CI/CD.
 
 ## Reference
 
