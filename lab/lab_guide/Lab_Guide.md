@@ -1603,7 +1603,7 @@ Before creating the testcase, generate an ERROR log message on `DC1-CORE9k-001` 
 
     `exit()`
 
-1.  Examine the file `lab9a1_script.py` in Nano editor:
+1.  Examine the file `lab9a1_script.py`:
     ```shell
     cat lab9a1_script.py
     ```
@@ -2032,7 +2032,7 @@ The high-level logic of this testcase is as follows:
 
     `exit()`
 
-1.  Examine the file `lab9c_script.py` in Nano editor.
+1.  Examine the file `lab9c_script.py`.
     ```shell
     nano lab9c_script.py
     ```
@@ -2307,7 +2307,7 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
 
     `exit()`
 
-1.  Examine the file `lab9d_script.py` in Nano editor:
+1.  Examine the file `lab9d_script.py`:
     ```shell
     cat lab9d_script.py
     ```
@@ -2800,10 +2800,8 @@ Create mock device data.
 
 1.  Examine the recorded data in the mock device
     ```shell
-    nano mock-DC1-NX9k001/device.yaml
+    cat mock-DC1-NX9k001/device.yaml
     ```
-    Exit from nano
-    `Ctrl + X`
 
 Now the mock device is ready to use for regular `pyats` purpose.
 
@@ -3516,7 +3514,7 @@ In this lab, you will create a new repository named `push-standard-banner`. When
     1.  In the Pipeline page, click the `deploy_banner` icon to see the Job detail.  
         ![](./Lab_Guide-images/media/gitlab-cicd_pass_2.png)
 
-    1.  In the Job page, see the detail outputs. Note that the pyATS script `update_device.py` got executed and the devices get their banners updated.
+    1.  In the Job page, see the detail outputs. Note that the pyATS script `update_device.py` got executed and the devices get their banners updated.  
         ![](./Lab_Guide-images/media/gitlab-cicd_pass_3.png)
 
 1.  Verify that the updated banner appears when you connect to each IOS XR device over SSH:
