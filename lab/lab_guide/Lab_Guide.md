@@ -70,11 +70,11 @@ The relevant lab devices used throughout this lab guide are labeled in the netwo
 | Hostname | Credentials | IP address | Connection protocol |
 | ---------- | ---------- | ---------- | ---------- |
 | pyats   | Username: student<br>Password: netshark@123 | 10.10.202.2 | SSH   |
-| P1     | Username: cisco<br>Password: cisco       | 10.10.202.42       | SSH             |
-| P2     | Username: cisco<br>Password: cisco       | 10.10.202.43       | SSH             |
-| P3     | Username: admin<br>Password: cisco       | 10.10.202.44       | SSH             |
-| DC1-NX9k001 | Username: cisco<br>Password: cisco       | 10.10.202.7       | SSH             |
-| DC1-CORE9k-001 | Username: cisco<br>Password: cisco       | 10.10.202.11       | SSH             |
+| P1     | Username: cisco<br>Password: cisco123       | 10.10.202.42       | SSH             |
+| P2     | Username: cisco<br>Password: cisco123       | 10.10.202.43       | SSH             |
+| P3     | Username: admin<br>Password: cisco123       | 10.10.202.44       | SSH             |
+| DC1-NX9k001 | Username: cisco<br>Password: cisco123       | 10.10.202.7       | SSH             |
+| DC1-CORE9k-001 | Username: cisco<br>Password: cisco123       | 10.10.202.11       | SSH             |
 | NetBox | Username: admin<br>Password: admin       | 10.10.202.51:8000       | HTTP             |
 | Gitlab | Username: student<br>Password: secret@123       | 10.10.202.51       | HTTP             |
 
