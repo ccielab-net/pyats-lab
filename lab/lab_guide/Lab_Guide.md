@@ -3362,14 +3362,14 @@ In this lab, you will create a new repository named `push-standard-banner`. When
     cp ~/pyats-lab/testbed.yaml .
     ```
 
-1.  Review the files in the project directory:
+1.  Review all visiable and hidden files in the project directory:
     ```shell
-    tree
+    tree -a
     .
     ├── .gitlab-ci.yml        # CI/CD pipeline
     ├── README.md
-    ├── standard-banner.yaml  # the standard banner
-    ├── testbed.yaml          # pyATS testbed
+    ├── standard-banner.yaml  # the standard banner deploy to the network devices
+    ├── testbed.yaml          # the same pyATS testbed used throughtout this course
     └── update_device.py      # pyATS script to configure device banners
     ```
 
@@ -3385,7 +3385,7 @@ In this lab, you will create a new repository named `push-standard-banner`. When
       ============================================================
     ```
 
-1.  Review `.gitlab-ci.yml`, which defines when and how GitLab runs the automation. When a change to `standard-banner.yaml` is committed and pushed to the default branch, GitLab runs `update_device.py` to deploy the updated banner to the IOS XR devices.
+1.  Review `.gitlab-ci.yml` to see when the pipeline runs and what the job does. The `deploy_banner` job runs only when a commit to the default branch changes `standard-banner.yaml`. A GitLab runner uses the `python:3.10-slim` image, installs the OpenSSH client and the required Python packages (`pyats`, `genie`, and `pyyaml`), then runs `update_device.py`. The script reads the banner from `standard-banner.yaml` and applies it to the IOS XR devices in the testbed (P1, P2, and P3).
 
     ```shell
     cat .gitlab-ci.yml
@@ -3424,6 +3424,11 @@ In this lab, you will create a new repository named `push-standard-banner`. When
     ```shell
     cd ~/pyats-lab/lab17/push-standard-banner
 
+    # Remove any old git config and credentials
+    rm -rf .git
+    rm -f ~/.gitconfig
+    rm -f ~/.git-credentials
+
     # Setup this git parameters
     git config --global user.email "student@noemail.com"
     git config --global user.name "student"
@@ -3449,7 +3454,7 @@ In this lab, you will create a new repository named `push-standard-banner`. When
 1.  Login to Gitlab http://10.10.202.51 you should see the newly created repo with all the files.
     ![](./Lab_Guide-images/media/gitlab-login.png)
 
-1.  However, you will see that the CI/CD pipeline, the red icon next to the repo, actually try to run but failed. This is because the Gitlab has no variables defined for the `PYATS_USERNAME` and `PYATS_PASSWORD` yet.
+1.  The initial CI/CD pipeline should run, but it will fail because the `PYATS_USERNAME` and `PYATS_PASSWORD` variables have not yet been defined in GitLab. Click the failed pipeline status icon to open the pipeline, then select the failed job to review its output and confirm that the credentials are missing.
 
     ![](./Lab_Guide-images/media/gitlab-cicd_failed_1.png)
 
@@ -3457,18 +3462,18 @@ In this lab, you will create a new repository named `push-standard-banner`. When
 
     ![](./Lab_Guide-images/media/gitlab-cicd_failed_3.png)
 
-1.  Let's define those variable in Gitlab
+1.  Add the required variables to the GitLab project:
 
-    1.  In repo `push-standard-banner` right menu, goto `Settings` > `CI/CD`  
+    1.  In repo `push-standard-banner` left menu, goto `Settings` > `CI/CD`  
         ![](./Lab_Guide-images/media/gitlab-var_1.png)
 
     1.  Under section `Variables`, click `Add variable`  
         ![](./Lab_Guide-images/media/gitlab-var_2.png)
 
-    1.  Add the `PYATS_USERNAME`, use `Visibility: Visible`. Enter the Key `PYATS_USERNAME` and Value `cisco`  
+    1.  Select `Visibility: Visible`. Enter the Key `PYATS_USERNAME` and Value `cisco`, submit by clicking `Add variable` button.  
         ![](./Lab_Guide-images/media/gitlab-var_3.png)
 
-    1.  Add the `PYATS_PASSWORD`, use `Visibility: Masked`. Enter the Key `PYATS_PASSWORD` and Value `cisco123`  
+    1.  Select `Visibility: Masked`. Enter the Key `PYATS_PASSWORD` and Value `cisco123`, submit by clicking `Add variable` button.  
         ![](./Lab_Guide-images/media/gitlab-var_4.png)
 
     1.  See the variables are created.  
@@ -3481,7 +3486,19 @@ In this lab, you will create a new repository named `push-standard-banner`. When
 
     In nano, press `Ctrl + O`, then `Enter` to save, and `Ctrl + X` to exit.
 
-1.  Review the change before committing it:
+1.  Review the status and changes before committing it:
+    ```shell
+    git status
+    ```
+    ```shell
+    On branch main
+    Changes not staged for commit:
+      (use "git add <file>..." to update what will be committed)
+      (use "git restore <file>..." to discard changes in working directory)
+      modified:   standard-banner.yaml
+
+    no changes added to commit (use "git add" and/or "git commit -a")
+    ```
     ```shell
     git diff
     ```
@@ -3504,6 +3521,18 @@ In this lab, you will create a new repository named `push-standard-banner`. When
     git add .
     git commit -m "modified standard banner"
     git push origin main
+    ```
+    ```shell
+    [main b082167] modified standard banner
+    1 file changed, 1 insertion(+), 1 deletion(-)
+    Enumerating objects: 5, done.
+    Counting objects: 100% (5/5), done.
+    Delta compression using up to 2 threads
+    Compressing objects: 100% (3/3), done.
+    Writing objects: 100% (3/3), 287 bytes | 287.00 KiB/s, done.
+    Total 3 (delta 2), reused 0 (delta 0), pack-reused 0
+    To http://10.10.202.51/student/push-standard-banner.git
+      42ad15e..b082167  main -> main
     ```
 
 1.  In Gitlab repo, see that it triggers the CI/CD pipeline to execute and successfully passed.
