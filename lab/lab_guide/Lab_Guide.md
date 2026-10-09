@@ -2914,10 +2914,14 @@ In this module, you learned to query nested parsed data with Genie Dq and use py
     ```shell
     cat lab12_script.py 
     ```
+
+    The script loads the specified testbed and configures the `Loopback0` interface description as `configured via pyATS Automation` on each IOS XR device. It uses `pcall` to apply the change to the devices concurrently.
+
     ```python
     import argparse
     from genie.testbed import load
     from pyats.async_ import pcall
+    from unicon.core.errors import SubCommandFailure
 
     # 1. Parse the command line --testbed flag
     parser = argparse.ArgumentParser()
@@ -2944,7 +2948,7 @@ In this module, you learned to query nested parsed data with Genie Dq and use py
                 device.configure(config_commands)
                 print(f"Description applied successfully on {device.name}.")
             except SubCommandFailure as e:
-                print(f"Configuration failed: {e}")
+                print(f"Configuration failed on {device.name}: {e}")
 
     # 4. Call devices concurrently using pcall
     devices = list(testbed.devices.values())
@@ -2955,28 +2959,60 @@ In this module, you learned to query nested parsed data with Genie Dq and use py
     ```shell
     python lab12_script.py --testbed ~/pyats-lab/testbed.yaml
     ```
+    The order of the device names may vary because `pcall` runs the device tasks concurrently.
     ```shell
-    Description applied successfully on P3.
     Description applied successfully on P2.
+    Description applied successfully on P3.
     Description applied successfully on P1.
     ```
 
-1.  Observe the changes made to the devices.
+1.  Verify the interface description changes made to the devices.
     1.  Connect to P1 (P2, P3):
         ```
         ssh cisco@10.10.202.42
         ```
         ```
-        RP/0/RP0/CPU0:P1#show run interface
-
+        RP/0/RP0/CPU0:P1#show run interface lo0
+        Fri Oct  9 18:41:58.500 UTC
         interface Loopback0
-        description configured via pyATS Automation
-        ipv4 address 1.0.100.1 255.255.255.255
+          description configured via pyATS Automation
+          ipv4 address 1.0.100.1 255.255.255.255
         !
         ```
         ```
         exit
         ```
+
+Next, introduce a syntax error in the configuration and observe how the script handles it.
+
+1.  Intentionally misspell `interface` as `terface`.
+    ```shell
+    nano lab12_script.py
+    ```
+    ```python
+    # 3. Define the configuration commands
+    config_commands = """
+    terface Loopback0
+      description configured via pyATS Automation
+    """
+    ```
+
+1.  Save and exit nano editor.
+
+    In nano, press `Ctrl + O`, then `Enter` to save, and `Ctrl + X` to exit.
+
+1.  Run the script and observe the failure outputs.
+    ```shell
+    python lab12_script.py --testbed ~/pyats-lab/testbed.yaml
+    ```
+
+    The misspelled `terface` command causes IOS XR to return an invalid-input error. `device.configure()` raises a `SubCommandFailure`, which the script catches and reports for each device instead of terminating with an unhandled exception.
+
+    ```shell
+    Configuration failed on P1: ('sub_command failure, patterns matched in the output:', ['^%\\s*[Ii]nvalid (command|input|number)'], 'service result', "\r\n\rRP/0/RP0/CPU0:terface Loopback0\r\n\r                           ^\r\n% Invalid input detected at '^' marker.\r\nRP/0/RP0/CPU0: description configured via pyATS Automation\r\n\r                                ^\r\n% Invalid input detected at '^' marker.\r\nRP/0/RP0/CPU0:commit\r\n\rFri Oct  9 19:00:17.504 UTC\r\nNo configuration changes to commit.\r\nRP/0/RP0/CPU0:")
+    Configuration failed on P3: ('sub_command failure, patterns matched in the output:', ['^%\\s*[Ii]nvalid (command|input|number)'], 'service result', "\r\n\rRP/0/RP0/CPU0:terface Loopback0\r\n\r                           ^\r\n% Invalid input detected at '^' marker.\r\nRP/0/RP0/CPU0: description configured via pyATS Automation\r\n\r                                ^\r\n% Invalid input detected at '^' marker.\r\nRP/0/RP0/CPU0:commit\r\n\rFri Oct  9 19:00:17.532 UTC\r\nNo configuration changes to commit.\r\nRP/0/RP0/CPU0:")
+    Configuration failed on P2: ('sub_command failure, patterns matched in the output:', ['^%\\s*[Ii]nvalid (command|input|number)'], 'service result', "\r\n\rRP/0/RP0/CPU0:terface Loopback0\r\n\r                           ^\r\n% Invalid input detected at '^' marker.\r\nRP/0/RP0/CPU0: description configured via pyATS Automation\r\n\r                                ^\r\n% Invalid input detected at '^' marker.\r\nRP/0/RP0/CPU0:commit\r\n\rFri Oct  9 19:00:17.667 UTC\r\nNo configuration changes to commit.\r\nRP/0/RP0/CPU0:")
+    ```
 
 **Module Conclusion:**
 In this module, you used pyATS to connect to IOS XR devices, apply interface configuration concurrently, and handle configuration errors.

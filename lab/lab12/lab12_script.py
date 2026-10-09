@@ -1,6 +1,7 @@
 import argparse
 from genie.testbed import load
 from pyats.async_ import pcall
+from unicon.core.errors import SubCommandFailure
 
 # 1. Parse the command line --testbed flag
 parser = argparse.ArgumentParser()
@@ -12,7 +13,7 @@ testbed = load(args.testbed_file)
 
 # 3. Define the configuration commands
 config_commands = """
-interface Loopback0
+terface Loopback0
  description configured via pyATS Automation
 """
 
@@ -27,7 +28,7 @@ def config_device(device):
             device.configure(config_commands)
             print(f"Description applied successfully on {device.name}.")
         except SubCommandFailure as e:
-            print(f"Configuration failed: {e}")
+            print(f"Configuration failed on {device.name}: {e}")
 
 # 4. Call devices concurrently using pcall
 devices = list(testbed.devices.values())
