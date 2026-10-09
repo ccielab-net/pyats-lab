@@ -130,8 +130,8 @@ In this section, you will connect to the pyats server, create the Python environ
 1.  Connect to the pyats as user `student`
 
     ```shell
-    ssh student@<pyATS IP>  # pyats server IP
-    student@<pyATS IP>'s password: <use password in Equipment Details>
+    ssh student@10.10.202.2  # pyats server IP
+    student@10.10.202.2's password: <use password in Equipment Details>
 
     student@pyats:~$ 
     ```
@@ -2701,7 +2701,7 @@ In this lab, you will use `pyats run job` to execute `lab10_runtestsjob.py`, whi
     ```shell
     # Open a browser from you own computer, goto
 
-    http://<pyATS IP>:8080
+    http://10.10.202.2:8080
     ```
 
 1.  In the browser see the last jobs run.
@@ -3041,6 +3041,8 @@ Create mock device data.
     ```
 
 1.  Have pyats `learn` and `record` everything it can on the device `DC1-NX9k001`, put raw interaction/recording log captured from a live network device in folder `mock`, and put the device outputs to folder `learn_all`.
+
+    This command interrogates a live network device (DC1-NX9k001) to snapshot its current operational state and records the entire interactive CLI session (the exact commands sent and the device's raw text responses) into a local folder.
     ```shell
     pyats learn all --devices DC1-NX9k001 --testbed-file ~/pyats-lab/testbed.yaml --record mock --output learn_all
     ```
@@ -3048,18 +3050,32 @@ Create mock device data.
     Learning '['acl', 'arp', 'bgp', 'device', 'dot1x', 'eigrp', 'fdb', 'hsrp', 'igmp', 'interface', 'isis', 'lag', 'lisp', 'lldp', 'management', 'mcast', 'mld', 'msdp', 'nd', 'ntp', 'ospf', 'pim', 'platform', 'prefix_list', 'rip', 'route_policy', 'routing', 'static_routing', 'stp', 'terminal', 'utils', 'vlan', 'vrf', 'vxlan', 'config']' on devices '['DC1-NX9k001']'
     ```
 
-1.  Observe the `recorded-data` folder `mock` for device `DC1-NX9k001`.
+1.  The resulting `learn_all` directory stores the structured text payloads. This data is used by tools like `unicon.playback` to simulate a responsive CLI agent that mimics a real Cisco NX-OS device for testing script logic. 
+    ```shell
+    ls learn_all
+    ```
+    ```shell
+    acl_nxos_DC1-NX9k001_console.txt       hsrp_nxos_DC1-NX9k001_console.txt        mld_nxos_DC1-NX9k001_console.txt           route_policy_nxos_DC1-NX9k001_ops.txt
+    acl_nxos_DC1-NX9k001_ops.txt           hsrp_nxos_DC1-NX9k001_ops.txt            mld_nxos_DC1-NX9k001_ops.txt               routing_nxos_DC1-NX9k001_console.txt
+    ...
+    ```
+    And the folder `mock` for device `DC1-NX9k001` which is the raw output.
     ```shell
     ls mock
     DC1-NX9k001
     ```
 
 1.  Create a mock device profile using `unicon.playback.mock` from the input `recorded-data mock/DC1-NX9k001` and output to `mock-DC1-NX9k001/device.yaml`.
+
+    This command processes a folder of raw, recorded CLI interactions `mock/DC1-NX9k001` and automatically compiles them into a structured "mock database" file device.yaml.
+
+    It maps every command that was sent during the recording to its exact text output, effectively creating an offline lookup dictionary for that specific device.
+
     ```shell
     python -m unicon.playback.mock --recorded-data mock/DC1-NX9k001 --output mock-DC1-NX9k001/device.yaml
     ```
 
-1.  Observe the `DC1-NX9k001` mock device `mock-DC1-NX9k001` folder.
+1.  Observe the resulting mock device `mock-DC1-NX9k001/device.yaml`.
     ```shell
     ls mock-DC1-NX9k001
     device.yaml
@@ -3070,17 +3086,45 @@ Create mock device data.
     cat mock-DC1-NX9k001/device.yaml
     ```
 
-Now the mock device is ready to use for regular `pyats` purpose.
+Now the mock device is ready to be used for regular `pyats` purpose.
 
 Use `pyats` CLI command against the mock device.
 
-1.  Use `pyats parse` command on a mock device using `--replay` flag to specify the mock device folder.  
-    Note that we specified `--device DC1-NX9k001` since we only have this device in the mock folder created.
+1.  You can use `pyats parse` command on a mock device using this special flag `--replay` to specify the mock device folder.  
+    Note that option `--device DC1-NX9k001` is pointing to the mock device in the mock folder we created.
     ```shell
     pyats parse "show inventory" --device DC1-NX9k001 --replay mock --testbed-file ~/pyats-lab/testbed.yaml --output mock-DC1-NX9k001-show_inventory
     ```
+    See the output as if it is connecting to a real device.
+    ```shell
+    DC1-NX9k001# 
 
-1.  Observe the mock device `mock-DC1-NX9k001` command `show platform` output.
+    +++ DC1-NX9k001: execute command 'show inventory' +++
+    show inventory
+    NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
+    PID: N9K-C9300v          ,  VID:     ,  SN: 9MG3GIUI0PE          
+
+    NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-X9364v          ,  VID:     ,  SN: 96T6LIAPUE0          
+
+    NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-vSUP            ,  VID:     ,  SN: 99ZQ94LPRP6
+    100%|███████████████████████████████████████████████████| 1/1 [00:00<00:00,  1.14it/s]
+    +==============================================================================+
+    | Genie Parse Summary for DC1-NX9k001                                          |
+    +==============================================================================+
+    |  Connected to DC1-NX9k001                                                    |
+    |  -  Log: mock-DC1-NX9k001-show_inventory/connection_DC1-NX9k001.txt          |
+    |------------------------------------------------------------------------------|
+    |  Parsed command 'show inventory'                                             |
+    |  -  Parsed structure: mock-DC1-NX9k001-show_inventory/DC1-NX9k001_show-      |
+    | inventory_parsed.txt                                                         |
+    |  -  Device Console:   mock-DC1-NX9k001-show_inventory/DC1-NX9k001_show-      |
+    | inventory_console.txt                                                        |
+    |------------------------------------------------------------------------------|
+    ```
+
+1.  Observe the resulting folder and files generated by the `pyats parse "show inventory"` command on mock device `mock-DC1-NX9k001`.
     ```shell
     ls -1 mock-DC1-NX9k001-show_inventory
     DC1-NX9k001_show-inventory_console.txt
@@ -3090,12 +3134,13 @@ Use `pyats` CLI command against the mock device.
 
 Use `pyats` shell utility
 
-1.  To use `pyats shell` on the mock device. It require the following testbed YAML file.  
-    Pay attention to the `connections` section that describes that it is a mock device.
+1.  You can also simulate `pyats shell` on the mock device. It require the following testbed YAML file.  
 
     ```shell
     cat testbed-mock.yaml
     ```
+    
+    The `protocol: mock` setting tells pyATS to use a simulated device, and the `command` starts `mock_device_cli` with the recorded data in `mock-DC1-NX9k001`. The initialization commands set the mock CLI's initial state: `term length 0` disables paging so command output is not interrupted, and `term width 0` prevents lines from wrapping. The config initialization command prepares the mock console's configuration mode.
     ```yaml
     testbed:
         name: My mock devices testbed
@@ -3138,7 +3183,8 @@ Use `pyats` shell utility
 
 Simulate device console access (with limitation)
 
-1.  Device Simulation using the mock device data  
+1.  You can login to a simulatied mock device
+
     **Note:** There is limitation that you can only issue the commands listed in `show ?` 
     ```shell
     mock_device_cli --os nxos --mock_data_dir mock-DC1-NX9k001 --state connect
@@ -3151,8 +3197,60 @@ Simulate device console access (with limitation)
 
     [Hit Enter again]
 
-    switch#show running-config
+    ```
 
+    ```shell
+    switch#show inventory
+    NAME: "Chassis",  DESCR: "Nexus9000 C9300v Chassis"              
+    PID: N9K-C9300v          ,  VID:     ,  SN: 9MG3GIUI0PE          
+
+    NAME: "Slot 1",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-X9364v          ,  VID:     ,  SN: 96T6LIAPUE0          
+
+    NAME: "Slot 27",  DESCR: "Nexus 9000v 64 port Ethernet Module"   
+    PID: N9K-vSUP            ,  VID:     ,  SN: 99ZQ94LPRP6
+
+    ```
+
+    ```shell
+    switch#show vlan
+
+    VLAN Name                             Status    Ports
+    ---- -------------------------------- --------- -------------------------------
+    1    default                          active    Po1, Po100, Eth1/3, Eth1/4
+                                                    Eth1/5, Eth1/6, Eth1/7, Eth1/8
+                                                    Eth1/9, Eth1/10, Eth1/11
+                                                    Eth1/12, Eth1/13, Eth1/14
+                                                    Eth1/15, Eth1/16, Eth1/17
+                                                    Eth1/18, Eth1/19, Eth1/20
+                                                    Eth1/21, Eth1/22, Eth1/23
+                                                    Eth1/24, Eth1/25, Eth1/26
+                                                    Eth1/27, Eth1/28, Eth1/29
+                                                    Eth1/30, Eth1/31, Eth1/32
+                                                    Eth1/33, Eth1/34, Eth1/35
+                                                    Eth1/36, Eth1/37, Eth1/38
+                                                    Eth1/39, Eth1/40, Eth1/41
+                                                    Eth1/42, Eth1/43, Eth1/44
+                                                    Eth1/45, Eth1/46, Eth1/47
+                                                    Eth1/48, Eth1/49, Eth1/50
+                                                    Eth1/51, Eth1/52, Eth1/53
+                                                    Eth1/54, Eth1/55, Eth1/56
+                                                    Eth1/57, Eth1/58, Eth1/59
+                                                    Eth1/60, Eth1/61, Eth1/62
+                                                    Eth1/63, Eth1/64
+    100  VLAN0100                         active    Po1, Po100, Eth1/4, Eth1/5
+                                                    Eth1/10, Eth1/11
+
+    VLAN Type         Vlan-mode
+    ---- -----        ----------
+    1    enet         CE     
+    100  enet         CE     
+
+    Remote SPAN VLANs
+    -------------------------------------------------------------------------------
+
+    Primary  Secondary  Type             Ports
+    -------  ---------  ---------------  -------------------------------------------
     ```
 
 1.  Exit with `Ctrl + D`
@@ -3164,6 +3262,8 @@ In this module, you recorded live device interactions, built a mock device profi
 
 ## Module 14. Integrating with Jinja2 Templates
 **Objectives:** This lab demonstrates how to decouple network configuration from Python code by combining the **pyATS framework** with **Jinja2 templating**. You will learn how to inject structured variables from a data file into a reusable configuration blueprint, render a tailored multi-line configuration, and push it to a target device with pyATS. This approach mirrors real-world Infrastructure as Code (IaC) deployment practices.
+
+Without a template, automation engineers often embed device configuration directly in Python and duplicate similar command strings for different interfaces or devices. This mixes configuration data with program logic, making updates error-prone and difficult to scale. Jinja2 helps by keeping the template reusable and the device-specific values in structured data.
 
 ### Key Benefits
 * **Separation of Concerns**: Move raw configuration syntax into text templates while keeping data elements in separate variable files.
@@ -3193,18 +3293,21 @@ In this module, you recorded live device interactions, built a mock device profi
     cd ~/pyats-lab/lab14
     ```
 
-1. Files needed
+1.  Files needed
     ```shell
-    lab14
-    ├── config_intf.py
-    ├── interface_config.j2
-    └── interfaces.yaml
+    tree ~/pyats-lab/lab14
+    /home/student/pyats-lab/lab14
+    ├── config_intf.py       # the script
+    ├── interface_config.j2  # jinja2 template
+    └── interfaces.yaml      # variables
     ```
 
-1. Examine the Jinja2 template logic file `interface_config.j2`
+1.  Examine the Jinja2 template logic file `interface_config.j2`
     ```shell
     cat interface_config.j2
     ```
+    The template loops through the `interfaces` list and substitutes each interface's name and description to render the corresponding CLI configuration commands.
+
     ```python
     {% for intf in interfaces %}
     interface {{ intf.name }}
@@ -3212,10 +3315,12 @@ In this module, you recorded live device interactions, built a mock device profi
     {% endfor %}
     ```
 
-1. Examine the YAML variable file `interfaces.yaml`
+1.  Examine the YAML variable file `interfaces.yaml`
     ```shell
     cat interfaces.yaml
     ```
+    The `interfaces` list supplies one set of values for each template iteration. Each item's `name` and `description` fill `{{ intf.name }}` and `{{ intf.description }}`; for example, the first item renders as `interface Gi0/0` followed by `description Management`.
+
     ```yaml
     interfaces:
     - name: "Gi0/0"
@@ -3228,6 +3333,8 @@ In this module, you recorded live device interactions, built a mock device profi
     ```shell
     cat config_intf.py
     ```
+    The script loads the testbed and connects to `DC1-CORE9k-001`, reads the interface values from `interfaces.yaml`, and passes them to `interface_config.j2`. Jinja2 renders a configuration block for each interface, which the script then applies to the device with `device.configure()`.
+
     ```python
     import yaml
     from jinja2 import Environment, FileSystemLoader
@@ -3270,6 +3377,23 @@ In this module, you recorded live device interactions, built a mock device profi
     DC1-CORE9k-001(config-if)#end
     ```
 
+1.  Verify the interfaces description successfully configured in `DC1-CORE9k-001`.
+    ```shell
+    ssh cisco@10.10.202.11
+    (cisco@10.10.202.11) Password: 
+
+    DC1-CORE9k-001#show interfaces description 
+    Interface                      Status         Protocol Description
+    Vl1                            admin down     down     
+    Gi0/0                          up             up       Management
+    Gi1/0/1                        up             up       Connected to downstream switch
+    ...
+    DC1-CORE9k-001#exit
+    Connection to 10.10.202.11 closed by remote host.
+    ```
+
+    For future interface-description changes, update the values in the YAML file and reuse the template. Keeping configuration data separate from the script makes changes easier to review and reuse. This pattern can also be integrated into a CI/CD pipeline as part of an Infrastructure as Code workflow.
+
 **Module Conclusion:**
 In this module, you separated interface configuration data from its Jinja2 template, rendered the configuration, and applied it to a device with pyATS.
 
@@ -3292,10 +3416,10 @@ This module introduces a modern, API-driven method for collecting network data. 
     ```
 
 1.  Examine the `testbed.yaml` file and pay attention to the `rest` connection definition.  
-    This connection tells pyATS how to reach the device over HTTPS using the RESTCONF interface.
     ```shell
     cat testbed.yaml
     ```
+    This connection tells pyATS how to reach the device over HTTPS using the RESTCONF interface.
     ```yaml
     devices:
       DC1-CORE9k-001:
@@ -3311,11 +3435,20 @@ This module introduces a modern, API-driven method for collecting network data. 
             verify: False
     ```
 
+1.  The target device, `DC1-CORE9k-001`, must have RESTCONF enabled. It is already enabled for this lab.
+    ```shell
+    ip ssh version 2
+    ip http server
+    ip http secure-server
+    ip http authentication local
+    restconf
+    ```
+
 1.  Review the Python script `get_intf_restconf.py`.  
-    This script loads the testbed, connects to the device, sends a RESTCONF GET request to the IETF interfaces data model, and prints the returned JSON payload.
     ```shell
     cat get_intf_restconf.py
     ```
+    This script loads the testbed, connects to the device, sends a RESTCONF GET request to the IETF interfaces data model, and prints the returned JSON payload.
     ```python
     from genie.testbed import load
     import urllib3
@@ -3371,6 +3504,8 @@ This module introduces a modern, API-driven method for collecting network data. 
     ...
     ```
 
+    By combining RESTCONF with pyATS, you can collect structured device data through an API, then validate it in repeatable tests or pass it to other automation workflows. Because the response is structured JSON rather than raw CLI text, scripts can access interface properties directly without relying on fragile text parsing.
+     
 **Module Conclusion:**
 In this module, you connected to a device through RESTCONF, queried the IETF interfaces YANG data, and inspected the structured JSON response returned by pyATS.
 
@@ -3412,6 +3547,9 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
     cat listener_app.py
     ```
 
+    You do not need to understand this Python code in detail. For this lab, know that `listener_app.py` is a standalone FastAPI application (not a pyATS test class) that receives webhook alerts and starts the pyATS remediation job when it detects an actionable interface-down alert.
+
+
 1.  Review the `interface_remediation_job.py` file, which acts as the pyATS job runner and calls the remediation script.
     ```shell
     cat interface_remediation_job.py
@@ -3435,10 +3573,13 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
     cat interface_script.py
     ```
 
+    The script reads the target device and interface passed by the webhook job, connects to the device, and checks the interface's operational status. If the interface is down, it applies `no shutdown`; if it is already up, it skips the change. It disconnects from the device during cleanup.
+
+
 1.  Set up the FastAPI app as the webhook listener.
     1.  Open a second terminal.
         ```shell
-        ssh student@<pyATS IP>  # pyats server IP
+        ssh student@10.10.202.2  # pyats server IP
         ```
         ```shell
         cd ~/pyats-lab
@@ -3468,7 +3609,7 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
         ```
         Keep this terminal open.
 
-1.  Simulate an interface failure on `P1`:
+1.  Simulate an OSPF neighbor failure on `P1`:
     1.  Open a third terminal, SSH to the pyats, and then SSH to `P1`.
         ```shell
         ssh cisco@10.10.202.42
@@ -3480,7 +3621,6 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
         RP/0/RP0/CPU0:P1(config)#int gi0/0/0/0
         RP/0/RP0/CPU0:P1(config-if)#shut
         RP/0/RP0/CPU0:P1(config)#commit
-        RP/0/RP0/CPU0:P1(config)#exit
         ```
         ```shell
         RP/0/RP0/CPU0:P1#show ip interface brief 
@@ -3490,14 +3630,18 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
         MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
         GigabitEthernet0/0/0/0         1.100.7.1       Shutdown        Down     default 
         ```
+        ```shell
+        RP/0/RP0/CPU0:P1#sh ip ospf neighbor gi0/0/0/0
+        [empty output since interface is down]
+        ```
 
         Keep this terminal open in configuration mode so that you can check the interface is restored later.
 
-1.  Goto the FastAPI webhook terminal, within a few minutes, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue. 
+1.  Goto the FastAPI webhook listener terminal, within a few minutes, the alert system should detect the outage and send a webhook alert to the FastAPI app, which will invokes the pyATS job to remediate the issue. 
 
     Note:
 
-    1.  If you waited over 5 minutes with nothing happened in the FastAPI app terminal, the alert system maybe having an issue. You can manually simulate to send a webhook call to the FastAPI webhook listener.
+    1.  If you waited over 5 minutes with nothing happened in the FastAPI app terminal, the alert system maybe having an issue.
         ```shell
         Starting Webhook Server...
         INFO:     Will watch for changes in these directories: ['/home/student/pyats-lab/lab16']
@@ -3510,7 +3654,9 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
         [Nothing happening over 5 minutes]
         ```
 
-    1.  From your own computer, send this simulated webhook call to FastAPI webhook listener.
+    1.  You can manually simulate to send a webhook call to the FastAPI webhook listener by doing this.
+    
+        From your own computer, send this simulated webhook call to FastAPI webhook listener.
         ```shell
         curl -X POST http://10.10.202.2:8000/webhook   -H "Content-Type: application/json"   -d '{
             "status": "firing",
@@ -3580,7 +3726,7 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
 
     `Ctrl + C`
 
-1.  In the `P1` terminal, check that the interface `GigabitEthernet0/0/0/0` is successfully restored.
+1.  In the `P1` terminal, check that the interface and OSPF neighbor `GigabitEthernet0/0/0/0` is successfully restored.
     ```shell
     RP/0/RP0/CPU0:P1#show ip interface brief
 
@@ -3589,8 +3735,16 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
     MgmtEth0/RP0/CPU0/0            10.10.202.42    Up              Up       default 
     GigabitEthernet0/0/0/0         1.100.7.1       Up              Up       default 
     ```
+    ```shell
+    RP/0/RP0/CPU0:P1#show ip ospf neighbor gi0/0/0/0
+    Neighbors for OSPF 1
 
-1.  PyATS have successfully remediated the interface issue.
+    Neighbor ID     Pri   State           Dead Time   Address         Interface
+    1.0.100.4       1     FULL/  -        00:00:38    1.100.7.2       GigabitEthernet0/0/0/0
+        Neighbor is up for 00:00:38
+    ```
+
+1.  PyATS have successfully remediated the OSPF issue.
 
 **Module Conclusion:**
 In this module, you traced how an interface alert can reach a FastAPI webhook listener, trigger a pyATS job, and automatically investigate and restore a down interface.
