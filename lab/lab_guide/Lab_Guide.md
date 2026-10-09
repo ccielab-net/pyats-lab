@@ -2522,7 +2522,7 @@ The `testbed-withTopology.yaml` is identical to `testbed.yaml` except with the a
             self.failed(f'Ping success rate {success_rate}%')
     ```
 
-1. Execute the created test script and check the `results` section; all pings should succeed:
+1.  Execute the created test script and check the `results` section; all pings should succeed:
     ```shell
     python lab9d_script.py --testbed ~/pyats-lab/testbed-withTopology.yaml
     ```
@@ -2671,7 +2671,7 @@ Schematically, the process of `pyats run job` can be shown as follows:
 
 ### Steps
 
-In this lab, you will use `pyats run job` to execute the tests from Task 9. A sample job file, `lab10_runtestsjob.py`, has already been prepared for you.
+In this lab, you will use `pyats run job` to execute `lab10_runtestsjob.py`, which runs a test script from Lab 9d. You will then review the job results and logs in a browser.
 
 1.  Goto the lab folder, activate the `pyats` virtual environment and read the environment variables:
     ```shell
@@ -2750,6 +2750,8 @@ In this module, you learned to launch pyATS jobs with `pyats run job` and review
 
 ## Lab 11a. pyATS Dq (Dictionary Query)
 
+Parsed device data is often nested several levels deep, and its structure can differ between operating systems. Finding a value by manually traversing dictionaries or hardcoding every key in a path can make scripts verbose and fragile. Dq addresses this by providing a concise way to search structured data and extract matching values.
+
 pyATS Dq is a utility in Cisco's Genie library designed to simplify data extraction from deeply nested Python dictionaries or JSON objects. It replaces verbose, error-prone manual loops with a clean, chained query interface.
 
 ### Key Capabilities
@@ -2800,7 +2802,7 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
                                             'vid': 'V01'}}}}}
     ```
 
-1.  If we were to get the `sn`, normally we will do this.  
+1.  If we were to get the value of the key `sn` (serial number), normally we will do this.  
     It is tedious and you need to hardcode or know ahead of time the chain of key names to reach the desired value.
     ```python
     out['slot']['1']['rp']['C9KV-UADP-8P']['sn']
@@ -2824,6 +2826,8 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
     ```
 
 ## Lab 11b. pyATS Pcall (Parallel Call)
+
+Without parallel execution, a script typically processes devices one at a time and waits for each command to finish before moving to the next device. Across a large network, these waits accumulate, making the script slow and difficult to scale.
 
 pyATS Pcall is a multiprocessing utility within the pyATS framework that runs multiple Python tasks or function calls simultaneously across different devices or targets. It simplifies parallel execution by managing process creation, result collection, and tracking behind a clean interface.
 
@@ -2849,21 +2853,34 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework that runs mu
     ```shell
     cat lab11b_script.py
     ```
-    See the code on how to run through each sequentially using `for device in devices:` loop verses running through all devices in parallel using `pcall`.
+
+    The `run_command` function connects to a device, runs `show clock`, prints the output, and then waits five seconds. This delay makes the execution mode easy to observe: timestamps close together indicate that commands ran in parallel, while sequential execution would produce timestamps several seconds apart.
+    ```python
+    def run_command(device, cmd):
+        print("CMD",device,cmd)
+        device.connect(log_stdout=False)
+        command_output = device.execute(cmd)
+        print(command_output)
+        time.sleep(5)
+    ```
+
+    See the code on how to run through all devices in parallel using `pcall` through, compare to the code that run sequentially using `for device in devices:` loop.
     ```python
     from pyats.async_ import pcall
 
-    # 4a. Run throught each device sequentially
-    #arguments = {'cmd': ['show clock']}
-    #for device in devices:
-    #    run_command(device, **arguments)
-
-    # 4b. Run through all devices in parallel
+    # 4a. Run through all devices in parallel
+    print('\n\n--- Run through all devices in parallel ---')
     arguments = {'cmd': ['show clock'] * len(devices) }
-    pcall(run_command, device=devices, _max_workers=2, **arguments)
+    pcall(run_command, device=devices, **arguments)
+
+    # 4b. Run throught each device sequentially
+    print('\n\n--- Run throught each device sequentially ---')
+    arguments = {'cmd': ['show clock']}
+    for device in devices:
+        run_command(device, **arguments)
     ```
 
-1.  Run the script and observe the outputs from each device are in parallel.
+1.  Run the script and compare the output speed of the two batches. Because `pcall` runs the device tasks concurrently, the first batch should finish faster than the sequential loop in the second batch.
     ```shell
     python lab11b_script.py --testbed ~/pyats-lab/testbed.yaml
     ```

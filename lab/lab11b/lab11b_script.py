@@ -22,12 +22,14 @@ def run_command(device, cmd):
 # 3. Call your devices concurrently using pcall
 devices = list(testbed.devices.values())
 
-# 4a. Run throught each device sequentially
-#arguments = {'cmd': ['show clock']}
-#for device in devices:
-#    run_command(device, **arguments)
-
-# 4b. Run through all devices in parallel
+# 4a. Run through all devices in parallel
+print('\n\n--- Run through all devices in parallel ---')
 arguments = {'cmd': ['show clock'] * len(devices) }
 pcall(run_command, device=devices, **arguments)
+
+# 4b. Run throught each device sequentially
+print('\n\n--- Run throught each device sequentially ---')
+arguments = {'cmd': ['show clock']}
+for device in devices:
+    run_command(device, **arguments)
 
