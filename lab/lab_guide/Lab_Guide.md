@@ -47,9 +47,11 @@ No advanced Python experience is required. The lab provides command examples and
 
 All commands used in this lab are included in the guide, so you can complete the exercises by copying and running the provided examples.
 
-# Get Started
+# Modules
 
-## Module 1. Exploring the Lab Structure
+<details>
+<summary>Module 1. Exploring the Lab Structure</summary>
+
 
 **Objectives:** Understand the tools used in the lab and the overall lab structure.
 
@@ -59,13 +61,13 @@ All lab tasks are performed on the Ubuntu-based pyATS server. You will use this 
 
 Other supporting servers include the app server and the networking stack server, which hosts applications such as GitLab, NetBox, and network monitoring software. You do not need to work on these servers.
 
-## Network Diagram
+### Network Diagram
 
 The relevant lab devices used throughout this lab guide are labeled in the network topology shown.
 
 ![](./Lab_Guide-images/media/image4.png)
 
-## Equipment Details
+### Equipment Details
 
 | Hostname | Credentials | IP address | Connection protocol |
 | ---------- | ---------- | ---------- | ---------- |
@@ -78,7 +80,7 @@ The relevant lab devices used throughout this lab guide are labeled in the netwo
 | NetBox | Username: admin<br>Password: admin       | 10.10.202.51:8000       | HTTP             |
 | Gitlab | Username: student<br>Password: secret@123       | 10.10.202.51       | HTTP             |
 
-## Files and Folders used in the lab
+### Files and Folders used in the lab
 
 ```
 pyats-lab/
@@ -108,7 +110,11 @@ pyats-lab/
 **Module Conclusion:**
 In this module, you explored the lab environment, identified which servers and devices are used, and reviewed the network diagram, equipment details, and lab folder structure.
 
-## Module 2. Installing and Configuring pyATS
+</details>
+
+<details>
+<summary>Module 2. Installing and Configuring pyATS</summary>
+
 
 **Objectives:** Install pyATS on an Ubuntu machine and prepare the lab environment for script execution.
 
@@ -179,7 +185,11 @@ In this section, you will connect to the pyats server, create the Python environ
 **Module Conclusion:**
 In this module, you created and activated a Python virtual environment, installed pyATS, and verified that the CLI was ready for use.
 
-## Module 3. Exploring the pyATS Testbed File
+</details>
+
+<details>
+<summary>Module 3. Exploring the pyATS Testbed File</summary>
+
 
 **Objective:** By the end of this module, you will be able to identify the main sections of a pyATS testbed file, explain how device connection details and credentials are represented, and load the required credentials into your terminal session without storing them in the testbed file.
 
@@ -306,7 +316,9 @@ The testbed YAML file for this lab has already been created and is named `testbe
 
     **Note to students:** `export` changes only the current shell session. If you open a new terminal, repeat this step before running commands that use the testbed. In a production environment, avoid echoing passwords; this output is included here only to confirm the lab setup.
 
-## Lab 3. Create Testbed from CSV and NetBox
+<details>
+<summary>Lab 3. Create Testbed from CSV and NetBox</summary>
+
 
 **Objective:** By the end of this lab, you will be able to convert a CSV inventory into a pyATS testbed, validate the generated file, and use the NetBox API to generate a testbed that includes device and topology information.
 
@@ -570,7 +582,13 @@ For a large inventory, creating a testbed manually is time-consuming. Inventory 
 **Module Conclusion:**
 In this lab, you learned how to create and validate pyATS testbeds from CSV inventory and NetBox, and how NetBox can add topology and interface information.
 
-## Module 4. Observing pyATS Capabilities with the CLI
+</details>
+
+</details>
+
+<details>
+<summary>Module 4. Observing pyATS Capabilities with the CLI</summary>
+
 
 **Objectives:** Use pyATS CLI commands such as `parse`, `learn`, and `diff` directly from the Linux shell to inspect, compare, and validate network state without writing Python code.
 
@@ -588,7 +606,9 @@ In this lab, you learned how to create and validate pyATS testbeds from CSV inve
 - Highlights additions, modifications, and deletions.
 - Helps verify network health before and after a change.
 
-## Lab 4. pyATS CLI Basics
+<details>
+<summary>Lab 4. pyATS CLI Basics</summary>
+
 
 ### Steps
 
@@ -830,7 +850,13 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
 
 **Module Conclusion:** In this module, you learned how to use the pyATS CLI to parse device command output, learn OSPF operational state, and compare before-and-after snapshots with `pyats diff`.
 
-## Module 5. Using Low-Code pyATS Blitz
+</details>
+
+</details>
+
+<details>
+<summary>Module 5. Using Low-Code pyATS Blitz</summary>
+
 
 **Objectives:** Learn how to create low-code, YAML-based automation with pyATS Blitz to perform state validation, trigger network actions, and verify recovery behavior on devices without writing Python code.
 
@@ -847,7 +873,9 @@ In this lab, you will use the pyATS CLI to parse device output, learn network fe
 *   **Repeatable testcases**
     *   Share and reuse test templates across teams and environments with minimal modification.
 
-## Lab 5. Blitz Testcases
+<details>
+<summary>Lab 5. Blitz Testcases</summary>
+
 
 In this lab, you will review example Blitz trigger files, run simple and advanced reachability checks, and observe how pyATS uses loops, variables, conditions, device targeting, and parallel execution to validate expected behavior.
 
@@ -976,7 +1004,13 @@ In this module, you learned to define Blitz tests in YAML and use them to verify
 
 ---
 
-## Module 6. Working with the pyATS Python Interactive Shell
+</details>
+
+</details>
+
+<details>
+<summary>Module 6. Working with the pyATS Python Interactive Shell</summary>
+
 
 **Objectives:** Explore pyATS capabilities through the Python interactive shell and learn how to prototype commands and data structures before writing automation scripts.
 
@@ -1242,11 +1276,17 @@ For supported parsers of each OS, goto https://developer.cisco.com/docs/genie-do
 **Module Conclusion:**
 In this module, you practiced connecting to testbed devices from the pyATS shell, collecting raw and parsed command output, inspecting structured data, and comparing interface state before and after a change.
 
-## Module 7. Using pyATS in Python Scripts
+</details>
+
+<details>
+<summary>Module 7. Using pyATS in Python Scripts</summary>
+
 
 **Objectives:** Use the knowledge gained from the previous module to write a script that collects the output of `show inventory` from each device in the testbed. The script saves the results to the file `inventory_outputs.txt` created by `lab7_script.py`.
 
-## Lab 7. Collecting Device Inventory with a pyATS Python Script
+<details>
+<summary>Lab 7. Collecting Device Inventory with a pyATS Python Script</summary>
+
 
 ### Steps
 
@@ -1394,7 +1434,13 @@ In this lab, you will use the pyATS shell to inspect the testbed object and then
 
 **Module Conclusion:** In this module, you learned how to connect to selected devices from Python, run `show inventory`, and save command output to a file.
 
-## Module 8. Writing Python Test Scripts with pyATS AETest
+</details>
+
+</details>
+
+<details>
+<summary>Module 8. Writing Python Test Scripts with pyATS AETest</summary>
+
 
 **Objectives:** Write your first Python-based pyATS test script. This script connects to all devices in the testbed and prints the connection results. If all connections are successful, the test passes; otherwise, it fails. This lab also introduces the structure of a pyATS test script.
 
@@ -1412,7 +1458,9 @@ Each of these sections is further divided into smaller subsections, which are Py
 
 **NOTE:** A script may include one Common Setup section and one Common Cleanup section, while also containing multiple testcases.
 
-## Lab 8. A Simple pyATS Test Script
+<details>
+<summary>Lab 8. A Simple pyATS Test Script</summary>
+
 
 ### Steps
 
@@ -1524,11 +1572,19 @@ Each of these sections is further divided into smaller subsections, which are Py
 **Module Conclusion:**
 In this module, you learned the structure of a pyATS AETest script, how Common Setup, testcases, and Common Cleanup organize a test run, and how to load a testbed from a command-line argument and verify device connections.
 
-## Module 9. Building pyATS Testcase Scripts
+</details>
+
+</details>
+
+<details>
+<summary>Module 9. Building pyATS Testcase Scripts</summary>
+
 
 **Objectives:** Explore several pyATS Python testcase labs and learn how to validate device state and behavior using structured automation.
 
-## Lab 9a. Verifying Log Messages
+<details>
+<summary>Lab 9a. Verifying Log Messages</summary>
+
 
 **Objectives:** Verify that no ERROR or WARN messages are present in the logs on devices in the testbed.
 
@@ -1891,7 +1947,11 @@ Before creating the testcase, generate an ERROR log message on `DC1-CORE9k-001` 
     ```
 
 
-## Lab 9b. Verifying Service Contract Coverage
+</details>
+
+<details>
+<summary>Lab 9b. Verifying Service Contract Coverage</summary>
+
 
 **Objectives:** Validate that each device serial number in the testbed is included in the list of serial numbers covered by the service contract. This ensures that a TAC case can be opened if a production issue occurs.
 
@@ -2078,7 +2138,11 @@ The high-level logic of this testcase is as follows:
     ```
 
 
-## Lab 9c. Verifying Routing Information with Parsers and pyATS Learn
+</details>
+
+<details>
+<summary>Lab 9c. Verifying Routing Information with Parsers and pyATS Learn</summary>
+
 
 **Objectives:** Check that critical loopback routes are installed in the routing information base (RIB) of each device in the testbed.
 
@@ -2248,7 +2312,11 @@ The high-level logic of this testcase is as follows:
     ```
 
 
-## Lab 9d. Running Ping to Verify Reachability
+</details>
+
+<details>
+<summary>Lab 9d. Running Ping to Verify Reachability</summary>
+
 
 **Objectives:** Test reachability between `P1` and `P2` by using the ping command.
 
@@ -2625,7 +2693,13 @@ As a bonus, use the NetBox-generated testbed instead of defining the topology ma
 **Module Conclusion:**
 In this module, you built pyATS testcases to check device logs, verify inventory serial numbers and required routes, and test link reachability using topology data from a testbed.
 
-## Module 10. Viewing Test Results in a Browser
+</details>
+
+</details>
+
+<details>
+<summary>Module 10. Viewing Test Results in a Browser</summary>
+
 
 **Objectives:** Learn how to present pyATS test results in a browser using the `pyats run job` command, which is easier to review than raw terminal output.
 
@@ -2667,7 +2741,9 @@ Schematically, the process of `pyats run job` can be shown as follows:
 
 ![PyATS Run Job Process](./Lab_Guide-images/media/image40.png)
 
-## Lab 10. Running a pyATS Job
+<details>
+<summary>Lab 10. Running a pyATS Job</summary>
+
 
 ### Steps
 
@@ -2744,11 +2820,19 @@ You might also check the official documentation for the details at this site:
 **Module Conclusion:**
 In this module, you learned to launch pyATS jobs with `pyats run job` and review archived test results and detailed logs in the browser-based log viewer.
 
-## Module 11. Useful pyATS Libraries
+</details>
+
+</details>
+
+<details>
+<summary>Module 11. Useful pyATS Libraries</summary>
+
 
 **Objectives:** Learn some of the most useful utility functions provided by pyATS and Genie for data extraction and parallel execution.
 
-## Lab 11a. pyATS Dq (Dictionary Query)
+<details>
+<summary>Lab 11a. pyATS Dq (Dictionary Query)</summary>
+
 
 Parsed device data is often nested several levels deep, and its structure can differ between operating systems. Finding a value by manually traversing dictionaries or hardcoding every key in a path can make scripts verbose and fragile. Dq addresses this by providing a concise way to search structured data and extract matching values.
 
@@ -2825,7 +2909,11 @@ pyATS Dq is a utility in Cisco's Genie library designed to simplify data extract
     exit()
     ```
 
-## Lab 11b. pyATS Pcall (Parallel Call)
+</details>
+
+<details>
+<summary>Lab 11b. pyATS Pcall (Parallel Call)</summary>
+
 
 Without parallel execution, a script typically processes devices one at a time and waits for each command to finish before moving to the next device. Across a large network, these waits accumulate, making the script slow and difficult to scale.
 
@@ -2888,7 +2976,13 @@ pyATS Pcall is a multiprocessing utility within the pyATS framework that runs mu
 **Module Conclusion:**
 In this module, you learned to query nested parsed data with Genie Dq and use pyATS `pcall` to run tasks across devices in parallel.
 
-## Module 12. Configuring Network Devices with pyATS
+</details>
+
+</details>
+
+<details>
+<summary>Module 12. Configuring Network Devices with pyATS</summary>
+
 **Objectives:** Demonstrate how to automate interface configuration changes on Cisco IOS-XE devices using the **pyATS framework**. You will learn how to establish a CLI connection to a target device, verify its operating system, and push configuration commands to update an interface description. The script also includes basic structured error handling to capture and report configuration failures.
 
 ### Key Learning Objectives
@@ -2897,7 +2991,9 @@ In this module, you learned to query nested parsed data with Genie Dq and use py
 * **Configuration Deployment**: Push multi-line configuration blocks directly to active interfaces.
 * **Error Handling**: Capture and diagnose command failures using `SubCommandFailure`.
 
-## Lab 12. Configuring Devices with pyATS
+<details>
+<summary>Lab 12. Configuring Devices with pyATS</summary>
+
 
 ### Steps
 
@@ -3017,7 +3113,13 @@ Next, introduce a syntax error in the configuration and observe how the script h
 **Module Conclusion:**
 In this module, you used pyATS to connect to IOS XR devices, apply interface configuration concurrently, and handle configuration errors.
 
-## Module 13. Mock Devices and Simulations with pyATS
+</details>
+
+</details>
+
+<details>
+<summary>Module 13. Mock Devices and Simulations with pyATS</summary>
+
 
 **Objectives:** Learn how to use the **pyATS Mocking and Playback features** to develop and test network automation scripts without access to live hardware. You will learn how to record real device responses, convert them into offline mockup files, and replay those responses locally using both the CLI parser and an interactive mock shell. This capability allows engineers to safely simulate network environments for training, development, and CI/CD pipelines.
 
@@ -3027,7 +3129,9 @@ In this module, you used pyATS to connect to IOS XR devices, apply interface con
 * **Offline Parsing and Replay**: Execute parsing commands such as `show inventory` entirely offline against recorded data by using the `--replay` flag.
 * **Interactive Mock Testing**: Launch standalone sandbox environments using `pyats shell` and `mock_device_cli` to test CLI interactions without access to the live network.
 
-## Lab 13. Working with pyATS Mock Devices and Simulation
+<details>
+<summary>Lab 13. Working with pyATS Mock Devices and Simulation</summary>
+
 
 Create mock device data.
 
@@ -3260,7 +3364,13 @@ Simulate device console access (with limitation)
 **Module Conclusion:**
 In this module, you recorded live device interactions, built a mock device profile, and used replay and mock CLI tools to test pyATS workflows without connecting to the live device.
 
-## Module 14. Integrating with Jinja2 Templates
+</details>
+
+</details>
+
+<details>
+<summary>Module 14. Integrating with Jinja2 Templates</summary>
+
 **Objectives:** This lab demonstrates how to decouple network configuration from Python code by combining the **pyATS framework** with **Jinja2 templating**. You will learn how to inject structured variables from a data file into a reusable configuration blueprint, render a tailored multi-line configuration, and push it to a target device with pyATS. This approach mirrors real-world Infrastructure as Code (IaC) deployment practices.
 
 Without a template, automation engineers often embed device configuration directly in Python and duplicate similar command strings for different interfaces or devices. This mixes configuration data with program logic, making updates error-prone and difficult to scale. Jinja2 helps by keeping the template reusable and the device-specific values in structured data.
@@ -3270,7 +3380,9 @@ Without a template, automation engineers often embed device configuration direct
 * **Code Reusability**: Use the same automation script to configure any device or interface by changing the input data.
 * **Scalability**: Simplify the configuration of many repetitive structural elements, such as interfaces or VLANs, using template loops.
 
-## Lab 14. Deploying Device Configuration with Jinja2 Templates
+<details>
+<summary>Lab 14. Deploying Device Configuration with Jinja2 Templates</summary>
+
 
 ### Component Architecture and File Breakdown
 
@@ -3397,13 +3509,21 @@ Without a template, automation engineers often embed device configuration direct
 **Module Conclusion:**
 In this module, you separated interface configuration data from its Jinja2 template, rendered the configuration, and applied it to a device with pyATS.
 
-## Module 15. pyATS with RESTCONF
+</details>
+
+</details>
+
+<details>
+<summary>Module 15. pyATS with RESTCONF</summary>
+
 
 **Objectives:** In this lab, you will use pyATS with a RESTCONF connection to retrieve structured interface information from a Cisco device, review the IETF interfaces YANG model data, and learn how to query operational state from a network device using an API-based approach.
 
 This module introduces a modern, API-driven method for collecting network data. Instead of using CLI-only commands, pyATS can connect to a device through the RESTCONF interface and fetch structured JSON data representing interfaces, IP addresses, and other attributes. This approach is especially useful when you want to automate data collection in a format that is easier to parse and integrate into scripts.
 
-## Lab 15. Retrieve Device Interface Information with pyATS and RESTCONF
+<details>
+<summary>Lab 15. Retrieve Device Interface Information with pyATS and RESTCONF</summary>
+
 
 ### Steps
 1.  Go to the lab folder, activate the `pyats` virtual environment, and export the environment variables:
@@ -3509,7 +3629,13 @@ This module introduces a modern, API-driven method for collecting network data. 
 **Module Conclusion:**
 In this module, you connected to a device through RESTCONF, queried the IETF interfaces YANG data, and inspected the structured JSON response returned by pyATS.
 
-## Module 16. Triggering pyATS Automation from a Webhook Alert
+</details>
+
+</details>
+
+<details>
+<summary>Module 16. Triggering pyATS Automation from a Webhook Alert</summary>
+
 
 **Objectives:** In this lab, you will learn how to connect an external alerting system to a lightweight webhook listener and trigger a pyATS automation workflow when a device interface goes down. You will simulate an alert event, pass the device and interface details to a FastAPI listener, and use pyATS to investigate the issue and remediate it automatically.
 
@@ -3528,7 +3654,9 @@ The overall flow is as follows: when an interface goes down, an alerting system 
      [pyATS Automation Workflow]  (interface_remediation_job.py, interface_script.py)
 ```
 
-## Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface
+<details>
+<summary>Lab 16. Trigger a pyATS Job from an Alert Webhook and Remediate a Down Interface</summary>
+
 
 In this lab, you will shut down an interface on `P1` to simulate an outage. The lab's monitoring system is expected to detect the interface-down event and send a webhook alert to `listener_app.py`. The listener then starts the pyATS job `interface_remediation_job.py`, which investigates the issue and restores the interface.
 
@@ -3749,7 +3877,13 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
 **Module Conclusion:**
 In this module, you traced how an interface alert can reach a FastAPI webhook listener, trigger a pyATS job, and automatically investigate and restore a down interface.
 
-## Module 17. Integrating pyATS with a GitLab CI/CD Pipeline
+</details>
+
+</details>
+
+<details>
+<summary>Module 17. Integrating pyATS with a GitLab CI/CD Pipeline</summary>
+
 
 Without Git and a CI/CD pipeline, network teams may apply configuration changes manually and inconsistently across devices. Changes can go unreviewed, configurations can drift from the intended standard, and teams may lack a reliable history for tracing or reverting a deployment.
 
@@ -3773,7 +3907,9 @@ This module focuses on the CI/CD workflow rather than teaching GitLab administra
                  [IOS XR devices have the updated standard banner]
 ```
 
-## Lab 17. Setting Up a GitLab CI/CD Pipeline to Deploy a Standard Banner
+<details>
+<summary>Lab 17. Setting Up a GitLab CI/CD Pipeline to Deploy a Standard Banner</summary>
+
 
 In this lab, you will create a new repository named `push-standard-banner`. When a change to `standard-banner.yaml` is committed and pushed to the default branch, the pipeline runs `update_device.py` to deploy the banner to the IOS XR devices. The GitLab runner must be configured and able to reach the devices over SSH.
 
@@ -4014,6 +4150,11 @@ This pipeline demonstrates how CI/CD and Infrastructure as Code can manage stand
 
 **Module Conclusion:**
 In this module, you configured a GitLab CI/CD workflow to run a pyATS script when the standard banner changes, supplied device credentials as CI/CD variables, and verified banner deployment to the IOS XR devices.
+
+</details>
+
+</details>
+
 
 ## Reference
 
