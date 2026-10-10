@@ -47,6 +47,25 @@ No advanced Python experience is required. The lab provides command examples and
 
 All commands used in this lab are included in the guide, so you can complete the exercises by copying and running the provided examples.
 
+# What is pyATS and Genie
+
+pyATS (Python Automated Test System) is an open-source, Python-based test automation and validation framework originally developed by Cisco for internal testing, scale, and regression validation. It acts as the core execution engine that manages testbeds, handles device connections, runs test cases, and processes pass/fail results.
+
+Genie (also known as genielibs) is a comprehensive network operations library and software development kit built on top of pyATS. It adds network-specific intelligence—such as CLI command parsers, vendor-agnostic feature models, and operational state comparisons—to turn pyATS into a complete network automation and validation solution.
+
+Key Features of pyATS
+
+- Test Automation Engine: Provides the core framework to structure, scale, and execute automated test suites (sanity, regression, and pre/post-upgrade checks).
+- Testbed Management: Uses a structured YAML file (testbed.yml) to define network inventory, device credentials, IP addresses, and connection protocols (such as SSH or CLI).
+- Multi-Vendor Support: Works across diverse hardware and operating systems (including Cisco IOS-XE, IOS-XR, NX-OS, Arista EOS, Palo Alto PAN-OS, and FortiGate).
+
+Key Features of Genie
+
+- Structured Data Parsers: Contains over 1,000 built-in parsers that convert unstructured CLI text outputs (e.g., show version, show ip interface brief, show vlan) into clean, standardized JSON or Python dictionaries.
+- Stateful Snapshots & Diffing (genie diff): Takes operational snapshots of the network before and after a change, automatically filtering out volatile data (like timestamps or counters) and highlighting real configuration or state differences.
+- Vendor-Agnostic Models: Provides high-level object models (such as learning OSPF, BGP, or interfaces) so you can query or test network behavior across different vendor platforms using a unified code structure.
+- Reusable Triggers & Verifications: Offers data-driven test cases designed to rapidly verify network resiliency and operational health without writing scripts from scratch.
+
 # Modules
 
 <details>
