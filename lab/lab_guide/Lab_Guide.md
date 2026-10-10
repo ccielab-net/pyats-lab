@@ -3751,6 +3751,8 @@ In this module, you traced how an interface alert can reach a FastAPI webhook li
 
 ## Module 17. Integrating pyATS with a GitLab CI/CD Pipeline
 
+Without Git and a CI/CD pipeline, network teams may apply configuration changes manually and inconsistently across devices. Changes can go unreviewed, configurations can drift from the intended standard, and teams may lack a reliable history for tracing or reverting a deployment.
+
 **Objectives:** By the end of this module, you will be able to:
 
 - Configure a GitLab CI/CD pipeline to run a pyATS script when the standard banner file changes on the default branch.
@@ -3850,36 +3852,40 @@ In this lab, you will create a new repository named `push-standard-banner`. When
         password = os.getenv('PYATS_PASSWORD')
     ```
 
-1.  Now let's upload and create a new repo `push-standard-banner` to Gitlab.
-    ```shell
-    cd ~/pyats-lab/lab17/push-standard-banner
+1.  Now let's create a new repository (repo) `push-standard-banner` to Gitlab.
 
-    # Remove any old git config and credentials
-    rm -rf .git
-    rm -f ~/.gitconfig
-    rm -f ~/.git-credentials
-
-    # Setup this git parameters
-    git config --global user.email "student@noemail.com"
-    git config --global user.name "student"
-    git config --global credential.helper store  # this will cache the Gitlab credential
-
-    # Initialize this directory to be tracked by git
-    git init -b main
-    git remote add origin http://10.10.202.51/student/push-standard-banner.git
-
-    # Stage current changes
-    git add .
-
-    # Save current changes to local git repo
-    git commit -m "Initial commit for repo"
-
-    # Uploads your local commits to the remote Gitlab repo
-    git push --set-upstream http://10.10.202.51/student/push-standard-banner main
-    Username for 'http://10.10.202.51': student
-    Password for 'http://student@10.10.202.51': <Gitlab password of student>
-
-    ```
+    1.  Go into the local folder to be managed by Git as local repo
+        ```shell
+        cd ~/pyats-lab/lab17/push-standard-banner
+        ```
+    1.  Remove any old git config and credentials
+        ```shell
+        rm -rf .git
+        rm -f ~/.gitconfig
+        rm -f ~/.git-credentials
+        ```
+    1.  Setup this git parameters
+        ```shell
+        git config --global user.email "student@noemail.com"
+        git config --global user.name "student"
+        git config --global credential.helper store  # this will cache the Gitlab credential
+        ```
+    1.  Initialize this directory to be tracked by Git and make the default branch `main`.
+        ```shell
+        git init -b main
+        git remote add origin http://10.10.202.51/student/push-standard-banner.git
+        ```
+    1.  Stage and save current changes
+        ```shell
+        git add .
+        git commit -m "Initial commit for repo"
+        ```
+    1.  Uploads your local commits to the remote Gitlab repo
+        ```shell
+        git push --set-upstream http://10.10.202.51/student/push-standard-banner main
+        Username for 'http://10.10.202.51': student
+        Password for 'http://student@10.10.202.51': <Gitlab password of student>
+        ```
 
 1.  Login to Gitlab http://10.10.202.51 you should see the newly created repo with all the files.
     ![](./Lab_Guide-images/media/gitlab-login.png)
@@ -3888,16 +3894,12 @@ In this lab, you will create a new repository named `push-standard-banner`. When
 
     ![](./Lab_Guide-images/media/gitlab-cicd_failed_1.png)
 
-    ![](./Lab_Guide-images/media/gitlab-cicd_failed_2.png)
-
-    ![](./Lab_Guide-images/media/gitlab-cicd_failed_3.png)
-
 1.  Add the required variables to the GitLab project:
 
-    1.  In repo `push-standard-banner` left menu, goto `Settings` > `CI/CD`  
+    1.  Click on the project `student/push-standard-banner`. In the left menu bar, goto `Settings` > `CI/CD`  
         ![](./Lab_Guide-images/media/gitlab-var_1.png)
 
-    1.  Under section `Variables`, click `Add variable`  
+    1.  Expand section `Variables`, scroll to `Project variables` `CI/CD Variables`, click `Add variable`  
         ![](./Lab_Guide-images/media/gitlab-var_2.png)
 
     1.  Select `Visibility: Visible`. Enter the Key `PYATS_USERNAME` and Value `cisco`, submit by clicking `Add variable` button.  
@@ -3965,9 +3967,9 @@ In this lab, you will create a new repository named `push-standard-banner`. When
       42ad15e..b082167  main -> main
     ```
 
-1.  In Gitlab repo, see that it triggers the CI/CD pipeline to execute and successfully passed.
+1.  In GitLab, open the `push-standard-banner` project and select the pipeline status icon to view the CI/CD pipeline. Open the `deploy_banner` job to follow its progress as the runner prepares its environment and executes `update_device.py`. Confirm that the job completes successfully.
 
-    1.  In repo `push-standard-banner`, click the Build status circle icon near the `History` on the right side.  
+    1.  In repo `push-standard-banner`, click the Build status circle blue icon near the right side.  
         ![](./Lab_Guide-images/media/gitlab-cicd_pass_1.png)
 
     1.  In the Pipeline page, click the `deploy_banner` icon to see the Job detail.  
@@ -4008,7 +4010,7 @@ In this lab, you will create a new repository named `push-standard-banner`. When
     (cisco@10.10.202.44) Password: 
     ```
 
-1.  The pipeline has now automated deployment of a standard device configuration using pyATS and GitLab CI/CD.
+This pipeline demonstrates how CI/CD and Infrastructure as Code can manage standard device configurations from a version-controlled source. A shared golden template helps keep device configurations consistent, while GitLab merge requests let teammates review and approve changes before they reach the default branch and are deployed. Git also preserves the change history, making it easier to see what changed and when.
 
 **Module Conclusion:**
 In this module, you configured a GitLab CI/CD workflow to run a pyATS script when the standard banner changes, supplied device credentials as CI/CD variables, and verified banner deployment to the IOS XR devices.
