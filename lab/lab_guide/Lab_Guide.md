@@ -3767,7 +3767,8 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
         RP/0/RP0/CPU0:P1#conf t
         RP/0/RP0/CPU0:P1(config)#int gi0/0/0/0
         RP/0/RP0/CPU0:P1(config-if)#shut
-        RP/0/RP0/CPU0:P1(config)#commit
+        RP/0/RP0/CPU0:P1(config-if)#commit
+        RP/0/RP0/CPU0:P1(config-if)#end
         ```
         ```shell
         RP/0/RP0/CPU0:P1#show ip interface brief 
@@ -3778,7 +3779,7 @@ In this lab, you will shut down an interface on `P1` to simulate an outage. The 
         GigabitEthernet0/0/0/0         1.100.7.1       Shutdown        Down     default 
         ```
         ```shell
-        RP/0/RP0/CPU0:P1#sh ip ospf neighbor gi0/0/0/0
+        RP/0/RP0/CPU0:P1#show ip ospf neighbor gi0/0/0/0
         [empty output since interface is down]
         ```
 
